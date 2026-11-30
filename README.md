@@ -37,13 +37,13 @@ All of this while:
 | [RFC-11: Mentions](RFC-11-Mentions.md) | Tells a domain that a post names it, as in *@tim.example.com*, or replies to one of its posts or comments, with a Webmention to the endpoint in its `host-meta.json`. Sent by the system that publishes the post. |
 | [RFC-12: Inbox Feeds](RFC-12-Inbox-Feeds.md) | A private JSON Feed at `/pups/private/inbox.json` on the owner's PUPS server, with their mentions and the comments awaiting their approval. One system writes it; the owner's readers show it as their inbox, optionally with actions such as approve, reject or block. |
 | [RFC-13: JSON Feed Archives](RFC-13-JSON-Feed-Archives.md) | Keeps every item of a JSON Feed in archives that never lose or move an item, so that the archive's URL plus `#id` addresses a post forever, with item indexes for numbering posts and finding them without reading every archive. |
+| [RFC-14: Card Feeds](RFC-14-Card-Feeds.md) | Photo and video feeds shown as cards, like Instagram and TikTok: a hint that a feed is meant as cards, and several photos, videos and audio clips per item, each in portrait and landscape, several resolutions, as HLS streams and with thumbnails and captions, from JSON Feed attachments or Media RSS, with fallback HTML for older readers. |
 
 ## What's missing
 
 The main gaps that the RFCs don't cover yet:
 
 - **Blocking users.** A way for authors and group owners to keep particular people out of their comments and discussions, and for readers to hide them.
-- **Card-based feeds for photos and videos.** A feed format, or conventions for existing ones, that readers can show as cards or a vertical video stream, like Instagram and TikTok.
 - **Links to posts in feeds.** Feeds name only an HTML page as a post's permalink. [RFC-13](RFC-13-JSON-Feed-Archives.md) gives every archived post a permanent address in its feed, the archive's URL plus `#id`, but links in a post can't name it yet. They could name both, as in `<a href="https://example.com/posts/42" data-feed-href="https://example.com/feed/feed.000003.json#42">`, so that readers which support it open the linked post right in the reader, and all others open the web page.
 
 ## Repository

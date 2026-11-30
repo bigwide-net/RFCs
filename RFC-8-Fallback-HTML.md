@@ -65,7 +65,7 @@ A reader that supports an extension only partially, such as a gallery that shows
 
 ## Example: several images
 
-RSS allows only one enclosure per item, and most readers show only the first, from `<enclosure>`, `<media:content>` or JSON Feed's `attachments`. We call support for more than one image **`multiimage`**. (`multiimage` stands for a future extension and is used here only as an example. What exactly it supports is up to its spec.)
+RSS allows only one enclosure per item, and most readers show only the first, from `<enclosure>`, `<media:content>` or JSON Feed's `attachments`. We call support for more than one image **`multiimage`**. (`multiimage` is used here only as an example. The extension for several images and videos is `multimedia`, defined by [RFC-14](https://github.com/bigwide-net/RFCs/blob/main/RFC-14-Card-Feeds.md), whose fallback lists all media before the text.)
 
 A photo blog posts three photos. It lists all three as media and adds the second and third to the body, as fallback:
 
@@ -130,7 +130,7 @@ But browsers still load images inside hidden elements, so the user downloads eve
 - Add fallback HTML only for extensions the item actually uses, and only with content that the extension carries. The post must make sense both with and without the fallback.
 - Never put the main content, the only copy of anything, or anything readers must see into fallback HTML.
 - Keep fallback HTML within Feed HTML (RFC-2), and simple. It is for the readers with the least support.
-- Put the fallback where readers without the extension expect the content: images after the text, a transcript link at the end of the show notes.
+- Put the fallback where readers without the extension expect the content: images after the text, a transcript link at the end of the show notes, unless the extension's spec says otherwise. RFC-14 puts photos and videos before the text, as on a card.
 - Don't hide fallback HTML yourself, with `style="display: none"` or the `hidden` attribute. It would then be hidden in the readers that need it.
 - If an RSS item has both `<description>` and `<content:encoded>` with HTML, add the fallback to both. Plain text (`content_text`, JSON Feed's `summary`, titles) has no fallback mechanism.
 - Fallback HTML is not hidden from anyone who reads the feed itself. Don't use it to hide anything.
