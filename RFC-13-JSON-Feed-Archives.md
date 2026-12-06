@@ -226,7 +226,7 @@ A feed with archives whose newest archive has no `next_index` hasn't been number
 
 **From an archive to the feed.** A reader that comes across an archive, e.g. through the address of an item in a comment, a mention or a link, finds the feed to subscribe to, and its current title, icon and settings, at the archive's `updates_url`.
 
-**Finding an item by its address.** The reader fetches the archive and finds the item by `id`. If the archive answers `404` or `410`, or no longer has the item, the item has been deleted.
+**Finding an item by its address.** The reader fetches the archive and finds the item by `id`. If the archive no longer has the item, or answers `410`, the item has been deleted. If it answers `404` or another error, the item can't be found, but that doesn't show that it was deleted: archives are never deleted, so the feed is broken or gone. Systems that act on deletes, such as RFC-4 servers, delete nothing then.
 
 ### Finding an item by index
 

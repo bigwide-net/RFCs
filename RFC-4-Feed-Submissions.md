@@ -137,7 +137,7 @@ A missing rule has the default value from the table below. Clients and servers m
 | `allowStyle`, `allowLinks`, `allowCode`, `allowQuote`, `allowImages`, `allowTables`, `allowLists`, `allowHeadlines`, `urlAutoLinking` | boolean | `false` | The Comment HTML and Markdown features that are enabled. See [Content](#content). |
 | `requireSocialSpec` | boolean | `false` | The author must declare a `socialspec` account, in the item or its feed, whose host is the author feed's host. This RFC then uses the domain as the author's identity; without it, the feed. See [Authorship](#authorship). |
 | `allowEdit` | boolean | `false` | Re-sending the webmention updates the republished item. |
-| `allowDelete` | boolean | `false` | Re-sending it after the item was removed from the author feed (or the feed answers 404/410) deletes the republished item. |
+| `allowDelete` | boolean | `false` | Re-sending it after the item was removed from the author feed, or the feed answers 410, deletes the republished item. A 404, or any other 4xx, deletes nothing. |
 | `commentLimit` | integer | `1000` | Comments only: the maximum number of comments on one post, on all levels, replies to comments included. |
 | `maxDepth` | integer | `5` | Comments only: how deep replies can be nested. Replies to a post have depth 1. |
 
@@ -211,9 +211,19 @@ This applies to:
 
 Use `*`, not a list of known origins: any client on any site must be able to read the feeds. The feeds are public and the requests carry no credentials, so `*` exposes nothing that isn't already public.
 
-Feeds that are fetched often should be cheap to fetch. Servers should support conditional requests (`ETag` or `Last-Modified`) and keep caching times short, a few seconds to a minute, so that a client's refresh shows new comments right away.
-
 Author feeds are fetched by the server, not the client, and don't need CORS for this proposal.
+
+### Repeated requests
+
+A feed that announces `submissions` accepts being fetched much more often than an ordinary feed. While a user is looking at the feed or one of its threads, and while they are writing or have just sent a post or comment, clients **may** request the feed again and again, typically about once a minute, to show new posts, comments and changed rules. A feed reader that fetches feeds on its server may do the same on the user's behalf: when the client sees posts that the server doesn't have yet, it asks the server to fetch the feed now instead of at its next scheduled time. This applies to the target feed, its comment feeds and its archives.
+
+Clients that request a feed repeatedly:
+
+- stop when the user leaves the feed or thread, or the page is hidden,
+- send conditional requests where they can,
+- request the same feed at most about once a minute per user; a server that fetches on behalf of its users at most about once every few minutes per feed, however many of them ask.
+
+Feeds that are fetched often should be cheap to fetch. Servers should support conditional requests (`ETag` or `Last-Modified`) and keep caching times short, a few seconds to a minute, so that a client's refresh shows new comments right away.
 
 ## Submitting
 
@@ -231,7 +241,7 @@ source=https%3A%2F%2Fbob.example.net%2Ffeed.xml%23c-17&target=https%3A%2F%2Frm.e
 
 Author feeds are **RSS 2.0 or JSON Feed**. Atom is not supported: two formats are enough. RSS because it is by far the most widespread, JSON Feed because it is the easiest to produce and to parse.
 
-When the target requires a socialspec account, an author feed only needs to be on the author's domain (see [Authorship](#authorship)). It can then be a feed that exists just for commenting, one per site or one per comment, and doesn't need to be listed or linked anywhere. Clients should use such feeds for comments rather than the author's main feed, whose readers follow the author's posts, not every comment they write elsewhere. [RFC-7](https://github.com/bigwide-net/RFCs/blob/main/RFC-7-Feed-Publishing-with-PUPS.md#comment-feeds-rfc-4) recommends a layout for clients that write through a Personal Upload Server: one feed per target site and hour. The server reads it when it receives the webmention, and again when the author re-sends the webmention to edit or delete the item, so it should stay available as long as the author may want to do that.
+When the target requires a socialspec account, an author feed only needs to be on the author's domain (see [Authorship](#authorship)). It can then be a feed that exists just for commenting, one per site or one per comment, and doesn't need to be listed or linked anywhere. Clients should use such feeds for comments rather than the author's main feed, whose readers follow the author's posts, not every comment they write elsewhere. [RFC-7](https://github.com/bigwide-net/RFCs/blob/main/RFC-7-Feed-Publishing-with-PUPS.md#comment-feeds-rfc-4) recommends a layout for clients that write through a Personal Upload Server: one feed per target site and hour. The server reads it when it receives the webmention, and again when the author re-sends the webmention to edit or delete the item, so it must be readable whenever the author wants to do that. Once it answers 404 or another error, the comment can no longer be edited by webmention, and stays as it was published; an author who wants their comments gone answers 410 instead (see [Edits and deletes](#edits-and-deletes)).
 
 ### Source
 
@@ -244,7 +254,7 @@ Feeds that keep only their newest items often move older ones into archive pages
 - If the item is not in the fetched feed, the server follows the feed's pagination and archives and looks for the guid there: `next_url`, and in a feed file with archives `_archive.archive_url` ([RFC-13](https://github.com/bigwide-net/RFCs/blob/main/RFC-13-JSON-Feed-Archives.md)), in JSON Feed; `<atom:link rel="next">` and `<atom:link rel="prev-archive">` ([RFC 5005](https://www.rfc-editor.org/rfc/rfc5005)) in RSS. It goes on from page to page until it finds the item or reaches the end.
 - It follows only pages on the same host as `source`, never one it has seen already, and fetches each with the same limits as the author feed.
 - The server is free to give up after a limit of its choice, e.g. a number of pages or an amount of time. Servers should follow at least 10 pages.
-- **Giving up is not a delete.** If the server gives up before it reaches the end of the chain, it treats the item as not found (`item-not-found`), never as deleted (see [Edits and deletes](#edits-and-deletes)).
+- **Giving up is not a delete.** If the server gives up before it reaches the end of the chain, or a page of the chain can't be read, it treats the item as not found (`item-not-found`), never as deleted (see [Edits and deletes](#edits-and-deletes)).
 
 In practice this rarely matters: a webmention is sent right after the item is published, when it is at the top of the feed. It matters for edits and deletes of older items.
 
@@ -328,8 +338,15 @@ Status pages are short-lived: rssmention keeps them for at least an hour. Client
 The server remembers which source became which guid. Sending a webmention for the same `source` again:
 
 - **updates** the republished item if `allowEdit` is set. The target must stay the same; the item keeps its guid and publication date, and gets a `date_modified`.
-- **deletes** it, together with all replies, if `allowDelete` is set and the author feed answers 404 or 410, or no longer contains the item: neither the feed nor any of the pages linked from it (see [Archived items](#archived-items)). A server that gave up before the end of the chain doesn't delete.
+- **deletes** it, together with all replies, if `allowDelete` is set and the author feed answers 410, or no longer contains the item: neither the feed nor any of the pages linked from it (see [Archived items](#archived-items)). A server that gave up before the end of the chain doesn't delete.
 - is rejected if neither is set, with `400`, or with `edit-not-allowed` on the status page.
+
+**Only a 410 or a readable feed deletes.** A delete needs a deliberate signal from the author: either the author feed, and every page of the chain the server follows, answers `2xx` with a valid RSS 2.0 or JSON Feed and none of them contains the item (an empty feed is fine), or the author feed answers `410 Gone`. Everything else deletes nothing and changes nothing, neither the published comment nor a submission waiting for a moderator: `404` and every other `4xx` but `410`, `5xx`, timeouts, and documents that aren't feeds. The status page reports `fetch-failed` or `invalid-feed`. There are two reasons:
+
+- **Broken sites.** A site that is down, moved or misconfigured answers `404`, `403` or `5xx` for a while. If that deleted comments, one bad deployment would delete every comment its author ever wrote. A `410` is never an accident: a server only answers it when told to.
+- **Old feeds.** Authors and their clients should be free to clean up: remove old comment feeds, move to another host, or stop publishing a feed. If a missing feed meant a delete, they would have to keep every feed with a comment in it forever.
+
+To delete a comment, the author removes the item from the feed, keeps the feed, and re-sends the webmention; after the server reported `deleted`, the feed may go. To delete every comment of a feed at once, the author's server answers `410` for it, and the author re-sends the webmentions.
 
 **Changing `notifyReplies`** is always allowed: a resubmission that changes nothing but `notifyReplies` updates the republished item even without `allowEdit`, and needs no moderation. This is how an author mutes the replies to a comment after it was published. Since that only shows after fetching the author feed, a server that knows the source was republished accepts the webmention with `201`, and reports `edit-not-allowed` on the status page if more than `notifyReplies` changed.
 
@@ -367,12 +384,13 @@ Fields used from RFC-1 and the source namespace:
 - Republished items carry `source:inReplyTo` (comments) and `source:comments` (posts and comments), so a reader can walk the thread without knowing this proposal. A republished comment's `inReplyTo` names the feed that holds its parent and a title, as the server knows them, not as the author's item claims them: the feed's title for a comment on a post, the parent's title for a reply to a comment (none if it has none).
 - Notify the people that republished items answer or name, with [RFC-11](https://github.com/bigwide-net/RFCs/blob/main/RFC-11-Mentions.md) mentions, and send no reply mention for an item with `notifyReplies: false`.
 - Serve target feeds, comment feeds, archives, the endpoint and the status pages with `Access-Control-Allow-Origin: *`. See [Reading in the client: CORS](#reading-in-the-client-cors).
+- Expect target feeds, comment feeds and archives to be fetched repeatedly while users read or post in them, by clients and by feed readers on their behalf (see [Repeated requests](#repeated-requests)). Don't rate-limit or block clients for it.
 
 **Clients**
 
 - Read the rules before the author starts writing. Offer only the enabled features and enforce the limits in the editor (see RFC-5). Show the terms of service, and that the comment will be published, in full or as an abstract, if `republish` is `full` or `summary`.
-- Write `inReplyTo` with exactly the target as its value, the target feed's URL as `feedUrl` and the title described in [Target and `inReplyTo`](#target-and-inreplyto) as `feedTitle`, and keep the item in the author feed or in a page or archive linked from it (`next_url` or RFC-13 `_archive.archive_url` in JSON Feed, `<atom:link rel="next">` or `rel="prev-archive"` in RSS). If it drops out of both and the server allows deletes, the next webmention for it deletes the comment.
-- Fetch target and comment feeds directly, when the user opens or refreshes a thread, not through a server-side feed reader that refreshes them every hour.
+- Write `inReplyTo` with exactly the target as its value, the target feed's URL as `feedUrl` and the title described in [Target and `inReplyTo`](#target-and-inreplyto) as `feedTitle`, and keep the item in the author feed or in a page or archive linked from it (`next_url` or RFC-13 `_archive.archive_url` in JSON Feed, `<atom:link rel="next">` or `rel="prev-archive"` in RSS). If it drops out of both and the server allows deletes, the next webmention for it deletes the comment. To delete a comment, remove the item but keep the feed, even if it is empty, until the status page says `deleted`: a feed that answers 404 or any other error but 410 deletes nothing.
+- Fetch target and comment feeds directly, when the user opens or refreshes a thread, not through a server-side feed reader that refreshes them every hour. Fetching them again while the user is looking at them or posting is expected (see [Repeated requests](#repeated-requests)).
 - Poll the status page with a growing interval, and stop after a few minutes. A `waiting` status that never changes means the server restarted; resubmit.
 - Write `notifyReplies: false` on items whose author doesn't want to hear about replies, and let the author change it later: change the item and re-send the webmention.
 

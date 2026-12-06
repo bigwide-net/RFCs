@@ -328,6 +328,8 @@ An empty body, or `{}`, means success with nothing to change.
 
 **Until the next fetch.** Changes from responses, to the controls and to the content, last until the reader fetches the feed again; then the feed replaces them. A publisher who wants the change to stay, which is nearly always, updates the feed before answering, or at least before the next fetch. A reader that caches items keeps the changes in its cache until then.
 
+**Fetching again.** Actions often change while the user is looking at them: a poll's results move with every vote, a moderation queue is worked on by several people. A feed with actions therefore accepts being fetched more often than an ordinary feed. While a user is looking at items with actions, and after they performed an action, readers **may** request the feed again and again, typically about once a minute, so that the controls and content show the current state. A reader that fetches feeds on its server may do the same on the user's behalf, sooner than its usual schedule. Readers stop when the user leaves the feed or the page is hidden, send conditional requests where they can, and request the same feed at most about once a minute per user; a server that fetches on behalf of its users at most about once every few minutes per feed, however many of them ask. [Feed Submissions (RFC-4)](https://github.com/bigwide-net/RFCs/blob/main/RFC-4-Feed-Submissions.md#repeated-requests) says the same for discussion feeds.
+
 ### While the request runs
 
 - The reader **should** show a loading indicator on the triggered control, or on the item, until the response arrives.
@@ -426,6 +428,7 @@ Readers without action support don't know `_actions`, and would show the item wi
 - Update the feed when an action changes something, so the next fetch shows the same state as the response. The response is for the moment, the feed for later.
 - Don't put anything secret into the feed that a subscriber shouldn't see. Capability keys in action URLs are fine for a private feed; they are no protection in a public one.
 - Answer quickly. The user is waiting for the button to come back.
+- Expect the feed to be fetched repeatedly while users look at its actions or have just used them (see *Fetching again* in [Response](#response)). Support conditional requests (`ETag` or `Last-Modified`), and don't rate-limit or block readers for it.
 
 **Readers**
 
@@ -435,6 +438,7 @@ Readers without action support don't know `_actions`, and would show the item wi
 - Treat labels, texts, values and messages as plain text. Only `html` and `markdown` in a response are content, and they go through the same sanitizing as the item's own.
 - Show which host an action talks to where the user can see it, such as in the confirmation dialog or a tooltip, at least when it differs from the feed's host.
 - Keep changes from responses until the next fetch, then let the feed win.
+- Fetch the feed again while the user looks at items with actions, if you want to show their current state, but not more than about once a minute, and not while the feed isn't shown.
 
 ## Full example
 
