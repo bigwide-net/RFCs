@@ -62,6 +62,30 @@ To also name the feed the replied-to post comes from, use the object form with `
 
 Readers show it as "In reply to …": a link for a permalink, plain text for an id. When `feedTitle` is given, they show it as the link text instead of the URL, so "In reply to Dave Winer" still links to the post. A post replies to one item; for several, pick the main one.
 
+### Fallback HTML
+
+Most feed readers know neither `inReplyTo` nor `<source:inReplyTo>`, so their users see a reply without what it answers. Publishers therefore start the body of a reply with the "In reply to …" line as fallback HTML ([RFC-8](https://github.com/bigwide-net/RFCs/blob/main/RFC-8-Fallback-HTML.md)), with the extension name **`source-inreplyto`**, the name RFC-8 gives `<source:inReplyTo>`:
+
+```html
+<p class="without-extension-source-inreplyto">In reply to <a href="https://rss.chat/?id=204">Dave Winer</a></p>
+<p>I disagree, and here is why…</p>
+```
+
+- **Before the text.** The fallback is a `p` and the first element of the body, where readers that support `inReplyTo` show the line too.
+- **The same link.** The link goes to `value`. Its text is `feedTitle`, or the URL itself when there is none. A publisher that knows a web page of the answered post may link that page instead: a reply to an RFC-4 address (a feed URL with `#id`) better links the answered item's `url` than the feed file.
+- **Ids.** For an id (`isPermaLink: false`) there is nothing to link: the line is "In reply to" and the `feedTitle` as plain text. Without a `feedTitle`, the item gets no fallback.
+- **The wording.** "In reply to" is the recommended wording. Publishers may use the language of the feed instead.
+- **RSS and JSON Feed.** The same name and markup apply to `<source:inReplyTo>` in RSS. An RSS item with both `<description>` and `<content:encoded>` gets the fallback in both (RFC-8). Plain text has no fallback: neither `content_text` nor [`markdown`](#item-markdown) gets one.
+- **Edits.** A publisher that turns a body back into editable text, or writes it again after an edit, removes the old fallback first, so an item never has two, and none once it no longer replies.
+
+A reader **supports `source-inreplyto`** in a view when it shows there what the item replies to: the "In reply to …" line, or the item below the post it answers, as in a comment thread. It then removes the fallback before it shows the body or derives anything from it, such as an excerpt (RFC-8).
+
+**Comments.** For comments submitted with [RFC-4](https://github.com/bigwide-net/RFCs/blob/main/RFC-4-Feed-Submissions.md), the server that accepts them adds the fallback, not the client. The content of a submission is what its author wrote, and limits such as RFC-5's `maxLength` apply to it alone. The server adds the line when it republishes the comment, after it has normalized the content as Comment HTML ([RFC-5](https://github.com/bigwide-net/RFCs/blob/main/RFC-5-Comment-HTML.md)), from the `inReplyTo` it republishes. A new post in a group, whose `inReplyTo` is the group feed itself, answers no one and gets none.
+
+- Clients don't add the fallback to items they publish only to submit them, such as the items of RFC-7 comment feeds.
+- A post in its author's regular feed that is also submitted keeps its fallback there, like any other reply.
+- The server removes a fallback that arrives with a submission, as it removes the fallback of feed actions, before it checks the content.
+
 ## Item: `comments`
 
 `comments` says where an item's comments are and how many there are. It has three fields, all optional:
@@ -105,7 +129,7 @@ Replies are posts too, so an item in a comment feed carries its own `comments` f
 }
 ```
 
-- Publishers still write `content_html` or `content_text` (JSON Feed requires one), with the same text, for readers that don't know `markdown`.
+- Publishers still write `content_html` or `content_text` (JSON Feed requires one), with the same text, for readers that don't know `markdown`. Fallback HTML (RFC-8), such as the [`inReplyTo` fallback](#fallback-html), goes into `content_html` only.
 - Readers showing an item prefer `markdown` over `content_html` and `content_text`, as they prefer `<source:markdown>` over `<description>` in RSS. Markdown is easier to render safely: a reader can build the item from it without trusting the publisher's HTML.
 - A reader that shows posts as full web pages may keep using `content_html` for posts, since they often use HTML that Markdown can't express.
 
@@ -183,6 +207,7 @@ When a feed carries both the source elements and an older form, the source eleme
 
 - Use absolute `http(s)` URLs. Write `_source` only when it has at least one field.
 - If you also publish RSS, write the same values there: `inReplyTo`, `comments`, `accounts` and `markdown` should never disagree between your two feeds.
+- Start the HTML body of every reply with the [`inReplyTo` fallback](#fallback-html), in both feeds.
 - A comment feed may be RSS, Atom or JSON Feed; readers should handle all three.
 - Serve comment feeds with `Access-Control-Allow-Origin: *`, so that every web client can read them. Comments are made to be handled client-side, without a server in between: an active thread can change any minute, and a server that polls feeds is too slow to keep up.
 
@@ -190,6 +215,7 @@ When a feed carries both the source elements and an older form, the source eleme
 
 - Feeds are untrusted: drop URLs that are not `http(s)`, counts that are not non-negative integers, and `total` values below `count`.
 - An invalid `inReplyTo.feedUrl` or an empty `feedTitle` is dropped on its own; the reply itself stays.
+- In every view that shows `inReplyTo`, remove the `source-inreplyto` fallback from the body; keep it in views that don't.
 - To find an item author's accounts, check the item's `accounts` first and fall back to the feed's.
 - If `count` promises comments but `feedUrl` returns an empty feed or an error, say so instead of showing "no comments".
 - Not every publisher sends CORS headers yet, so browser-based readers still need a fallback (a proxy) for comment feeds without them.
@@ -210,7 +236,7 @@ When a feed carries both the source elements and an older form, the source eleme
     {
       "id": "https://example.com/posts/42",
       "url": "https://example.com/posts/42.html",
-      "content_html": "<p>I disagree, and here is why…</p>",
+      "content_html": "<p class=\"without-extension-source-inreplyto\">In reply to <a href=\"https://rss.chat/?id=204\">Dave Winer</a></p><p>I disagree, and here is why…</p>",
       "date_published": "2026-10-29T09:00:00Z",
       "_source": {
         "about": "https://github.com/bigwide-net/RFCs/blob/main/RFC-1-Source-for-JSON-Feeds.md",

@@ -6,7 +6,7 @@ Latest version on GitHub: [RFC-9-Feed-Actions.md](https://github.com/bigwide-net
 
 ## Summary
 
-This proposal lets a JSON feed offer **actions**: things the user can do with an item, or with the feed itself, right in the reader. The feed describes a short list of **controls**: buttons, selects, text inputs and short texts. The reader draws them with its own widgets. When the user clicks a button, the reader sends a `POST` request to a URL that the feed names, with the values the user entered, and the response tells the reader what to show next.
+This proposal lets a JSON feed offer **actions**: things the user can do with an item, or with the feed itself, right in the reader. The feed describes a short list of **controls**: buttons, selects, text inputs and short texts, and **dialogs** with more of them. The reader draws them with its own widgets. When the user clicks a button, the reader sends a `POST` request to a URL that the feed names, with the values the user entered, and the response tells the reader what to show next.
 
 Everything lives in one extension object, `_actions`:
 
@@ -16,7 +16,7 @@ Everything lives in one extension object, `_actions`:
 
 Some things it makes possible:
 
-- **A moderation queue.** A feed lists new submissions to an [RFC-4](https://github.com/bigwide-net/RFCs/blob/main/RFC-4-Feed-Submissions.md) blog or discussion group. Every item has the buttons *Accept* and *Reject*, a field for the reason of a rejection, *Block user* in a menu, and a drop-down to file it into a category. The moderator works through the queue in their reader.
+- **A moderation queue.** A feed lists new submissions to an [RFC-4](https://github.com/bigwide-net/RFCs/blob/main/RFC-4-Feed-Submissions.md) blog or discussion group. Every item has the buttons *Accept* and *Reject*, which asks for the reason in a dialog, *Block user* in a menu, and a drop-down to file it into a category. The moderator works through the queue in their reader.
 - **A poll.** An item asks a question, and the options are radio buttons. After the vote, the item shows the results.
 - **Simple workflows**: confirm an appointment, rename something, mark a ticket as done with a comment, RSVP to an event, all from a feed.
 
@@ -58,16 +58,17 @@ A control is a JSON object with a `type`:
 | `select` | A choice from a fixed list, as a drop-down or radio buttons. | When the user picks a value, if it has an `action`. Otherwise it only provides a value to buttons. |
 | `input` | A single-line field for text, a number, a date or a date and time. | Never. It provides a value to buttons. |
 | `display` | A short text: an explanation, a heading, or a state such as "Accepted by Tim". | Never. |
+| `dialog` | A title and controls of its own, shown over the item when a button or select opens it. Only in `templates`. | Never itself; its buttons do. |
 
 A reader ignores a control whose `type` it doesn't know, or that lacks a required field. It ignores unknown values of `state`, `style` and `inputType` and uses the defaults instead, so that new values can be added without breaking older readers.
 
 ### Common fields
 
-These fields apply to every type:
+These fields apply to every type but `dialog`, which has only the fields in [Dialogs](#dialogs):
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `type` | string | **Required.** `button`, `select`, `input` or `display`. |
+| `type` | string | **Required.** `button`, `select`, `input`, `display` or `dialog`. |
 | `state` | string | `show` (the default), `disabled` (shown, but can't be used) or `hidden` (not shown). |
 | `group` | string | Controls with the same `group` belong together. See [Groups](#groups). |
 | `helpText` | string | Plain text, at most 1000 characters, with extra information. Readers show it on request, typically behind a **?** button next to the control. |
@@ -79,10 +80,13 @@ All texts in controls are plain text. Readers never interpret them as HTML or Ma
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `label` | string | **Required.** The button's text, at most 100 characters. |
-| `action` | URL template | **Required.** Where the reader sends the `POST`, see [URL template](#url-template). |
+| `action` | URL template | Where the reader sends the `POST`, see [URL template](#url-template). |
+| `dialog` | string | The name of a dialog template: clicking the button opens that dialog instead of sending a request. See [Dialogs](#dialogs). |
 | `name` | string | Sent as `action` in the request body, so that one URL can serve several buttons. See [Names](#names). |
 | `style` | string | `major`, `minor` (the default) or `menu`. |
-| `confirm` | string | Plain text, at most 200 characters. If present, the reader asks the user to confirm with this question before it sends the request: "Block this user? They can't post or comment anymore." |
+| `confirm` | string | Plain text, at most 200 characters. If present, the reader asks the user to confirm with this question before it sends the request: "Block this user? They can't post or comment anymore." Only used with `action`. |
+
+A button needs an `action` or a `dialog`, not both; a reader ignores a button with both, and one with neither, except in a dialog, where a button with neither closes the dialog (*Cancel*).
 
 | Style | Typical presentation |
 | --- | --- |
@@ -99,11 +103,12 @@ All texts in controls are plain text. Readers never interpret them as HTML or Ma
 | `value` | string | The value that is currently selected. Without it, nothing is selected. |
 | `name` | string | Makes the selected value available to buttons and to the select's own request. See [Names](#names). |
 | `action` | URL template | If present, the reader sends a request as soon as the user picks a value. Picking the value that is already selected sends nothing. |
+| `dialog` | string | The name of a dialog template: picking a value opens that dialog instead of sending a request. See [Dialogs](#dialogs). |
 | `style` | string | `dropdown` (the default) or `radio`, for radio buttons with all choices visible. Good for polls and short lists. |
 | `confirm` | string | As for buttons. Only used with `action`. |
 | `errorMessage` | string | Plain text, at most 200 characters. An error shown next to the select, typically in red. |
 
-A select needs a `name`, an `action`, or both. A reader ignores a select with neither.
+A select needs a `name`, an `action` or a `dialog`; it may have a `name` together with either of the others, but not an `action` and a `dialog`. A reader ignores a select with neither of the three, or with both an `action` and a `dialog`.
 
 ### Inputs
 
@@ -130,12 +135,56 @@ A select needs a `name`, an `action`, or both. A reader ignores a select with ne
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `text` | string | **Required.** The text to show, at most 1000 characters. |
-| `header` | boolean | `true` shows the text as a heading, typically bold. Defaults to `false`. |
+| `style` | string | `header`, `regular` (the default) or `fine`. |
 | `url` | string | An absolute `http` or `https` URL. The reader shows the text as a link to it. |
+
+| Style | Typical presentation |
+| --- | --- |
+| `header` | A heading, typically bold. |
+| `regular` | Ordinary text. |
+| `fine` | Smaller or lighter text, for details the user rarely needs: where an item comes from, a rating, a time. |
 
 A display shows information next to the other controls: an explanation ("Rejected posts are deleted after 30 days"), a heading for a group, or the current state of the item ("Accepted by Tim, 10:42"). It has a `helpText` like every other control, but no `label`, `name` or `action`.
 
 With a `url`, the display is a link, e.g. to the post an item is about: "Mention from @bob.example at bob.example/feed.json#p-81". Opening it sends nothing to the feed's server; the reader opens it as it opens links in content, by the rules of [RFC-2](https://github.com/bigwide-net/RFCs/blob/main/RFC-2-HTML-Subset-for-Feed-Content.md#schemes), and shows the text without a link if the URL isn't allowed there. A reader that knows the URL as a feed item (a feed URL + `#id`) may show that item itself. Readers that don't know `url` show the text, which therefore should make sense without the link.
+
+### Dialogs
+
+A dialog asks for more than fits next to the item, or asks only when it is needed: the reason for a rejection, the details of a booking. It is a template of the type `dialog`, defined in the feed's [`templates`](#templates) and named by the template's name:
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `title` | string | **Required.** The dialog's title, at most 100 characters. |
+| `actions` | array | **Required.** The dialog's controls, in the same form as an `actions` declaration: templates, possibly with fields changed, or complete controls. |
+
+```json
+"templates": {
+  "reject": {
+    "type": "dialog",
+    "title": "Reject this post",
+    "actions": [
+      { "type": "display", "text": "The author sees the reason." },
+      { "type": "input", "name": "reason", "label": "Reason for rejection", "maxLength": 200, "group": "buttons" },
+      { "type": "button", "label": "Reject", "style": "major", "group": "buttons",
+        "action": "https://api.example.com/api/reject/{id}" },
+      { "type": "button", "label": "Cancel", "group": "buttons" }
+    ]
+  }
+}
+```
+
+A button opens it with `"dialog": "reject"` instead of an `action`, a select when the user picks a value:
+
+```json
+{ "type": "button", "label": "Reject", "dialog": "reject" }
+```
+
+- **Only in `templates`.** A control of the type `dialog` in an `actions` list is ignored, and so is a `dialog` that names no dialog template. Entries can't change a dialog's fields: an item that needs another dialog names another template.
+- **Showing it.** The reader shows the dialog modally, over the item, with its title and its controls, laid out like an item's controls ([Order](#order), [Groups](#groups)). The user can always close it without sending anything, e.g. with Escape or a close button. Inputs start with their `value`, or empty, each time the dialog opens.
+- **Its controls** work as in an item, with these differences: a button with neither `action` nor `dialog` closes the dialog without sending anything (*Cancel*); controls in a dialog can't open dialogs (readers ignore their `dialog`); `menu` buttons are shown like `minor` ones.
+- **What is sent.** A button or select in the dialog sends the values of its group in the dialog, and also the values that the control that opened the dialog would have sent: those of its group in the item, including its own value if it is a select. If both have a value of the same name, the dialog's is sent. `id` is the item's, `action` the name of the control in the dialog.
+- **The response** closes the dialog and applies to the item as for any action, unless it has a `dialog` field (see [Response](#response)), which keeps a dialog open, e.g. to show an error next to the field.
+- **Feed actions** can open dialogs too. Their dialogs' URLs must not contain `{id}` either.
 
 ### Values
 
@@ -215,7 +264,7 @@ Readers keep the order of the choices within a select, and never leave out a con
 
 Controls with the same `group` belong together, like the fields of a small form: a reader shows them next to each other, for example on one line, at the position of the group's first control. The group also decides which values a button sends, see [What is sent](#what-is-sent).
 
-A group is a string of at most 64 characters, compared exactly. It is never shown to the user; give the group a display with `header` if it needs a title. Controls without a `group` form one group together.
+A group is a string of at most 64 characters, compared exactly. It is never shown to the user; give the group a display with the style `header` if it needs a title. Controls without a `group` form one group together.
 
 ```json
 "actions": [
@@ -301,6 +350,7 @@ The server answers with `Content-Type: application/json` and an object whose fie
 | `actions` | array | The new controls of the same item, or of the feed for a feed action. They replace the old ones completely, in the same form as an `actions` declaration. |
 | `html` | string | New content for the item, in [Feed HTML (RFC-2)](https://github.com/bigwide-net/RFCs/blob/main/RFC-2-HTML-Subset-for-Feed-Content.md). |
 | `markdown` | string | New content for the item, in Markdown. Preferred over `html`. |
+| `dialog` | string | The name of a dialog template. The reader shows that dialog, with the response's `actions` as its controls. See below. |
 
 ```json
 {
@@ -322,9 +372,27 @@ The server answers with `Content-Type: application/json` and an object whose fie
 - The new content is limited to 128 KiB, as RFC-2 limits post bodies.
 - For a feed action, `html` and `markdown` are ignored: the feed has no content to replace.
 
+**`dialog`.** With it, the reader shows the dialog of that name, instead of changing the item's controls: it keeps the dialog open if the request came from it, and otherwise opens it (closing another one). The response's `actions`, if present, are the dialog's controls this time, instead of the template's, and inputs and selects show their `value`; the `message` is shown in the dialog. `html` and `markdown` still replace the item's content. This lets a server point at a field that is wrong without losing the dialog, or ask a follow-up question:
+
+```json
+{
+  "message": "The post was not rejected.",
+  "dialog": "reject",
+  "actions": [
+    { "type": "input", "name": "reason", "label": "Reason for rejection", "maxLength": 200, "group": "buttons",
+      "value": "spam", "errorMessage": "Please explain a bit more, the author sees this." },
+    { "type": "button", "label": "Reject", "style": "major", "group": "buttons",
+      "action": "https://api.example.com/api/reject/{id}" },
+    { "type": "button", "label": "Cancel", "group": "buttons" }
+  ]
+}
+```
+
+A `dialog` that names no dialog template is ignored, and the response applies to the item.
+
 An empty body, or `{}`, means success with nothing to change.
 
-**Status.** A `2xx` status means the action succeeded. Any other status means it failed: the reader shows the `message` as an error, or a generic error if there is none, and puts a select that triggered the request back to its previous value. It still applies `actions`, `html` and `markdown`, so that a server can say "Someone else already accepted this post", or mark a field as wrong, and update the item at the same time. A redirect is followed only to another `https` URL; a response that is not JSON is treated as an error without message.
+**Status.** A `2xx` status means the action succeeded. Any other status means it failed: the reader shows the `message` as an error, or a generic error if there is none (in the dialog, if the response keeps it open), and puts a select that triggered the request back to its previous value. It still applies `actions`, `html` and `markdown`, so that a server can say "Someone else already accepted this post", or mark a field as wrong, and update the item at the same time. A redirect is followed only to another `https` URL; a response that is not JSON is treated as an error without message.
 
 **Until the next fetch.** Changes from responses, to the controls and to the content, last until the reader fetches the feed again; then the feed replaces them. A publisher who wants the change to stay, which is nearly always, updates the feed before answering, or at least before the next fetch. A reader that caches items keeps the changes in its cache until then.
 
@@ -383,7 +451,7 @@ It also sends the token when it fetches a feed whose URL starts with `actions_ba
 
 **Readers that don't support RFC-10.** Readers ignore unknown fields, but not this one. A reader that ignored it would offer an action that can only fail, because the server needs a token that the reader can't send. Therefore a reader that doesn't support RFC-10:
 
-- shows **none** of an item's controls if any of them, after applying templates, has `identity` set to `true`, whatever its `state`. It keeps the item's `actions` fallback, as if it didn't support actions at all (see [Fallback HTML](#fallback-html));
+- shows **none** of an item's controls if any of them, after applying templates, has `identity` set to `true`, whatever its `state`, or opens a dialog with such a control. It keeps the item's `actions` fallback, as if it didn't support actions at all (see [Fallback HTML](#fallback-html));
 - shows none of the feed's actions if any of them has `identity`;
 - removes all controls of an item when a response gives it such a control, and shows the item with its fallback again.
 
@@ -411,7 +479,7 @@ Readers without action support don't know `_actions`, and would show the item wi
 </p>
 ```
 
-- A reader **supports `actions`** when it shows item controls of all four types and performs actions as this RFC describes, including replacing the content from a response. A reader that supports only some types must keep the fallback.
+- A reader **supports `actions`** when it shows item controls of all four types and dialogs, and performs actions as this RFC describes, including replacing the content from a response. A reader that supports only some types must keep the fallback.
 - A reader that supports `actions` removes the fallback, even for an item whose controls are all hidden or disabled. The only exception is an item whose controls it doesn't show because one of them has `identity` and the reader doesn't support RFC-10 (see [Acting as the user on other servers](#acting-as-the-user-on-other-servers)): it keeps the fallback.
 - Feed actions have no fallback: JSON Feed has no HTML for the feed itself. Publishers mention the page for feed actions in the feed's `description` or on the `home_page_url`, if they matter.
 - A link in the fallback must not perform the action itself (e.g. `GET /accept/42`): link checkers, previews and mail scanners follow links. It should lead to a page where the user confirms.
@@ -423,6 +491,7 @@ Readers without action support don't know `_actions`, and would show the item wi
 - Always add fallback HTML to items with actions, unless every subscriber is known to use a reader that supports them.
 - Keep labels short. Readers may truncate them, and on a phone three buttons share one line.
 - Put destructive actions (*Block user*, *Delete*) into the `menu` style, and give them `confirm`.
+- Keep the item's controls few. Ask for what only some actions need, like the reason for a rejection, in a dialog, and show details like an item's origin as `fine` text.
 - Use groups whenever an item has more than one button, so that each button sends only the values that belong to it.
 - Check every value on the server. Readers check `inputType` and `maxLength`, but anyone can send a request by hand. Report problems with `errorMessage` on the field.
 - Update the feed when an action changes something, so the next fetch shows the same state as the response. The response is for the moment, the feed for later.
@@ -442,7 +511,7 @@ Readers without action support don't know `_actions`, and would show the item wi
 
 ## Full example
 
-A moderation queue for a discussion group. The feed itself has a *Pause submissions* action. Every pending item shows its state, *Accept*, *Reject* with a reason, *Block user* in the menu, and a category. The second item is already accepted and filed as *News*.
+A moderation queue for a discussion group. The feed itself has a *Pause submissions* action. Every pending item shows its state, *Accept*, *Reject*, which asks for a reason in a dialog, *Block user* in the menu, and a category. The second item is already accepted and filed as *News*.
 
 ```json
 {
@@ -455,7 +524,7 @@ A moderation queue for a discussion group. The feed itself has a *Pause submissi
     "templates": {
       "status": {
         "type": "display",
-        "header": true
+        "style": "header"
       },
       "accept": {
         "type": "button",
@@ -464,19 +533,33 @@ A moderation queue for a discussion group. The feed itself has a *Pause submissi
         "group": "accept",
         "action": "https://api.example.com/feed-readers/accept/{id}?key=7f3c9a"
       },
-      "reason": {
-        "type": "input",
-        "name": "reason",
-        "label": "Reason for rejection",
-        "maxLength": 200,
-        "group": "reject",
-        "helpText": "Sent to the author with the rejection. Leave empty to reject without a reason."
-      },
       "reject": {
         "type": "button",
         "label": "Reject",
         "group": "reject",
-        "action": "https://api.example.com/feed-readers/reject/{id}?key=7f3c9a"
+        "dialog": "rejection"
+      },
+      "rejection": {
+        "type": "dialog",
+        "title": "Reject this post",
+        "actions": [
+          {
+            "type": "input",
+            "name": "reason",
+            "label": "Reason for rejection",
+            "maxLength": 200,
+            "group": "buttons",
+            "helpText": "Sent to the author with the rejection. Leave empty to reject without a reason."
+          },
+          {
+            "type": "button",
+            "label": "Reject",
+            "style": "major",
+            "group": "buttons",
+            "action": "https://api.example.com/feed-readers/reject/{id}?key=7f3c9a"
+          },
+          { "type": "button", "label": "Cancel", "group": "buttons" }
+        ]
       },
       "undo": {
         "type": "button",
@@ -520,7 +603,6 @@ A moderation queue for a discussion group. The feed itself has a *Pause submissi
         "actions": [
           { "template": "status", "text": "Waiting for review" },
           { "template": "accept" },
-          { "template": "reason" },
           { "template": "reject" },
           { "template": "block" },
           { "template": "category" }
@@ -547,7 +629,7 @@ A moderation queue for a discussion group. The feed itself has a *Pause submissi
 }
 ```
 
-The moderator types a reason into Alice's post and clicks *Reject*. The button is in the group `reject`, so the reader sends the reason, but not the category:
+The moderator clicks *Reject* on Alice's post, types a reason into the dialog and clicks its *Reject*. The dialog's button sends the reason from its group, and the values of the opening button's group `reject`, which has none: the category is not sent.
 
 ```http
 POST /feed-readers/reject/https%3A%2F%2Falice.example.org%2Ffeed.json%23c17?key=7f3c9a HTTP/1.1

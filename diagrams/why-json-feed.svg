@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1370" width="1200" height="1370" role="img" aria-labelledby="t d">
+<title id="t">Why bigwide.net apps write JSON Feed</title>
+<desc id="d">Infographic with three reasons why apps that publish to a user's domain write JSON Feed instead of RSS or another XML format: JSON is supported everywhere, it is safe for several apps to share one feed, and it can't carry active content that a browser would run on the user's domain. RSS remains supported for reading and for content management systems.</desc>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap');
+text{font-family:Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#1C2419}
+.m{font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+</style>
+<rect width="1200" height="1370" fill="#F4FAFE"/>
+<rect width="1200" height="300" fill="#BFDDF3"/>
+<circle cx="1100" cy="80" r="58" fill="#FFE9A8" opacity="0.6"/><circle cx="1100" cy="80" r="40" fill="#FFB81C"/>
+<path d="M0 230 C 260 208 520 226 780 218 C 1000 210 1100 222 1200 216 L1200 300 L0 300 Z" fill="#86C24F"/>
+<path d="M0 268 C 380 252 820 276 1200 258 L1200 300 L0 300 Z" fill="#358A28"/>
+<text x="60" y="78" class="m" style="font-size:14px;letter-spacing:.12em;fill:#2B5E1F">DESIGN CHOICE</text>
+<text x="60" y="130" style="font-size:46px;font-weight:800;font-stretch:120%">Why apps write JSON Feed, not XML</text>
+<text x="60" y="170" style="font-size:19px;fill:#2A3A2C">When an app publishes to your domain through PUPS, it writes JSON Feed.</text>
+<text x="60" y="196" style="font-size:19px;fill:#2A3A2C">RSS, Atom and other XML formats are left out on purpose. Three reasons:</text>
+
+<rect x="40" y="330" width="1120" height="290" rx="16" fill="#FFFFFF" stroke="#A6CCE8" stroke-width="1.5"/>
+<g><rect x="90" y="380" width="190" height="190" rx="10" fill="#FFFFFF" stroke="#2B6E2A" stroke-width="2.5"/><rect x="90" y="380" width="190" height="32" rx="10" fill="#2B6E2A"/><rect x="90" y="400" width="190" height="12" fill="#2B6E2A"/><text x="104" y="402" class="m" style="font-size:14px;font-weight:600;fill:#FFFFFF">feed.json</text>
+<text x="106" y="442" class="m" style="font-size:13px;fill:#1C2419">{</text>
+<text x="120" y="466" class="m" style="font-size:13px;fill:#1F5F9E">&quot;title&quot;: &quot;Hi&quot;,</text>
+<text x="120" y="490" class="m" style="font-size:13px;fill:#1F5F9E">&quot;items&quot;: [</text>
+<text x="136" y="514" class="m" style="font-size:13px;fill:#1C2419">{ … }</text>
+<text x="120" y="538" class="m" style="font-size:13px;fill:#1F5F9E">]</text>
+<text x="106" y="560" class="m" style="font-size:13px;fill:#1C2419">}</text>
+</g>
+<g><circle cx="272" cy="386" r="20" fill="#2B6E2A" stroke="#FFFFFF" stroke-width="3"/><path d="M263.0 386 l6.4 7.6 l12.4 -14.399999999999999" fill="none" stroke="#FFFFFF" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g><rect x="320" y="380" width="190" height="190" rx="10" fill="#FFFFFF" stroke="#8A6B3E" stroke-width="2.5"/><rect x="320" y="380" width="190" height="32" rx="10" fill="#8A6B3E"/><rect x="320" y="400" width="190" height="12" fill="#8A6B3E"/><text x="334" y="402" class="m" style="font-size:14px;font-weight:600;fill:#FFFFFF">feed.xml</text>
+<text x="334" y="442" class="m" style="font-size:13px;fill:#8A6B3E">&lt;rss xmlns:…&gt;</text>
+<text x="346" y="466" class="m" style="font-size:13px;fill:#8A6B3E">&lt;channel&gt;</text>
+<text x="358" y="490" class="m" style="font-size:13px;fill:#B5543A">&lt;![CDATA[</text>
+<text x="358" y="514" class="m" style="font-size:13px;fill:#B5543A">&amp;amp;amp; …</text>
+<text x="346" y="538" class="m" style="font-size:13px;fill:#8A6B3E">&lt;/chan…</text>
+</g>
+<path d="M350 556 c 20 -18 40 18 60 0 s 40 18 60 0 s 30 -14 26 6" fill="none" stroke="#B5543A" stroke-width="2.5" stroke-linecap="round"/>
+<g transform="translate(502,388) scale(1)"><path d="M0 -22 L22 18 L-22 18 Z" fill="#E07A3F" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"/><rect x="-2.5" y="-9" width="5" height="15" rx="2" fill="#FFFFFF"/><circle cx="0" cy="11" r="3" fill="#FFFFFF"/></g>
+<text x="185" y="598" style="font-size:14px;text-anchor:middle;font-weight:700;fill:#1F5A1E">Built into every language</text>
+<text x="415" y="598" style="font-size:14px;text-anchor:middle;font-weight:700;fill:#7A4A12">Extra libraries, many quirks</text>
+<circle cx="578" cy="388" r="24" fill="#FFB81C"/><text x="578" y="396" style="font-size:24px;font-weight:800;text-anchor:middle">1</text>
+<text x="616" y="398" style="font-size:30px;font-weight:800;font-stretch:112%">Supported everywhere</text>
+<text x="616" y="438" style="font-size:17px;fill:#2A3A2C">Every programming language and every browser can</text>
+<text x="616" y="465" style="font-size:17px;fill:#2A3A2C">read and write JSON out of the box. XML needs extra</text>
+<text x="616" y="492" style="font-size:17px;fill:#2A3A2C">libraries that behave differently from language to</text>
+<text x="616" y="519" style="font-size:17px;fill:#2A3A2C">language: they handle whitespace inconsistently, and</text>
+<text x="616" y="546" style="font-size:17px;fill:#2A3A2C">namespaces and escaping rules trip up many apps.</text>
+<rect x="40" y="650" width="1120" height="310" rx="16" fill="#FFFFFF" stroke="#A6CCE8" stroke-width="1.5"/>
+<g><rect x="250" y="710" width="120" height="170" rx="10" fill="#FFFFFF" stroke="#2B6E2A" stroke-width="2.5"/><rect x="250" y="710" width="120" height="30" rx="10" fill="#2B6E2A"/><rect x="250" y="728" width="120" height="12" fill="#2B6E2A"/><text x="310" y="731" class="m" style="font-size:13px;font-weight:600;fill:#FFFFFF;text-anchor:middle">feed.json</text>
+<rect x="264" y="752" width="92" height="22" rx="4" fill="#FFB81C"/>
+<rect x="264" y="782" width="92" height="22" rx="4" fill="#1F6FB5"/>
+<rect x="264" y="812" width="92" height="22" rx="4" fill="#57A535"/>
+<rect x="264" y="842" width="92" height="22" rx="4" fill="#FFB81C"/>
+</g>
+<g><circle cx="110" cy="745" r="38" fill="#FFB81C" stroke="#1C2419" stroke-width="2.5"/><rect x="96" y="729" width="28" height="22" rx="4" fill="#FFFFFF"/><rect x="101" y="735" width="18" height="3" fill="#FFB81C"/><rect x="101" y="742" width="12" height="3" fill="#FFB81C"/><text x="110" y="769" style="font-size:12px;font-weight:800;text-anchor:middle;fill:#1C2419">Reader</text></g>
+<g><circle cx="110" cy="855" r="38" fill="#1F6FB5" stroke="#1C2419" stroke-width="2.5"/><rect x="96" y="839" width="28" height="22" rx="4" fill="#FFFFFF"/><rect x="101" y="845" width="18" height="3" fill="#1F6FB5"/><rect x="101" y="852" width="12" height="3" fill="#1F6FB5"/><text x="110" y="879" style="font-size:12px;font-weight:800;text-anchor:middle;fill:#1C2419">Photos</text></g>
+<g><circle cx="500" cy="800" r="38" fill="#57A535" stroke="#1C2419" stroke-width="2.5"/><rect x="486" y="784" width="28" height="22" rx="4" fill="#FFFFFF"/><rect x="491" y="790" width="18" height="3" fill="#57A535"/><rect x="491" y="797" width="12" height="3" fill="#57A535"/><text x="500" y="824" style="font-size:12px;font-weight:800;text-anchor:middle;fill:#1C2419">Blog</text></g>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1C2419"/></marker></defs>
+<path d="M150 750 C 190 750 210 765 244 775" fill="none" stroke="#1C2419" stroke-width="2.5" marker-end="url(#ah)"/>
+<path d="M150 850 C 190 850 210 835 244 825" fill="none" stroke="#1C2419" stroke-width="2.5" marker-end="url(#ah)"/>
+<path d="M460 800 C 430 800 410 800 376 800" fill="none" stroke="#1C2419" stroke-width="2.5" marker-end="url(#ah)"/>
+<g><circle cx="368" cy="714" r="20" fill="#2B6E2A" stroke="#FFFFFF" stroke-width="3"/><path d="M359.0 714 l6.4 7.6 l12.4 -14.399999999999999" fill="none" stroke="#FFFFFF" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="310" y="928" style="font-size:14px;text-anchor:middle;font-weight:700;fill:#1F5A1E">Each app adds its post; the rest stays as it was</text>
+<circle cx="578" cy="708" r="24" fill="#FFB81C"/><text x="578" y="716" style="font-size:24px;font-weight:800;text-anchor:middle">2</text>
+<text x="616" y="718" style="font-size:30px;font-weight:800;font-stretch:112%">Safe to share between apps</text>
+<text x="616" y="758" style="font-size:17px;fill:#2A3A2C">Several apps can write to the same feed: your reader,</text>
+<text x="616" y="785" style="font-size:17px;fill:#2A3A2C">a photo app, a blogging app. With JSON, an app reads</text>
+<text x="616" y="812" style="font-size:17px;fill:#2A3A2C">the feed, adds its post and writes it back, and what</text>
+<text x="616" y="839" style="font-size:17px;fill:#2A3A2C">other apps added stays intact. An app that rewrites an</text>
+<text x="616" y="866" style="font-size:17px;fill:#2A3A2C">XML file easily mangles namespaces, escaping or</text>
+<text x="616" y="893" style="font-size:17px;fill:#2A3A2C">extensions it doesn&#x27;t know.</text>
+<rect x="40" y="990" width="1120" height="300" rx="16" fill="#FFFFFF" stroke="#A6CCE8" stroke-width="1.5"/>
+<g><rect x="90" y="1110" width="150" height="110" fill="#FFFBEF" stroke="#1C2419" stroke-width="2.5"/>
+<path d="M72 1116 L165 1046 L258 1116 Z" fill="#D9820B" stroke="#1C2419" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="180" y="1158" width="34" height="62" rx="3" fill="#8A6B3E" stroke="#1C2419" stroke-width="2"/>
+<rect x="106" y="1136" width="56" height="44" rx="3" fill="#BFDDF3" stroke="#1C2419" stroke-width="2"/>
+<rect x="100" y="1230" width="130" height="28" rx="8" fill="#FFFFFF" stroke="#1C2419" stroke-width="2"/><text x="165" y="1249" class="m" style="font-size:13px;font-weight:600;text-anchor:middle">tim.example</text></g>
+<g><path d="M300 1080 L340 1066 L380 1080 L380 1130 C 380 1170 350 1190 340 1196 C 330 1190 300 1170 300 1130 Z" fill="#2B6E2A" stroke="#1C2419" stroke-width="2.5"/><path d="M322 1130 l12 14 l24 -28" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g><rect x="420" y="1050" width="90" height="64" rx="8" fill="#FFFFFF" stroke="#2B6E2A" stroke-width="2.5"/><text x="465" y="1089" class="m" style="font-size:20px;font-weight:600;text-anchor:middle;fill:#2B6E2A">{ }</text></g>
+<path d="M414 1082 C 330 1060 280 1100 246 1140" fill="none" stroke="#2B6E2A" stroke-width="2.5" stroke-dasharray="6 6" marker-end="url(#ah)"/>
+<g><rect x="420" y="1146" width="90" height="64" rx="8" fill="#FFFFFF" stroke="#B5543A" stroke-width="2.5"/><text x="465" y="1176" class="m" style="font-size:12px;font-weight:600;text-anchor:middle;fill:#B5543A">&lt;xml&gt;</text><text x="465" y="1196" class="m" style="font-size:12px;font-weight:600;text-anchor:middle;fill:#B5543A">&lt;script&gt;</text></g>
+<g transform="translate(400,1166)"><circle r="15" fill="#B5543A" stroke="#FFFFFF" stroke-width="2.5"/><path d="M-6 -6 L6 6 M6 -6 L-6 6" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/></g>
+<text x="300" y="1258" style="font-size:14px;font-weight:700;fill:#1F5A1E">Data only, never code</text>
+<circle cx="578" cy="1048" r="24" fill="#FFB81C"/><text x="578" y="1056" style="font-size:24px;font-weight:800;text-anchor:middle">3</text>
+<text x="616" y="1058" style="font-size:30px;font-weight:800;font-stretch:112%">Safer on your own domain</text>
+<text x="616" y="1098" style="font-size:17px;fill:#2A3A2C">Your feeds live on your domain, perhaps next to web</text>
+<text x="616" y="1125" style="font-size:17px;fill:#2A3A2C">apps you use or log in to. An XML document can contain</text>
+<text x="616" y="1152" style="font-size:17px;fill:#2A3A2C">active content, such as scripts, that a browser may</text>
+<text x="616" y="1179" style="font-size:17px;fill:#2A3A2C">run as if it came from your site. A JSON file is</text>
+<text x="616" y="1206" style="font-size:17px;fill:#2A3A2C">always just data.</text>
+<rect x="0" y="1314" width="1200" height="56" fill="#163E66"/>
+<text x="60" y="1350" style="font-size:20px;font-weight:800;fill:#FFFFFF">RSS isn’t going away.</text>
+<text x="290" y="1350" style="font-size:17px;fill:#D6E6F2">Readers still read it, CMSs still publish it, and comments work with both formats.</text>
+</svg>

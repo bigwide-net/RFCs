@@ -293,6 +293,11 @@ The server copies the title, the content (both HTML and, if given, Markdown), th
 
 The server copies no actions: neither the item's `_actions` nor the fallback HTML for them, the elements with the class `without-extension-actions` ([RFC-9](https://github.com/bigwide-net/RFCs/blob/main/RFC-9-Feed-Actions.md) "Fallback HTML"), which it removes from the content with everything they contain. They lead to the system the submission comes from, not to the target, and an owner who reviews the submission would take them for the server's own.
 
+The "In reply to …" line for readers without `inReplyTo` ([RFC-1](https://github.com/bigwide-net/RFCs/blob/main/RFC-1-Source-for-JSON-Feeds.md) "Fallback HTML") is the server's job, not the client's:
+
+- **Removed from the submission.** The server removes the elements with the class `without-extension-source-inreplyto` from the content, with everything they contain, before it checks the content and its length. Clients don't send the line, but a submitted post from its author's regular feed carries it there.
+- **Added to the comment.** When the server republishes a comment, it starts the comment's HTML with the line, after normalizing the content as Comment HTML, from the `inReplyTo` it republishes: `feedTitle` as the link text, and the answered post's or comment's `url` as the link where it has one, else the `inReplyTo` value. The line is not part of the comment, so no limit applies to it, and the Markdown gets none. A new post in a group answers no one and gets no line.
+
 ## Response and status
 
 The server does the cheap checks synchronously: syntax, whether the target exists and accepts comments, limits and nesting depth. If one fails, it answers `400` and a JSON body with a `message`. If they pass, it answers `201 Created` with the status page in `Location`, and processes the submission asynchronously:

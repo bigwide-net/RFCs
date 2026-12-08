@@ -316,7 +316,7 @@ For a control with `"identity": true`, the reader shows, **before the user acts*
 - **The handle** of the domain that will act, e.g. `@tim.example.com`.
 - **The host** that the action goes to, e.g. `polls.example.com`, unless it is the feed's own host. RFC-9 asks readers to show this anyway; for identity actions it is required.
 
-The text is visible together with the control, or once for its group if several of the group's controls have `identity`. It is never only in a tooltip, the help text or a menu. How it looks is up to the reader:
+The text is visible together with the control, or once for several controls shown together, e.g. as a heading above an item's controls: *Actions (as tim.example.com)*. For a control in a dialog ([RFC-9](https://github.com/bigwide-net/RFCs/blob/main/RFC-9-Feed-Actions.md#dialogs)), it is in the dialog; a button that only opens a dialog with such controls gets it with the item's controls as well. It is never only in a tooltip, the help text or a menu. How it looks is up to the reader:
 
 ```
 What should we order on Friday?

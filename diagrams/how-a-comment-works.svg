@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 830" width="1200" height="830" role="img" aria-labelledby="t d">
+<title id="t">How a comment works on bigwide.net</title>
+<desc id="d">Animation in eight steps. Tim reads Ana's blog post in his reader app and writes a reply. The app saves the reply on Tim's own website and sends Ana's blog a note. Ana's blog picks the reply up from Tim's website, checks it and shows it under the post. Tim's app confirms that the reply is published.</desc>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&amp;display=swap');
+text{font-family:Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#1C2419}
+</style>
+<defs>
+<clipPath id="typ"><rect x="100" y="356" height="50" width="0"><animate attributeName="width" dur="41.5s" repeatCount="indefinite" values="0;0;170;170;0" keyTimes="0.0000;0.1229;0.1855;0.9904;1.0000"/></rect></clipPath>
+<g id="card"><rect x="-26" y="-17" width="52" height="34" rx="5" fill="#FFFFFF" stroke="#1F5F9E" stroke-width="2"/><rect x="-18" y="-8" width="30" height="4" rx="2" fill="#1F5F9E"/><rect x="-18" y="0" width="36" height="3" rx="1.5" fill="#9FC7E8"/><rect x="-18" y="7" width="24" height="3" rx="1.5" fill="#9FC7E8"/></g>
+<g id="page"><rect x="-22" y="-26" width="44" height="52" rx="4" fill="#FFFFFF" stroke="#2B6E2A" stroke-width="2"/><rect x="-14" y="-16" width="28" height="5" rx="2" fill="#2B6E2A"/><rect x="-14" y="-5" width="28" height="3" fill="#B5DB7E"/><rect x="-14" y="2" width="22" height="3" fill="#B5DB7E"/><rect x="-14" y="9" width="26" height="3" fill="#B5DB7E"/></g>
+<g id="env"><rect x="-24" y="-16" width="48" height="32" rx="4" fill="#FFB81C" stroke="#1C2419" stroke-width="2"/><path d="M-24 -16 L0 4 L24 -16" fill="none" stroke="#1C2419" stroke-width="2"/></g>
+<g id="chk"><circle r="22" fill="#2B6E2A" stroke="#FFFFFF" stroke-width="3"/><path d="M-10 0 L-3 8 L11 -8" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+</defs>
+<rect width="1200" height="830" fill="#BFDDF3"/>
+<circle cx="1110" cy="86" r="62" fill="#FFE9A8" opacity="0.6"/><circle cx="1110" cy="86" r="44" fill="#FFB81C"/>
+<path d="M560 70 l9 6 l9 -6 M598 56 l7 5 l7 -5" fill="none" stroke="#5B6B63" stroke-width="2" stroke-linecap="round"/>
+<path d="M0 420 C 240 396 480 412 720 404 C 960 396 1080 408 1200 402 L1200 830 L0 830 Z" fill="#B5DB7E"/>
+<path d="M0 462 C 300 440 560 466 820 452 C 1060 440 1140 456 1200 450 L1200 830 L0 830 Z" fill="#86C24F"/>
+<path d="M0 520 C 360 500 820 530 1200 508 L1200 830 L0 830 Z" fill="#57A535"/>
+<text x="40" y="52" style="font-size:32px;font-weight:800;font-stretch:120%">How a comment works</text>
+<text x="40" y="82" style="font-size:17px;fill:#2A3A2C">Tim replies to a post on Ana's blog</text>
+
+<path id="p1" d="M925 370 C 800 140 470 140 292 236" fill="none" stroke="none"/>
+<path id="p3" d="M292 380 C 380 250 500 250 566 398" fill="none" stroke="none"/>
+<path id="p4" d="M292 380 C 450 90 790 90 912 368" fill="none" stroke="none"/>
+<path id="p5" d="M600 398 C 700 250 830 260 912 428" fill="none" stroke="none"/>
+<path id="p8" d="M912 410 C 760 180 450 190 292 452" fill="none" stroke="none"/>
+<g>
+<rect x="520" y="352" width="160" height="128" fill="#FFFBEF" stroke="#1C2419" stroke-width="2.5"/>
+<path d="M500 358 L600 280 L700 358 Z" fill="#D9820B" stroke="#1C2419" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="618" y="412" width="38" height="68" rx="3" fill="#8A6B3E" stroke="#1C2419" stroke-width="2"/><circle cx="648" cy="448" r="3" fill="#FFB81C"/>
+<rect x="536" y="378" width="66" height="54" rx="3" fill="#BFDDF3" stroke="#1C2419" stroke-width="2"/>
+<path d="M536 418 H602" stroke="#8A6B3E" stroke-width="3"/>
+</g>
+<g opacity="0"><animate attributeName="opacity" dur="41.5s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.2771;0.2843;0.9904;0.9976;1.0000"/><g transform="translate(569,404) scale(0.85)"><use href="#card"/></g></g>
+<g>
+<rect x="890" y="332" width="220" height="150" fill="#FFFBEF" stroke="#1C2419" stroke-width="2.5"/>
+<path d="M870 338 L1000 252 L1130 338 Z" fill="#1F6FB5" stroke="#1C2419" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="904" y="346" width="192" height="124" rx="6" fill="#FFFFFF" stroke="#1C2419" stroke-width="2"/>
+<text x="916" y="368" style="font-size:13px;font-weight:800">Planting a prairie strip</text>
+<rect x="916" y="376" width="160" height="3" fill="#B5DB7E"/>
+<circle cx="924" cy="398" r="7" fill="#D9820B"/><text x="937" y="402" style="font-size:12px">Ruth: Lovely idea!</text>
+</g>
+<g opacity="0"><animate attributeName="opacity" dur="41.5s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.6627;0.6699;0.9904;0.9976;1.0000"/><rect x="910" y="410" width="180" height="56" rx="6" fill="#FFF1C9" stroke="#FFB81C" stroke-width="2"><animate attributeName="fill" dur="41.5s" repeatCount="indefinite" values="#FFF1C9;#FFF1C9;#FFE08A;#FFF1C9;#FFF1C9" keyTimes="0.0000;0.6627;0.6795;0.7108;1.0000"/></rect><circle cx="924" cy="424" r="7" fill="#1F6FB5"/><text x="937" y="428" style="font-size:12px"><tspan style="font-weight:700">Tim:</tspan> We tried this last</text><text x="937" y="443" style="font-size:12px">spring — the clover</text><text x="937" y="458" style="font-size:12px">took over.</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="41.5s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.5518;0.5590;0.6482;0.6554;1.0000"/><g transform="translate(1108,330)"><use href="#chk"/><animateTransform attributeName="transform" type="scale" additive="sum" dur="41.5s" repeatCount="indefinite" values="0;0;1.25;1;1" keyTimes="0.0000;0.5518;0.5614;0.5687;1.0000"/></g></g>
+<g>
+<rect x="70" y="118" width="232" height="448" rx="30" fill="#1C2419"/>
+<rect x="82" y="148" width="208" height="390" rx="10" fill="#FFFFFF"/>
+<rect x="156" y="128" width="60" height="8" rx="4" fill="#3A4A3C"/>
+<rect x="82" y="148" width="208" height="40" rx="10" fill="#FFB81C"/><rect x="82" y="170" width="208" height="18" fill="#FFB81C"/>
+<text x="98" y="175" style="font-size:16px;font-weight:800;font-stretch:115%">Downread</text>
+<text x="98" y="214" style="font-size:12px;fill:#1F5F9E;font-weight:600">Ana's blog</text>
+<text x="98" y="238" style="font-size:18px;font-weight:800">Planting a</text>
+<text x="98" y="260" style="font-size:18px;font-weight:800">prairie strip</text>
+<rect x="98" y="274" width="176" height="5" rx="2" fill="#D6E6F2"/><rect x="98" y="286" width="160" height="5" rx="2" fill="#D6E6F2"/><rect x="98" y="298" width="170" height="5" rx="2" fill="#D6E6F2"/>
+</g>
+<g opacity="0"><animate attributeName="opacity" dur="41.5s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.1133;0.1205;0.9904;0.9976;1.0000"/><rect x="94" y="320" width="184" height="96" rx="8" fill="#DDEFFB" stroke="#1F5F9E" stroke-width="1.5"/><text x="104" y="341" style="font-size:11px;font-weight:700;fill:#1F5F9E">Reply as tim.example</text>
+<g clip-path="url(#typ)"><text x="104" y="372" style="font-size:13px">We tried this last spring</text><text x="104" y="392" style="font-size:13px">— the clover took over.</text></g></g>
+<g opacity="0"><animate attributeName="opacity" dur="41.5s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.2771;0.2843;0.7590;0.7663;1.0000"/><rect x="94" y="430" width="184" height="34" rx="17" fill="#E6F5D6" stroke="#2B6E2A" stroke-width="1.5"/><text x="186" y="452" style="font-size:12px;font-weight:700;text-anchor:middle;fill:#1F5A1E">Saved on tim.example</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="41.5s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.8120;0.8193;0.9904;0.9976;1.0000"/><rect x="94" y="430" width="184" height="34" rx="17" fill="#2B6E2A"/><path d="M104 447 l5 5 l9 -10" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="198" y="452" style="font-size:12px;font-weight:700;text-anchor:middle;fill:#FFFFFF">Published on Ana&#39;s blog</text></g>
+<g><rect x="76" y="576" width="220" height="56" rx="10" fill="#FFFFFF" stroke="#1C2419" stroke-width="2"/><text x="186" y="600" style="font-size:17px;font-weight:800;text-anchor:middle">Tim&#x27;s reader app</text><text x="186" y="620" style="font-size:13px;text-anchor:middle;fill:#3A4A3C">Downread</text></g>
+<g><rect x="490" y="500" width="220" height="56" rx="10" fill="#FFFFFF" stroke="#1C2419" stroke-width="2"/><text x="600" y="524" style="font-size:17px;font-weight:800;text-anchor:middle">tim.example</text><text x="600" y="544" style="font-size:13px;text-anchor:middle;fill:#3A4A3C">Tim&#x27;s own website</text></g>
+<g><rect x="890" y="500" width="220" height="56" rx="10" fill="#FFFFFF" stroke="#1C2419" stroke-width="2"/><text x="1000" y="524" style="font-size:17px;font-weight:800;text-anchor:middle">ana.example</text><text x="1000" y="544" style="font-size:13px;text-anchor:middle;fill:#3A4A3C">Ana&#x27;s blog</text></g>
+<path d="M925 370 C 800 140 470 140 292 236" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round" opacity="0"><animate attributeName="opacity" dur="41.5s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.0048;0.0120;0.1036;0.1108;1.0000"/></path>
+<g opacity="0"><animate attributeName="opacity" dur="41.5s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.0096;0.0133;0.0627;0.0687;1.0000"/><use href="#page"/>
+<animateMotion dur="41.5s" repeatCount="indefinite" calcMode="spline" keySplines="0 0 1 1;0.45 0 0.55 1;0 0 1 1" keyPoints="0;0;1;1" keyTimes="0.0000;0.0096;0.0627;1.0000"><mpath href="#p1"/></animateMotion></g>
+<path d="M292 380 C 380 250 500 250 566 398" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round" opacity="0"><animate attributeName="opacity" dur="41.5s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.2217;0.2289;0.3205;0.3277;1.0000"/></path>
+<g opacity="0"><animate attributeName="opacity" dur="41.5s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.2265;0.2301;0.2795;0.2855;1.0000"/><use href="#card"/>
+<animateMotion dur="41.5s" repeatCount="indefinite" calcMode="spline" keySplines="0 0 1 1;0.45 0 0.55 1;0 0 1 1" keyPoints="0;0;1;1" keyTimes="0.0000;0.2265;0.2795;1.0000"><mpath href="#p3"/></animateMotion></g>
+<path d="M292 380 C 450 90 790 90 912 368" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round" opacity="0"><animate attributeName="opacity" dur="41.5s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.3301;0.3373;0.4289;0.4361;1.0000"/></path>
+<g opacity="0"><animate attributeName="opacity" dur="41.5s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.3349;0.3386;0.3880;0.3940;1.0000"/><use href="#env"/>
+<animateMotion dur="41.5s" repeatCount="indefinite" calcMode="spline" keySplines="0 0 1 1;0.45 0 0.55 1;0 0 1 1" keyPoints="0;0;1;1" keyTimes="0.0000;0.3349;0.3880;1.0000"><mpath href="#p4"/></animateMotion></g>
+<path d="M600 398 C 700 250 830 260 912 428" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round" opacity="0"><animate attributeName="opacity" dur="41.5s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.4386;0.4458;0.5373;0.5446;1.0000"/></path>
+<g opacity="0"><animate attributeName="opacity" dur="41.5s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.4434;0.4470;0.5012;0.5072;1.0000"/><use href="#card"/>
+<animateMotion dur="41.5s" repeatCount="indefinite" calcMode="spline" keySplines="0 0 1 1;0.45 0 0.55 1;0 0 1 1" keyPoints="0;0;1;1" keyTimes="0.0000;0.4434;0.5012;1.0000"><mpath href="#p5"/></animateMotion></g>
+<path d="M912 410 C 760 180 450 190 292 452" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round" opacity="0"><animate attributeName="opacity" dur="41.5s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.7639;0.7711;0.8627;0.8699;1.0000"/></path>
+<g opacity="0"><animate attributeName="opacity" dur="41.5s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.7663;0.7699;0.8072;0.8133;1.0000"/><use href="#chk"/>
+<animateMotion dur="41.5s" repeatCount="indefinite" calcMode="spline" keySplines="0 0 1 1;0.45 0 0.55 1;0 0 1 1" keyPoints="0;0;1;1" keyTimes="0.0000;0.7663;0.8072;1.0000"><mpath href="#p8"/></animateMotion></g>
+<g opacity="0"><animate attributeName="opacity" dur="41.5s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.3831;0.3904;0.4313;0.4386;1.0000"/><rect x="700" y="196" width="280" height="54" rx="12" fill="#FFFFFF" stroke="#1C2419" stroke-width="2"/><path d="M880 250 l14 14 l4 -14" fill="#FFFFFF" stroke="#1C2419" stroke-width="2" stroke-linejoin="round"/><rect x="879" y="246" width="20" height="5" fill="#FFFFFF"/><text x="840" y="218" style="font-size:13px;text-anchor:middle;font-weight:700">“Tim replied to your post.</text><text x="840" y="238" style="font-size:13px;text-anchor:middle;font-weight:700">Find it on tim.example.”</text></g>
+<rect x="0" y="650" width="1200" height="180" fill="#163E66"/>
+<g opacity="0"><animate attributeName="opacity" dur="41.5s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.0000;0.0072;0.1024;0.1084;1.0000"/>
+<text x="40" y="694" style="font-size:14px;font-weight:700;letter-spacing:.1em;fill:#FFD66B">STEP 1 OF 8</text>
+<text x="40" y="734" style="font-size:30px;font-weight:800;font-stretch:112%;fill:#FFFFFF">Tim reads Ana&#x27;s new post</text>
+<text x="40" y="770" style="font-size:19px;fill:#D6E6F2">His reader app, Downread, shows Ana&#x27;s blog post, together with Ana&#x27;s house rules for comments.</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="41.5s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.1084;0.1157;0.2108;0.2169;1.0000"/>
+<text x="40" y="694" style="font-size:14px;font-weight:700;letter-spacing:.1em;fill:#FFD66B">STEP 2 OF 8</text>
+<text x="40" y="734" style="font-size:30px;font-weight:800;font-stretch:112%;fill:#FFFFFF">Tim writes a reply</text>
+<text x="40" y="770" style="font-size:19px;fill:#D6E6F2">Right in his reader app. He doesn&#x27;t need an account on Ana&#x27;s blog, and fills in no sign-up form.</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="41.5s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.2169;0.2241;0.3193;0.3253;1.0000"/>
+<text x="40" y="694" style="font-size:14px;font-weight:700;letter-spacing:.1em;fill:#FFD66B">STEP 3 OF 8</text>
+<text x="40" y="734" style="font-size:30px;font-weight:800;font-stretch:112%;fill:#FFFFFF">The reply is saved on Tim&#x27;s own website</text>
+<text x="40" y="770" style="font-size:19px;fill:#D6E6F2">Downread puts it on tim.example, where Tim keeps everything he writes. He allowed the app to do that once.</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="41.5s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.3253;0.3325;0.4277;0.4337;1.0000"/>
+<text x="40" y="694" style="font-size:14px;font-weight:700;letter-spacing:.1em;fill:#FFD66B">STEP 4 OF 8</text>
+<text x="40" y="734" style="font-size:30px;font-weight:800;font-stretch:112%;fill:#FFFFFF">Ana&#x27;s blog gets a note</text>
+<text x="40" y="770" style="font-size:19px;fill:#D6E6F2">Downread tells Ana&#x27;s blog that Tim replied to her post, and where to find the reply.</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="41.5s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.4337;0.4410;0.5361;0.5422;1.0000"/>
+<text x="40" y="694" style="font-size:14px;font-weight:700;letter-spacing:.1em;fill:#FFD66B">STEP 5 OF 8</text>
+<text x="40" y="734" style="font-size:30px;font-weight:800;font-stretch:112%;fill:#FFFFFF">Ana&#x27;s blog picks up the reply from Tim&#x27;s website</text>
+<text x="40" y="770" style="font-size:19px;fill:#D6E6F2">Only Tim and the apps he allowed can put something on tim.example. So Ana knows the reply is really from Tim.</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="41.5s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.5422;0.5494;0.6446;0.6506;1.0000"/>
+<text x="40" y="694" style="font-size:14px;font-weight:700;letter-spacing:.1em;fill:#FFD66B">STEP 6 OF 8</text>
+<text x="40" y="734" style="font-size:30px;font-weight:800;font-stretch:112%;fill:#FFFFFF">Ana&#x27;s blog checks the reply</text>
+<text x="40" y="770" style="font-size:19px;fill:#D6E6F2">It makes sure the reply follows Ana&#x27;s house rules. If Ana wants, she approves every comment herself.</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="41.5s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.6506;0.6578;0.7530;0.7590;1.0000"/>
+<text x="40" y="694" style="font-size:14px;font-weight:700;letter-spacing:.1em;fill:#FFD66B">STEP 7 OF 8</text>
+<text x="40" y="734" style="font-size:30px;font-weight:800;font-stretch:112%;fill:#FFFFFF">The reply appears under Ana&#x27;s post</text>
+<text x="40" y="770" style="font-size:19px;fill:#D6E6F2">Everyone who follows Ana&#x27;s blog sees Tim&#x27;s reply, whichever reader app they use.</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="41.5s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.7590;0.7663;0.8614;0.8675;1.0000"/>
+<text x="40" y="694" style="font-size:14px;font-weight:700;letter-spacing:.1em;fill:#FFD66B">STEP 8 OF 8</text>
+<text x="40" y="734" style="font-size:30px;font-weight:800;font-stretch:112%;fill:#FFFFFF">Tim sees that it worked</text>
+<text x="40" y="770" style="font-size:19px;fill:#D6E6F2">Downread shows that the reply is published on Ana&#x27;s blog.</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="41.5s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0.0000;0.8675;0.8747;0.9904;1.0000"/>
+<text x="40" y="694" style="font-size:14px;font-weight:700;letter-spacing:.1em;fill:#FFD66B">THAT’S IT</text>
+<text x="40" y="734" style="font-size:30px;font-weight:800;font-stretch:112%;fill:#FFFFFF">Tim keeps the original, Ana shows a copy</text>
+<text x="40" y="770" style="font-size:19px;fill:#D6E6F2">Tim can change or delete his reply on his own website.</text></g>
+<g class="dot" data-t="1.0" tabindex="0" role="button" aria-label="Go to step 1" style="cursor:pointer"><rect x="34" y="784" width="32" height="32" fill="transparent"/><circle cx="50" cy="800" r="9" fill="#3A6A96"><animate attributeName="fill" dur="41.5s" repeatCount="indefinite" values="#3A6A96;#3A6A96;#FFB81C;#FFB81C;#9FC7E8;#9FC7E8;#3A6A96" keyTimes="0.0000;0.0000;0.0048;0.1084;0.1133;0.9928;1.0000"/></circle></g>
+<g class="dot" data-t="5.5" tabindex="0" role="button" aria-label="Go to step 2" style="cursor:pointer"><rect x="68" y="784" width="32" height="32" fill="transparent"/><circle cx="84" cy="800" r="9" fill="#3A6A96"><animate attributeName="fill" dur="41.5s" repeatCount="indefinite" values="#3A6A96;#3A6A96;#FFB81C;#FFB81C;#9FC7E8;#9FC7E8;#3A6A96" keyTimes="0.0000;0.1084;0.1133;0.2169;0.2217;0.9928;1.0000"/></circle></g>
+<g class="dot" data-t="10.0" tabindex="0" role="button" aria-label="Go to step 3" style="cursor:pointer"><rect x="102" y="784" width="32" height="32" fill="transparent"/><circle cx="118" cy="800" r="9" fill="#3A6A96"><animate attributeName="fill" dur="41.5s" repeatCount="indefinite" values="#3A6A96;#3A6A96;#FFB81C;#FFB81C;#9FC7E8;#9FC7E8;#3A6A96" keyTimes="0.0000;0.2169;0.2217;0.3253;0.3301;0.9928;1.0000"/></circle></g>
+<g class="dot" data-t="14.5" tabindex="0" role="button" aria-label="Go to step 4" style="cursor:pointer"><rect x="136" y="784" width="32" height="32" fill="transparent"/><circle cx="152" cy="800" r="9" fill="#3A6A96"><animate attributeName="fill" dur="41.5s" repeatCount="indefinite" values="#3A6A96;#3A6A96;#FFB81C;#FFB81C;#9FC7E8;#9FC7E8;#3A6A96" keyTimes="0.0000;0.3253;0.3301;0.4337;0.4386;0.9928;1.0000"/></circle></g>
+<g class="dot" data-t="19.0" tabindex="0" role="button" aria-label="Go to step 5" style="cursor:pointer"><rect x="170" y="784" width="32" height="32" fill="transparent"/><circle cx="186" cy="800" r="9" fill="#3A6A96"><animate attributeName="fill" dur="41.5s" repeatCount="indefinite" values="#3A6A96;#3A6A96;#FFB81C;#FFB81C;#9FC7E8;#9FC7E8;#3A6A96" keyTimes="0.0000;0.4337;0.4386;0.5422;0.5470;0.9928;1.0000"/></circle></g>
+<g class="dot" data-t="23.5" tabindex="0" role="button" aria-label="Go to step 6" style="cursor:pointer"><rect x="204" y="784" width="32" height="32" fill="transparent"/><circle cx="220" cy="800" r="9" fill="#3A6A96"><animate attributeName="fill" dur="41.5s" repeatCount="indefinite" values="#3A6A96;#3A6A96;#FFB81C;#FFB81C;#9FC7E8;#9FC7E8;#3A6A96" keyTimes="0.0000;0.5422;0.5470;0.6506;0.6554;0.9928;1.0000"/></circle></g>
+<g class="dot" data-t="28.0" tabindex="0" role="button" aria-label="Go to step 7" style="cursor:pointer"><rect x="238" y="784" width="32" height="32" fill="transparent"/><circle cx="254" cy="800" r="9" fill="#3A6A96"><animate attributeName="fill" dur="41.5s" repeatCount="indefinite" values="#3A6A96;#3A6A96;#FFB81C;#FFB81C;#9FC7E8;#9FC7E8;#3A6A96" keyTimes="0.0000;0.6506;0.6554;0.7590;0.7639;0.9928;1.0000"/></circle></g>
+<g class="dot" data-t="32.5" tabindex="0" role="button" aria-label="Go to step 8" style="cursor:pointer"><rect x="272" y="784" width="32" height="32" fill="transparent"/><circle cx="288" cy="800" r="9" fill="#3A6A96"><animate attributeName="fill" dur="41.5s" repeatCount="indefinite" values="#3A6A96;#3A6A96;#FFB81C;#FFB81C;#9FC7E8;#9FC7E8;#3A6A96" keyTimes="0.0000;0.7590;0.7639;0.8675;0.8723;0.9928;1.0000"/></circle></g>
+<g id="pp" tabindex="0" role="button" aria-label="Pause" style="cursor:pointer">
+<circle cx="1140" cy="740" r="30" fill="#FFB81C"/>
+<g id="ico-pause"><rect x="1129" y="726" width="8" height="28" rx="2" fill="#1C2419"/><rect x="1143" y="726" width="8" height="28" rx="2" fill="#1C2419"/></g>
+<g id="ico-play" style="display:none"><path d="M1131 724 L1156 740 L1131 756 Z" fill="#1C2419"/></g>
+</g>
+<style>.dot:focus,#pp:focus{outline:none}.dot:focus-visible circle,#pp:focus-visible circle{stroke:#FFFFFF;stroke-width:3}</style>
+<script><![CDATA[
+(function(){
+  var svg=document.documentElement, pp=document.getElementById('pp');
+  var pauseIco=document.getElementById('ico-pause'), playIco=document.getElementById('ico-play');
+  function setPaused(p){
+    if(p){svg.pauseAnimations();}else{svg.unpauseAnimations();}
+    pauseIco.style.display=p?'none':''; playIco.style.display=p?'':'none';
+    pp.setAttribute('aria-label',p?'Play':'Pause');
+  }
+  function act(el,fn){
+    el.addEventListener('click',fn);
+    el.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();fn();}});
+  }
+  act(pp,function(){setPaused(!svg.animationsPaused());});
+  Array.prototype.forEach.call(document.querySelectorAll('.dot'),function(d){
+    act(d,function(){svg.setCurrentTime(parseFloat(d.getAttribute('data-t')));});
+  });
+})();
+]]></script>
+</svg>

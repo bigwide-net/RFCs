@@ -1,0 +1,190 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1130" width="1200" height="1130" role="img" aria-labelledby="t d">
+<title id="t">Commenting on a feed with bigwide.net</title>
+<desc id="d">Animated sequence: Downread reads Ana's feed and its submission rules, publishes Tim's comment in a comment feed on tim.example through PUPS, and sends a webmention to ana.example. Ana's feed server fetches the comment from Tim's domain, checks it, republishes it in the post's comment feed, and Downread confirms the result on the status page.</desc>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap');
+text{font-family:Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#1C2419}
+.mono{font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+.lbl{font-size:13px;text-anchor:middle;paint-order:stroke;stroke:#F4FAFE;stroke-width:5px;stroke-linejoin:round}
+.req{stroke:#1F5F9E;stroke-width:2.2;fill:none}
+.res{stroke:#2B6E2A;stroke-width:2;fill:none;stroke-dasharray:6 5}
+.life{stroke:#7FA7C9;stroke-width:1.5;stroke-dasharray:2 6}
+</style>
+<defs>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1F5F9E"/></marker>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2B6E2A"/></marker>
+</defs>
+<rect width="1200" height="1130" fill="#F4FAFE"/>
+<rect width="1200" height="230" fill="#BFDDF3"/>
+<circle cx="1090" cy="62" r="30" fill="#FFB81C"/>
+<path d="M0 170 C 240 150 480 166 720 158 C 960 150 1080 162 1200 156 L1200 230 L0 230 Z" fill="#86C24F"/>
+<path d="M0 200 C 360 186 820 210 1200 192 L1200 230 L0 230 Z" fill="#358A28"/>
+<text x="40" y="52" style="font-size:30px;font-weight:800;font-stretch:120%">Commenting on a feed</text>
+<text x="40" y="80" style="font-size:16px;fill:#2A3A2C">Tim replies to a post on Ana's blog — RFC-4 Feed Submissions, with PUPS (RFC-6, RFC-7)</text>
+
+<g><rect x="50" y="104" width="300" height="104" rx="12" fill="#FFFFFF" stroke="#1C2419" stroke-width="2"/>
+<g transform="translate(68,124)"><rect width="50" height="38" rx="5" fill="#DDEFFB" stroke="#1F5F9E" stroke-width="2"/><rect x="5" y="9" width="12" height="24" fill="#FFB81C"/><rect x="21" y="10" width="24" height="4" fill="#1F5F9E"/><rect x="21" y="18" width="20" height="3" fill="#7FA7C9"/><rect x="21" y="24" width="22" height="3" fill="#7FA7C9"/><path d="M14 44 h22" stroke="#1C2419" stroke-width="3" stroke-linecap="round"/></g>
+<text x="130" y="134" style="font-size:12px;letter-spacing:.1em;fill:#1F5F9E" class="mono">CLIENT</text>
+<text x="130" y="162" style="font-size:22px;font-weight:800;font-stretch:115%">Downread</text>
+<text x="130" y="186" style="font-size:14px;fill:#3A4A3C">Tim&#x27;s RSS reader app</text></g>
+<g><rect x="450" y="104" width="300" height="104" rx="12" fill="#FFFFFF" stroke="#1C2419" stroke-width="2"/>
+<g transform="translate(468,120)"><rect width="50" height="14" rx="3" fill="#8A6B3E"/><rect y="18" width="50" height="14" rx="3" fill="#8A6B3E"/><rect y="36" width="50" height="14" rx="3" fill="#4E3D26"/><circle cx="42" cy="7" r="2.5" fill="#86C24F"/><circle cx="42" cy="25" r="2.5" fill="#86C24F"/><circle cx="42" cy="43" r="2.5" fill="#FFB81C"/></g>
+<text x="530" y="134" style="font-size:12px;letter-spacing:.1em;fill:#1F5F9E" class="mono">PUPS SERVER</text>
+<text x="530" y="162" style="font-size:22px;font-weight:800;font-stretch:115%">tim.example</text>
+<text x="530" y="186" style="font-size:14px;fill:#3A4A3C">Tim&#x27;s domain, author feeds</text></g>
+<g><rect x="850" y="104" width="300" height="104" rx="12" fill="#FFFFFF" stroke="#1C2419" stroke-width="2"/>
+<g transform="translate(868,120)"><rect width="50" height="50" rx="8" fill="#2B6E2A"/><circle cx="14" cy="36" r="4.5" fill="#FFFFFF"/><path d="M10 22 a18 18 0 0 1 18 18" stroke="#FFFFFF" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M10 10 a30 30 0 0 1 30 30" stroke="#FFD66B" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+<text x="930" y="134" style="font-size:12px;letter-spacing:.1em;fill:#1F5F9E" class="mono">FEED SERVER</text>
+<text x="930" y="162" style="font-size:22px;font-weight:800;font-stretch:115%">ana.example</text>
+<text x="930" y="186" style="font-size:14px;fill:#3A4A3C">Ana&#x27;s blog + webmention</text></g>
+<line class="life" x1="200" y1="212" x2="200" y2="896"/>
+<line class="life" x1="600" y1="212" x2="600" y2="896"/>
+<line class="life" x1="1000" y1="212" x2="1000" y2="896"/>
+<g><rect x="614" y="232" width="236" height="26" rx="13" fill="#FFF1C9" stroke="#E2C46F"/><text x="732" y="250" style="font-size:12px;text-anchor:middle;fill:#5C4A1E">Downread was approved once (OAuth)</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="50.0s" repeatCount="indefinite" values="0;0;1;1;0.32;0.32;1;1;0" keyTimes="0.0000;0.0040;0.0090;0.1000;0.1080;0.9000;0.9100;0.9920;1.0000"/>
+<path class="req" d="M206 290 L994 290" marker-end="url(#ar)"/>
+<text class="lbl mono" x="600.0" y="282" style="fill:#16406B">GET ana.example/feed.json</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="50.0s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.0060;0.0070;0.0300;0.0320;1.0000"/>
+<rect x="-11" y="-8" width="22" height="16" rx="3" fill="#FFB81C" stroke="#1C2419" stroke-width="1.5"/><path d="M-11 -8 L0 1 L11 -8" fill="none" stroke="#1C2419" stroke-width="1.5"/>
+<animateMotion dur="50.0s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0.0000;0.0060;0.0300;1.0000" path="M206 290 L994 290"/></g>
+<g opacity="0"><animate attributeName="opacity" dur="50.0s" repeatCount="indefinite" values="0;0;1;1;0.32;0.32;1;1;0" keyTimes="0.0000;0.0380;0.0430;0.1000;0.1080;0.9000;0.9100;0.9920;1.0000"/>
+<path class="res" d="M994 322 L206 322" marker-end="url(#ag)"/>
+<text class="lbl mono" x="600.0" y="314" style="fill:#1F5A1E">200 · _submissions: endpoint and rules · post #47</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="50.0s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.0400;0.0410;0.0600;0.0620;1.0000"/>
+<rect x="-11" y="-8" width="22" height="16" rx="3" fill="#57A535" stroke="#1C2419" stroke-width="1.5"/><path d="M-11 -8 L0 1 L11 -8" fill="none" stroke="#1C2419" stroke-width="1.5"/>
+<animateMotion dur="50.0s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0.0000;0.0400;0.0600;1.0000" path="M994 322 L206 322"/></g>
+<g opacity="0"><animate attributeName="opacity" dur="50.0s" repeatCount="indefinite" values="0;0;1;1;0.32;0.32;1;1;0" keyTimes="0.0000;0.2040;0.2090;0.3000;0.3080;0.9000;0.9100;0.9920;1.0000"/>
+<path class="req" d="M206 430 L594 430" marker-end="url(#ar)"/>
+<text class="lbl mono" x="400.0" y="422" style="fill:#16406B">GET …/comments/b7b/8ec5….json · token</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="50.0s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.2060;0.2070;0.2300;0.2320;1.0000"/>
+<rect x="-11" y="-8" width="22" height="16" rx="3" fill="#FFB81C" stroke="#1C2419" stroke-width="1.5"/><path d="M-11 -8 L0 1 L11 -8" fill="none" stroke="#1C2419" stroke-width="1.5"/>
+<animateMotion dur="50.0s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0.0000;0.2060;0.2300;1.0000" path="M206 430 L594 430"/></g>
+<g opacity="0"><animate attributeName="opacity" dur="50.0s" repeatCount="indefinite" values="0;0;1;1;0.32;0.32;1;1;0" keyTimes="0.0000;0.2380;0.2430;0.3000;0.3080;0.9000;0.9100;0.9920;1.0000"/>
+<path class="res" d="M594 462 L206 462" marker-end="url(#ag)"/>
+<text class="lbl mono" x="400.0" y="454" style="fill:#1F5A1E">200 + ETag (404: a new file)</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="50.0s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.2400;0.2410;0.2600;0.2620;1.0000"/>
+<rect x="-11" y="-8" width="22" height="16" rx="3" fill="#57A535" stroke="#1C2419" stroke-width="1.5"/><path d="M-11 -8 L0 1 L11 -8" fill="none" stroke="#1C2419" stroke-width="1.5"/>
+<animateMotion dur="50.0s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0.0000;0.2400;0.2600;1.0000" path="M594 462 L206 462"/></g>
+<g opacity="0"><animate attributeName="opacity" dur="50.0s" repeatCount="indefinite" values="0;0;1;1;0.32;0.32;1;1;0" keyTimes="0.0000;0.3040;0.3090;0.4000;0.4080;0.9000;0.9100;0.9920;1.0000"/>
+<path class="req" d="M206 506 L594 506" marker-end="url(#ar)"/>
+<text class="lbl mono" x="400.0" y="498" style="fill:#16406B">PUT the file · If-Match · new item c-Lq7W</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="50.0s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.3060;0.3070;0.3300;0.3320;1.0000"/>
+<rect x="-11" y="-8" width="22" height="16" rx="3" fill="#FFB81C" stroke="#1C2419" stroke-width="1.5"/><path d="M-11 -8 L0 1 L11 -8" fill="none" stroke="#1C2419" stroke-width="1.5"/>
+<animateMotion dur="50.0s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0.0000;0.3060;0.3300;1.0000" path="M206 506 L594 506"/></g>
+<g opacity="0"><animate attributeName="opacity" dur="50.0s" repeatCount="indefinite" values="0;0;1;1;0.32;0.32;1;1;0" keyTimes="0.0000;0.3380;0.3430;0.4000;0.4080;0.9000;0.9100;0.9920;1.0000"/>
+<path class="res" d="M594 538 L206 538" marker-end="url(#ag)"/>
+<text class="lbl mono" x="400.0" y="530" style="fill:#1F5A1E">200 · new ETag</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="50.0s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.3400;0.3410;0.3600;0.3620;1.0000"/>
+<rect x="-11" y="-8" width="22" height="16" rx="3" fill="#57A535" stroke="#1C2419" stroke-width="1.5"/><path d="M-11 -8 L0 1 L11 -8" fill="none" stroke="#1C2419" stroke-width="1.5"/>
+<animateMotion dur="50.0s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0.0000;0.3400;0.3600;1.0000" path="M594 538 L206 538"/></g>
+<g opacity="0"><animate attributeName="opacity" dur="50.0s" repeatCount="indefinite" values="0;0;1;1;0.32;0.32;1;1;0" keyTimes="0.0000;0.4040;0.4090;0.5000;0.5080;0.9000;0.9100;0.9920;1.0000"/>
+<path class="req" d="M206 584 L994 584" marker-end="url(#ar)"/>
+<text class="lbl mono" x="600.0" y="576" style="fill:#16406B">POST webmention  source=tim.example/…/8ec5….json#c-Lq7W  target=ana.example/feed.json#47</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="50.0s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.4060;0.4070;0.4300;0.4320;1.0000"/>
+<rect x="-11" y="-8" width="22" height="16" rx="3" fill="#FFB81C" stroke="#1C2419" stroke-width="1.5"/><path d="M-11 -8 L0 1 L11 -8" fill="none" stroke="#1C2419" stroke-width="1.5"/>
+<animateMotion dur="50.0s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0.0000;0.4060;0.4300;1.0000" path="M206 584 L994 584"/></g>
+<g opacity="0"><animate attributeName="opacity" dur="50.0s" repeatCount="indefinite" values="0;0;1;1;0.32;0.32;1;1;0" keyTimes="0.0000;0.4380;0.4430;0.5000;0.5080;0.9000;0.9100;0.9920;1.0000"/>
+<path class="res" d="M994 616 L206 616" marker-end="url(#ag)"/>
+<text class="lbl mono" x="600.0" y="608" style="fill:#1F5A1E">201 Created · Location: status page</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="50.0s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.4400;0.4410;0.4600;0.4620;1.0000"/>
+<rect x="-11" y="-8" width="22" height="16" rx="3" fill="#57A535" stroke="#1C2419" stroke-width="1.5"/><path d="M-11 -8 L0 1 L11 -8" fill="none" stroke="#1C2419" stroke-width="1.5"/>
+<animateMotion dur="50.0s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0.0000;0.4400;0.4600;1.0000" path="M994 616 L206 616"/></g>
+<g opacity="0"><animate attributeName="opacity" dur="50.0s" repeatCount="indefinite" values="0;0;1;1;0.32;0.32;1;1;0" keyTimes="0.0000;0.5040;0.5090;0.6000;0.6080;0.9000;0.9100;0.9920;1.0000"/>
+<path class="req" d="M994 662 L606 662" marker-end="url(#ar)"/>
+<text class="lbl mono" x="800.0" y="654" style="fill:#16406B">GET tim.example/…/8ec5….json · public</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="50.0s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.5060;0.5070;0.5300;0.5320;1.0000"/>
+<rect x="-11" y="-8" width="22" height="16" rx="3" fill="#FFB81C" stroke="#1C2419" stroke-width="1.5"/><path d="M-11 -8 L0 1 L11 -8" fill="none" stroke="#1C2419" stroke-width="1.5"/>
+<animateMotion dur="50.0s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0.0000;0.5060;0.5300;1.0000" path="M994 662 L606 662"/></g>
+<g opacity="0"><animate attributeName="opacity" dur="50.0s" repeatCount="indefinite" values="0;0;1;1;0.32;0.32;1;1;0" keyTimes="0.0000;0.5380;0.5430;0.6000;0.6080;0.9000;0.9100;0.9920;1.0000"/>
+<path class="res" d="M606 694 L994 694" marker-end="url(#ag)"/>
+<text class="lbl mono" x="800.0" y="686" style="fill:#1F5A1E">200 · item c-Lq7W found</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="50.0s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.5400;0.5410;0.5600;0.5620;1.0000"/>
+<rect x="-11" y="-8" width="22" height="16" rx="3" fill="#57A535" stroke="#1C2419" stroke-width="1.5"/><path d="M-11 -8 L0 1 L11 -8" fill="none" stroke="#1C2419" stroke-width="1.5"/>
+<animateMotion dur="50.0s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0.0000;0.5400;0.5600;1.0000" path="M606 694 L994 694"/></g>
+<g opacity="0"><animate attributeName="opacity" dur="50.0s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0.0000;0.8040;0.8090;0.9920;1.0000"/>
+<path class="req" d="M206 846 L994 846" marker-end="url(#ar)"/>
+<text class="lbl mono" x="600.0" y="838" style="fill:#16406B">GET status page</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="50.0s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.8060;0.8070;0.8300;0.8320;1.0000"/>
+<rect x="-11" y="-8" width="22" height="16" rx="3" fill="#FFB81C" stroke="#1C2419" stroke-width="1.5"/><path d="M-11 -8 L0 1 L11 -8" fill="none" stroke="#1C2419" stroke-width="1.5"/>
+<animateMotion dur="50.0s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0.0000;0.8060;0.8300;1.0000" path="M206 846 L994 846"/></g>
+<g opacity="0"><animate attributeName="opacity" dur="50.0s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0.0000;0.8380;0.8430;0.9920;1.0000"/>
+<path class="res" d="M994 878 L206 878" marker-end="url(#ag)"/>
+<text class="lbl mono" x="600.0" y="870" style="fill:#1F5A1E">success · pubUrl = ana.example/feed/comments/47.json#s-m8Nd</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="50.0s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.8400;0.8410;0.8600;0.8620;1.0000"/>
+<rect x="-11" y="-8" width="22" height="16" rx="3" fill="#57A535" stroke="#1C2419" stroke-width="1.5"/><path d="M-11 -8 L0 1 L11 -8" fill="none" stroke="#1C2419" stroke-width="1.5"/>
+<animateMotion dur="50.0s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0.0000;0.8400;0.8600;1.0000" path="M994 878 L206 878"/></g>
+<g opacity="0"><animate attributeName="opacity" dur="50.0s" repeatCount="indefinite" values="0;0;1;1;0.32;0.32;1;1;0" keyTimes="0.0000;0.1060;0.1110;0.2000;0.2080;0.9000;0.9100;0.9920;1.0000"/><rect x="75.0" y="350" width="250" height="40" rx="8" fill="#E6F5D6" stroke="#2B6E2A" stroke-width="1.5"/>
+<text x="200" y="368" style="font-size:13px;text-anchor:middle;font-weight:700">Tim writes the reply</text>
+<text x="200" y="386" style="font-size:13px;text-anchor:middle;fill:#2A3A2C">checked against the rules</text>
+</g>
+<g opacity="0"><animate attributeName="opacity" dur="50.0s" repeatCount="indefinite" values="0;0;1;1;0.32;0.32;1;1;0" keyTimes="0.0000;0.6060;0.6110;0.7000;0.7080;0.9000;0.9100;0.9920;1.0000"/><rect x="750" y="716" width="280" height="46" rx="8" fill="#E6F5D6" stroke="#2B6E2A" stroke-width="1.5"/>
+<text x="890.0" y="734" style="font-size:13px;text-anchor:middle;font-weight:700">inReplyTo = target · @tim.example</text>
+<text x="890.0" y="752" style="font-size:13px;text-anchor:middle;fill:#2A3A2C">= feed host · rules (RFC-5)</text>
+</g>
+<g opacity="0"><animate attributeName="opacity" dur="50.0s" repeatCount="indefinite" values="0;0;1;1;0.32;0.32;1;1;0" keyTimes="0.0000;0.7060;0.7110;0.8000;0.8080;0.9000;0.9100;0.9920;1.0000"/><rect x="750" y="772" width="280" height="46" rx="8" fill="#E6F5D6" stroke="#2B6E2A" stroke-width="1.5"/>
+<text x="890.0" y="790" style="font-size:13px;text-anchor:middle;font-weight:700">Republished: /feed/comments/47.json</text>
+<text x="890.0" y="808" style="font-size:13px;text-anchor:middle;fill:#2A3A2C">new guid · comment count +1</text>
+</g>
+<g><circle cx="44" cy="290" r="15" fill="#FFFFFF" stroke="#1F5F9E" stroke-width="2"><animate attributeName="fill" dur="50.0s" repeatCount="indefinite" values="#FFFFFF;#FFFFFF;#FFB81C;#FFB81C;#DDEFFB;#DDEFFB" keyTimes="0.0000;0.0000;0.0040;0.1000;0.1040;1.0000"/></circle><text x="44" y="295" style="font-size:14px;font-weight:800;text-anchor:middle">1</text></g>
+<g><circle cx="44" cy="370" r="15" fill="#FFFFFF" stroke="#1F5F9E" stroke-width="2"><animate attributeName="fill" dur="50.0s" repeatCount="indefinite" values="#FFFFFF;#FFFFFF;#FFB81C;#FFB81C;#DDEFFB;#DDEFFB" keyTimes="0.0000;0.1000;0.1040;0.2000;0.2040;1.0000"/></circle><text x="44" y="375" style="font-size:14px;font-weight:800;text-anchor:middle">2</text></g>
+<g><circle cx="44" cy="430" r="15" fill="#FFFFFF" stroke="#1F5F9E" stroke-width="2"><animate attributeName="fill" dur="50.0s" repeatCount="indefinite" values="#FFFFFF;#FFFFFF;#FFB81C;#FFB81C;#DDEFFB;#DDEFFB" keyTimes="0.0000;0.2000;0.2040;0.3000;0.3040;1.0000"/></circle><text x="44" y="435" style="font-size:14px;font-weight:800;text-anchor:middle">3</text></g>
+<g><circle cx="44" cy="506" r="15" fill="#FFFFFF" stroke="#1F5F9E" stroke-width="2"><animate attributeName="fill" dur="50.0s" repeatCount="indefinite" values="#FFFFFF;#FFFFFF;#FFB81C;#FFB81C;#DDEFFB;#DDEFFB" keyTimes="0.0000;0.3000;0.3040;0.4000;0.4040;1.0000"/></circle><text x="44" y="511" style="font-size:14px;font-weight:800;text-anchor:middle">4</text></g>
+<g><circle cx="44" cy="584" r="15" fill="#FFFFFF" stroke="#1F5F9E" stroke-width="2"><animate attributeName="fill" dur="50.0s" repeatCount="indefinite" values="#FFFFFF;#FFFFFF;#FFB81C;#FFB81C;#DDEFFB;#DDEFFB" keyTimes="0.0000;0.4000;0.4040;0.5000;0.5040;1.0000"/></circle><text x="44" y="589" style="font-size:14px;font-weight:800;text-anchor:middle">5</text></g>
+<g><circle cx="44" cy="662" r="15" fill="#FFFFFF" stroke="#1F5F9E" stroke-width="2"><animate attributeName="fill" dur="50.0s" repeatCount="indefinite" values="#FFFFFF;#FFFFFF;#FFB81C;#FFB81C;#DDEFFB;#DDEFFB" keyTimes="0.0000;0.5000;0.5040;0.6000;0.6040;1.0000"/></circle><text x="44" y="667" style="font-size:14px;font-weight:800;text-anchor:middle">6</text></g>
+<g><circle cx="44" cy="739" r="15" fill="#FFFFFF" stroke="#1F5F9E" stroke-width="2"><animate attributeName="fill" dur="50.0s" repeatCount="indefinite" values="#FFFFFF;#FFFFFF;#FFB81C;#FFB81C;#DDEFFB;#DDEFFB" keyTimes="0.0000;0.6000;0.6040;0.7000;0.7040;1.0000"/></circle><text x="44" y="744" style="font-size:14px;font-weight:800;text-anchor:middle">7</text></g>
+<g><circle cx="44" cy="795" r="15" fill="#FFFFFF" stroke="#1F5F9E" stroke-width="2"><animate attributeName="fill" dur="50.0s" repeatCount="indefinite" values="#FFFFFF;#FFFFFF;#FFB81C;#FFB81C;#DDEFFB;#DDEFFB" keyTimes="0.0000;0.7000;0.7040;0.8000;0.8040;1.0000"/></circle><text x="44" y="800" style="font-size:14px;font-weight:800;text-anchor:middle">8</text></g>
+<g><circle cx="44" cy="846" r="15" fill="#FFFFFF" stroke="#1F5F9E" stroke-width="2"><animate attributeName="fill" dur="50.0s" repeatCount="indefinite" values="#FFFFFF;#FFFFFF;#FFB81C;#FFB81C;#DDEFFB;#DDEFFB" keyTimes="0.0000;0.8000;0.8040;0.9000;0.9040;1.0000"/></circle><text x="44" y="851" style="font-size:14px;font-weight:800;text-anchor:middle">9</text></g>
+<rect x="0" y="910" width="1200" height="220" fill="#163E66"/>
+<g opacity="0"><animate attributeName="opacity" dur="50.0s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.0000;0.0060;0.0950;0.1000;1.0000"/>
+<text x="40" y="954" class="mono" style="font-size:13px;letter-spacing:.12em;fill:#FFD66B">STEP 1 OF 9</text>
+<text x="40" y="990" style="font-size:26px;font-weight:800;font-stretch:112%;fill:#FFFFFF">Downread reads Ana&#x27;s feed</text>
+<text x="40" y="1026" style="font-size:17px;fill:#D6E6F2">The feed&#x27;s _submissions block names the webmention endpoint and the rules for comments:</text>
+<text x="40" y="1052" style="font-size:17px;fill:#D6E6F2">length, title, allowed formatting. Downread fetches it directly, so it sees the thread as it is now.</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="50.0s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.1000;0.1060;0.1950;0.2000;1.0000"/>
+<text x="40" y="954" class="mono" style="font-size:13px;letter-spacing:.12em;fill:#FFD66B">STEP 2 OF 9</text>
+<text x="40" y="990" style="font-size:26px;font-weight:800;font-stretch:112%;fill:#FFFFFF">Tim writes his reply</text>
+<text x="40" y="1026" style="font-size:17px;fill:#D6E6F2">Downread checks the text against the rules before anything is sent,</text>
+<text x="40" y="1052" style="font-size:17px;fill:#D6E6F2">so Tim learns about a comment that is too long or uses forbidden formatting right away.</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="50.0s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.2000;0.2060;0.2950;0.3000;1.0000"/>
+<text x="40" y="954" class="mono" style="font-size:13px;letter-spacing:.12em;fill:#FFD66B">STEP 3 OF 9</text>
+<text x="40" y="990" style="font-size:26px;font-weight:800;font-stretch:112%;fill:#FFFFFF">Downread reads Tim&#x27;s comment feed</text>
+<text x="40" y="1026" style="font-size:17px;fill:#D6E6F2">A fresh read through PUPS with Downread&#x27;s token. Comments go into feeds in Downread&#x27;s own folder,</text>
+<text x="40" y="1052" style="font-size:17px;fill:#D6E6F2">one file per target site and hour, never into Tim&#x27;s main feed.</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="50.0s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.3000;0.3060;0.3950;0.4000;1.0000"/>
+<text x="40" y="954" class="mono" style="font-size:13px;letter-spacing:.12em;fill:#FFD66B">STEP 4 OF 9</text>
+<text x="40" y="990" style="font-size:26px;font-weight:800;font-stretch:112%;fill:#FFFFFF">Downread publishes the comment on tim.example</text>
+<text x="40" y="1026" style="font-size:17px;fill:#D6E6F2">It adds the item with a PUT and If-Match, so no concurrent change is lost. The item names Ana&#x27;s post</text>
+<text x="40" y="1052" style="font-size:17px;fill:#D6E6F2">in inReplyTo, and the feed names Tim&#x27;s socialspec account @tim.example.</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="50.0s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.4000;0.4060;0.4950;0.5000;1.0000"/>
+<text x="40" y="954" class="mono" style="font-size:13px;letter-spacing:.12em;fill:#FFD66B">STEP 5 OF 9</text>
+<text x="40" y="990" style="font-size:26px;font-weight:800;font-stretch:112%;fill:#FFFFFF">Downread sends a webmention to Ana&#x27;s server</text>
+<text x="40" y="1026" style="font-size:17px;fill:#D6E6F2">source = Tim&#x27;s comment feed + #id of the item, target = Ana&#x27;s post.</text>
+<text x="40" y="1052" style="font-size:17px;fill:#D6E6F2">The server does the quick checks and answers 201 Created with a status page.</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="50.0s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.5000;0.5060;0.5950;0.6000;1.0000"/>
+<text x="40" y="954" class="mono" style="font-size:13px;letter-spacing:.12em;fill:#FFD66B">STEP 6 OF 9</text>
+<text x="40" y="990" style="font-size:26px;font-weight:800;font-stretch:112%;fill:#FFFFFF">Ana&#x27;s server fetches the comment from Tim&#x27;s domain</text>
+<text x="40" y="1026" style="font-size:17px;fill:#D6E6F2">From its public URL, without a token. Publishing is the proof of authorship: only apps that Tim</text>
+<text x="40" y="1052" style="font-size:17px;fill:#D6E6F2">approved can write to tim.example. No account and no password on ana.example.</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="50.0s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.6000;0.6060;0.6950;0.7000;1.0000"/>
+<text x="40" y="954" class="mono" style="font-size:13px;letter-spacing:.12em;fill:#FFD66B">STEP 7 OF 9</text>
+<text x="40" y="990" style="font-size:26px;font-weight:800;font-stretch:112%;fill:#FFFFFF">Ana&#x27;s server checks the comment</text>
+<text x="40" y="1026" style="font-size:17px;fill:#D6E6F2">inReplyTo must equal the target, the socialspec account must be on the feed&#x27;s host,</text>
+<text x="40" y="1052" style="font-size:17px;fill:#D6E6F2">and the content must follow Ana&#x27;s rules and Comment HTML (RFC-5). Ana may also moderate it.</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="50.0s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.7000;0.7060;0.7950;0.8000;1.0000"/>
+<text x="40" y="954" class="mono" style="font-size:13px;letter-spacing:.12em;fill:#FFD66B">STEP 8 OF 9</text>
+<text x="40" y="990" style="font-size:26px;font-weight:800;font-stretch:112%;fill:#FFFFFF">The comment is republished</text>
+<text x="40" y="1026" style="font-size:17px;fill:#D6E6F2">Ana&#x27;s server copies it into the post&#x27;s comment feed under a new guid and updates the comment count.</text>
+<text x="40" y="1052" style="font-size:17px;fill:#D6E6F2">Readers find the comment feed through the post&#x27;s source:comments link.</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="50.0s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.8000;0.8060;0.8950;0.9000;1.0000"/>
+<text x="40" y="954" class="mono" style="font-size:13px;letter-spacing:.12em;fill:#FFD66B">STEP 9 OF 9</text>
+<text x="40" y="990" style="font-size:26px;font-weight:800;font-stretch:112%;fill:#FFFFFF">Downread confirms</text>
+<text x="40" y="1026" style="font-size:17px;fill:#D6E6F2">The status page says success and gives the comment&#x27;s address. Downread shows the reply in the thread.</text>
+<text x="40" y="1052" style="font-size:17px;fill:#D6E6F2">The original stays on tim.example; Tim can edit or delete it there and resend the webmention.</text></g>
+<g opacity="0"><animate attributeName="opacity" dur="50.0s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0.0000;0.9000;0.9060;0.9920;1.0000"/>
+<text x="40" y="954" class="mono" style="font-size:13px;letter-spacing:.12em;fill:#FFD66B">DONE</text>
+<text x="40" y="990" style="font-size:26px;font-weight:800;font-stretch:112%;fill:#FFFFFF">Two copies, one author</text>
+<text x="40" y="1026" style="font-size:17px;fill:#D6E6F2">Tim published the comment on his own domain; Ana&#39;s server republished it with his consent.</text>
+<text x="40" y="1052" style="font-size:17px;fill:#D6E6F2">Nobody registered anywhere, and no central server was involved.</text></g>
+<rect x="40" y="1086" width="1120" height="6" rx="3" fill="#3A6A96"/>
+<rect x="40" y="1086" width="0" height="6" rx="3" fill="#FFB81C"><animate attributeName="width" dur="50.0s" repeatCount="indefinite" values="0;1120" keyTimes="0;1"/></rect>
+</svg>
