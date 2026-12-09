@@ -16,6 +16,8 @@ The proposal adds two things to RSS (namespace `https://rssmention.bigwide.net/`
 - **`submissions`**, on the feed: where to send the webmention, the terms of service, and the rules a submission must follow (title, length, allowed HTML, comment limits, editing).
 - **`commenting`**, on an item: whether the item accepts comments, and whether its author wants to be notified of replies.
 
+A domain can also announce in its `host-meta.json` that a feed accepts posts, from everybody or only from some domains, and that this RFC is how to send them. See [Announcing in host-meta.json](#announcing-in-host-metajson).
+
 Everything else comes from existing specs. Replies, comment feeds, counts, Markdown and accounts use the [source namespace](https://source.scripting.com/) in RSS and [RFC-1](https://github.com/bigwide-net/RFCs/blob/main/RFC-1-Source-for-JSON-Feeds.md) in JSON Feed. The allowed formatting is [Comment HTML and Markdown (RFC-5)](https://github.com/bigwide-net/RFCs/blob/main/RFC-5-Comment-HTML.md). Sending a submission is a plain webmention.
 
 [rssmention](https://github.com/bigwide-net/rssmention) is the reference implementation. It supports only `republish: full`.
@@ -107,7 +109,7 @@ The namespace URI is `https://rssmention.bigwide.net/`. Readers should also acce
 | `policies.posts` | `<rm:policies type="posts">` | Rules for new posts. Missing: the feed accepts no posts. See [Policies](#policies). |
 | `policies.comments` | `<rm:policies type="comments">` | Rules for comments and replies to comments. Missing: the feed accepts no comments. |
 
-**Posts, comments or both.** A blog announces only `comments`: readers comment on the blog's posts, but can't add posts to the blog. A discussion group announces both. A feed with `submissions` but neither policy accepts nothing; that only makes sense temporarily, for example while a group is closed.
+**Posts, comments or both.** A blog announces only `comments`: readers comment on the blog's posts, but can't add posts to the blog. A discussion group announces both. A feed where only some domains post, e.g. a group's announcements written by its admins, announces `posts` with the rule `restricted` (see [Restricted submissions](#restricted-submissions)), and usually `comments` for everybody. A feed with `submissions` but neither policy accepts nothing; that only makes sense temporarily, for example while a group is closed.
 
 **Discovery.** The endpoint is also announced the standard webmention way, so generic webmention senders find it: `<atom:link rel="webmention" href="…"/>` in RSS and an HTTP `Link: <…>; rel="webmention"` header where the server can send one. Usually the webmention link names the same endpoint as `url`. A server that takes classic webmentions, which generic senders send, at an endpoint of their own may name that one instead, and keep submissions apart from them. Clients send submissions to `url` only.
 
@@ -136,12 +138,33 @@ A missing rule has the default value from the table below. Clients and servers m
 | `maxLength` | integer | `2000` | Maximum length of the content in characters. See [Content](#content). |
 | `allowStyle`, `allowLinks`, `allowCode`, `allowQuote`, `allowImages`, `allowTables`, `allowLists`, `allowHeadlines`, `urlAutoLinking` | boolean | `false` | The Comment HTML and Markdown features that are enabled. See [Content](#content). |
 | `requireSocialSpec` | boolean | `false` | The author must declare a `socialspec` account, in the item or its feed, whose host is the author feed's host. This RFC then uses the domain as the author's identity; without it, the feed. See [Authorship](#authorship). |
+| `restricted` | boolean | `false` | Only some domains may submit: those on a list that the server keeps. Requires `requireSocialSpec`. See [Restricted submissions](#restricted-submissions). |
 | `allowEdit` | boolean | `false` | Re-sending the webmention updates the republished item. |
 | `allowDelete` | boolean | `false` | Re-sending it after the item was removed from the author feed, or the feed answers 410, deletes the republished item. A 404, or any other 4xx, deletes nothing. |
 | `commentLimit` | integer | `1000` | Comments only: the maximum number of comments on one post, on all levels, replies to comments included. |
 | `maxDepth` | integer | `5` | Comments only: how deep replies can be nested. Replies to a post have depth 1. |
 
 **Extending.** Servers may add rules. Clients ignore rules they don't know, and should then simply submit and let the server decide.
+
+### Restricted submissions
+
+Some feeds take posts only from a few authors: a group's announcements, written by its admins; a team blog, written by its members; a newsletter with guest authors. They use this RFC like any group, with one more rule in the policy, `restricted: true`:
+
+```json
+"policies": {
+  "posts": { "restricted": true, "requireSocialSpec": true, "title": "required", "maxLength": 20000, "allowLinks": true },
+  "comments": { "requireSocialSpec": true, "maxLength": 4000, "allowLinks": true }
+}
+```
+
+- **The list.** The server keeps the list of domains that may submit, e.g. the group's admins. The feed doesn't publish it: it can be long, and who may post is the server's business.
+- **The domain is the identity.** A restricted policy needs `requireSocialSpec`, since only a domain can be on the list (see [Authorship](#authorship)). A policy with `restricted` but without `requireSocialSpec` is treated as if it had both.
+- **On the server.** The author feed's host is in the `source`, so the server can reject a domain that isn't on the list synchronously, with `400` and a `message`. If it checks later, the submission fails with the code `restricted`. Everything else, the rules, moderation, edits and deletes, works as for open policies.
+- **Asking with a token.** The server serves the feed with optional identity ([RFC-10](https://github.com/bigwide-net/RFCs/blob/main/RFC-10-Identity-Tokens.md#the-servers-challenge), `optional`): it answers with `WWW-Authenticate: Bearer identity="optional"`, and to a fetch with a read token for the feed's origin, it includes a restricted policy only if the token's domain is on the list. For the reader, a restricted policy in a response to its token means that the user may submit, a missing one that they may not. Without a token, the server always announces the policy. A personal response is served with `Cache-Control: private` (or `no-store`) and `Vary: Authorization`, as RFC-10 requires.
+- **When to ask.** A token tells the server who the user is. A reader therefore sends one only after the user decided to identify themselves to the server: by subscribing to the feed as themselves, or by signing in to the site, e.g. on a profile page that lists the site's feeds (see [Announcing in host-meta.json](#announcing-in-host-metajson)). It never sends a token just to find out.
+- **In the client.** Until it knows, a client shows the feed as one the user can only read, and may offer to sign in. Once it knows, it offers submitting only to users who may. A client that doesn't know the rule offers submitting to everybody, which the server then rejects.
+
+The rule works for both policies. `restricted` on `comments` limits replies to some domains too, e.g. in a group whose members talk among themselves in public.
 
 ## Content
 
@@ -192,6 +215,46 @@ It is used in both directions:
 The author changes their mind by changing the item and re-sending the webmention. See [Edits and deletes](#edits-and-deletes).
 
 Both fields must be booleans in JSON and `true` or `false` in RSS. Readers ignore other values, and then use the default.
+
+## Announcing in host-meta.json
+
+A domain lists its feeds in its `host-meta.json`, with the link relation `https://bigwide.net/ns/feed` ([RFC-7](https://github.com/bigwide-net/RFCs/blob/main/RFC-7-Feed-Publishing-with-PUPS.md#registering-feeds-in-host-metajson)). A feed that accepts posts looks like every other feed there, and a reader would learn that it does only by loading it. Two link properties say it up front, so that a reader or a page can show a group as a group, e.g. with a *New post* button, before it fetches anything:
+
+| Property | Value | Meaning |
+| --- | --- | --- |
+| `https://bigwide.net/ns/posting` | `open` | Everybody may post to the feed, like in a discussion group. |
+| | `restricted` | Only some domains may post, those on a list that the feed's server keeps, e.g. a group's announcements written by its admins. |
+| `https://bigwide.net/ns/posting-via` | a space-separated list of mechanisms | How to post. `feed-submissions` is this RFC. |
+
+A discussion group and the announcements of a group, as a forum lists them:
+
+```json
+{
+  "links": [
+    {
+      "rel": "https://bigwide.net/ns/feed", "type": "application/feed+json",
+      "href": "https://rm.example.org/groups/twowaves/posts.json",
+      "titles": { "default": "Two Waves RSS Discussion" },
+      "properties": { "https://bigwide.net/ns/posting": "open", "https://bigwide.net/ns/posting-via": "feed-submissions" }
+    },
+    {
+      "rel": "https://bigwide.net/ns/feed", "type": "application/feed+json",
+      "href": "https://rm.example.org/groups/twowaves-news/posts.json",
+      "titles": { "default": "Two Waves Announcements" },
+      "properties": { "https://bigwide.net/ns/posting": "restricted", "https://bigwide.net/ns/posting-via": "feed-submissions" }
+    }
+  ]
+}
+```
+
+- **Only posts.** The properties are about new posts, the feed's own items. Comments belong to its posts, and readers find out about them in the feed, also in feeds without the properties.
+- **The feed has the details.** The endpoint, the terms of service and the rules are in the feed's `submissions`, never in `host-meta.json`. A reader that wants to post loads the feed and follows its policies. Where the two disagree, the feed wins: a link may be outdated, or added by hand.
+- **`posting`** is `open` or `restricted`. A link without it says nothing about posting. Readers treat an unknown value like `restricted`. For a `restricted` feed, a reader that the user signed in to the site with can ask the feed whether the user may post (see [Restricted submissions](#restricted-submissions)), and then show it as a feed the user can post to, or only read. `restricted` corresponds to the policy rule `restricted` (see [Restricted submissions](#restricted-submissions)). The name follows the access level `restricted` of [RFC-10](https://github.com/bigwide-net/RFCs/blob/main/RFC-10-Identity-Tokens.md#access-levels), with the same meaning for posting that it has for reading: a list that the server keeps.
+- **`posting-via`** names the mechanisms, in order of preference, as tokens separated by spaces. This RFC defines `feed-submissions`: a webmention to the `url` of the feed's `submissions`. Other specs may define more, e.g. for posting through the owner's own server. A reader uses the first mechanism it knows, and shows the feed like any other feed if it knows none. `posting` without `posting-via` means nothing.
+- **Reading is separate.** Who may read a feed is announced with `https://bigwide.net/ns/access` ([RFC-10](https://github.com/bigwide-net/RFCs/blob/main/RFC-10-Identity-Tokens.md#announcing-a-feed)). The two combine: a private group is `access: restricted` with `posting: open`, and then everybody who may read it may post. A server that combines them checks both.
+- **Not a lock.** Like `access`, the properties only describe the feed. The server enforces its policies whether a link announces them or not.
+
+The link usually sits in the `host-meta.json` of the server that hosts the group, e.g. a forum. A site may also list a group on another server in its own `host-meta.json`, with the same properties.
 
 ## Reading in the client: CORS
 
@@ -337,6 +400,7 @@ Status pages are short-lived: rssmention keeps them for at least an hour. Client
 | `link-missing` | `republish` is `summary` and the item has no link to its full text. |
 | `edit-not-allowed` | The source was submitted before, `allowEdit` is not set, and more than `notifyReplies` changed. |
 | `moderation-rejected`, `moderation-unavailable` | The server's moderation rejected the item, or could not run. |
+| `restricted` | The policy is `restricted`, and the author's domain isn't on the server's list. See [Restricted submissions](#restricted-submissions). |
 
 ## Edits and deletes
 
@@ -384,6 +448,7 @@ Fields used from RFC-1 and the source namespace:
 **Servers**
 
 - Put `submissions` in the target feed and every feed you publish for it, with the rules that are actually enforced. A client that follows them must not be rejected for breaking a rule.
+- Announce feeds that accept posts in `host-meta.json` with `posting` and `posting-via` (see [Announcing in host-meta.json](#announcing-in-host-metajson)), and keep the properties in line with the feed's `posts` policy.
 - Treat the author feed as untrusted: fetch it with a size and time limit, refuse private network addresses, and never fetch your own URLs.
 - Process submissions one at a time per target feed, or lock, so that comment limits and counts stay correct.
 - Republished items carry `source:inReplyTo` (comments) and `source:comments` (posts and comments), so a reader can walk the thread without knowing this proposal. A republished comment's `inReplyTo` names the feed that holds its parent and a title, as the server knows them, not as the author's item claims them: the feed's title for a comment on a post, the parent's title for a reply to a comment (none if it has none).
@@ -393,6 +458,7 @@ Fields used from RFC-1 and the source namespace:
 
 **Clients**
 
+- Show feeds that are announced with `posting: open` as feeds the user can post to, e.g. with a *New post* button. Show `restricted` ones that way only once a fetch with the user's token said that they may post. Load the feed before the author posts: its `submissions` decide, not the link.
 - Read the rules before the author starts writing. Offer only the enabled features and enforce the limits in the editor (see RFC-5). Show the terms of service, and that the comment will be published, in full or as an abstract, if `republish` is `full` or `summary`.
 - Write `inReplyTo` with exactly the target as its value, the target feed's URL as `feedUrl` and the title described in [Target and `inReplyTo`](#target-and-inreplyto) as `feedTitle`, and keep the item in the author feed or in a page or archive linked from it (`next_url` or RFC-13 `_archive.archive_url` in JSON Feed, `<atom:link rel="next">` or `rel="prev-archive"` in RSS). If it drops out of both and the server allows deletes, the next webmention for it deletes the comment. To delete a comment, remove the item but keep the feed, even if it is empty, until the status page says `deleted`: a feed that answers 404 or any other error but 410 deletes nothing.
 - Fetch target and comment feeds directly, when the user opens or refreshes a thread, not through a server-side feed reader that refreshes them every hour. Fetching them again while the user is looking at them or posting is expected (see [Repeated requests](#repeated-requests)).
@@ -568,5 +634,6 @@ target=https://rm.example.org/groups/twowaves/posts.json#a8Kd03XpQz
 
 ## Open questions
 
+- **Who may post.** A domain that can't post to a `restricted` feed can only ask the admin by other means. Should the feed name a way to ask?
 - **The namespace URI.** `https://rssmention.bigwide.net/` names the implementation, not the idea. Should the namespace be renamed (for example to `https://bigwide.net/ns/submissions/`) before other servers adopt it?
 - **Status pages.** The status object is not part of the Webmention spec, which leaves the status page open. Should this proposal standardize it, or only recommend it?
