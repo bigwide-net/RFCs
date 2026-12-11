@@ -195,7 +195,7 @@ It then writes the feed file with these fields, `_pups` and an empty `items` arr
 
 ## Registering feeds in host-meta.json
 
-PUPS has no directory listing, so there is no other way to learn which feeds a domain has. Every feed should therefore be registered in the domain's `host-meta.json`, with the link relation `https://bigwide.net/ns/feed`, through PUPS's [host-meta endpoint](https://github.com/bigwide-net/RFCs/blob/main/RFC-6-Personal-Upload-Server.md#editing-host-metajson):
+PUPS has no directory listing, so there is no other way to learn which feeds a domain has. Every feed should therefore be registered in the domain's `host-meta.json`, with the link relation `https://bigwide.net/ns/feed` of [Site Profiles (RFC-15)](https://github.com/bigwide-net/RFCs/blob/main/RFC-15-Site-Profiles.md#feeds), which defines the link and its fields. This section says how PUPS apps register their feeds, through PUPS's [host-meta endpoint](https://github.com/bigwide-net/RFCs/blob/main/RFC-6-Personal-Upload-Server.md#editing-host-metajson):
 
 ```json
 { "action": "add", "rel": "https://bigwide.net/ns/feed", "href": "https://tim.example.com/feed/photos.json", "type": "application/feed+json", "titles": { "default": "Photos" } }
@@ -227,9 +227,9 @@ PUPS has no directory listing, so there is no other way to learn which feeds a d
 }
 ```
 
-**Feeds that need an identity.** The owner may also list feeds on other servers that only some domains, or each domain in its own version, can read, e.g. the moderation queue of the site's comments. Their links carry the property `https://bigwide.net/ns/access` (`restricted`, `personal` or `optional`) of [Identity Tokens (RFC-10)](https://github.com/bigwide-net/RFCs/blob/main/RFC-10-Identity-Tokens.md#announcing-a-feed). Readers offer to subscribe to them as the user; pages that render the domain for visitors leave out `restricted` and `personal` feeds. Feeds on PUPS are public, so apps never set the property.
+**Feeds that need an identity.** The owner may also list feeds on other servers that only some domains, or each domain in its own version, can read, e.g. the moderation queue of the site's comments. Their links carry the link property `https://bigwide.net/ns/access` ([RFC-15](https://github.com/bigwide-net/RFCs/blob/main/RFC-15-Site-Profiles.md#link-properties): `restricted`, `personal` or `optional`) of [Identity Tokens (RFC-10)](https://github.com/bigwide-net/RFCs/blob/main/RFC-10-Identity-Tokens.md#announcing-a-feed). Readers offer to subscribe to them as the user; pages that render the domain for visitors leave out `restricted` and `personal` feeds. Feeds on PUPS are public, so apps never set the property.
 
-**Feeds that accept posts.** The owner may also list groups on other servers that accept posts from everybody, or from some domains only, e.g. the site's discussion forum. Their links carry the properties `https://bigwide.net/ns/posting` (`open` or `restricted`) and `https://bigwide.net/ns/posting-via` of [Feed Submissions (RFC-4)](https://github.com/bigwide-net/RFCs/blob/main/RFC-4-Feed-Submissions.md#announcing-in-host-metajson). The owner's own feeds on PUPS don't need them: only the owner's apps write them.
+**Feeds that accept posts.** The owner may also list groups on other servers that accept posts from everybody, or from some domains only, e.g. the site's discussion forum. Their links carry the link properties `https://bigwide.net/ns/posting` (`open` or `restricted`) and `https://bigwide.net/ns/posting-via` ([RFC-15](https://github.com/bigwide-net/RFCs/blob/main/RFC-15-Site-Profiles.md#link-properties)) of [Feed Submissions (RFC-4)](https://github.com/bigwide-net/RFCs/blob/main/RFC-4-Feed-Submissions.md#announcing-in-host-metajson). The owner's own feeds on PUPS don't need them: only the owner's apps write them.
 
 When the owner revokes an app's grant, its feed links stay and become the owner's, as RFC-6 specifies for well-known paths. The relation `https://bigwide.net/ns/feed` is a placeholder until it has a permanent home.
 

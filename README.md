@@ -38,6 +38,7 @@ All of this while:
 | [RFC-12: Inbox Feeds](RFC-12-Inbox-Feeds.md) | A private JSON Feed at `/pups/private/inbox.json` on the owner's PUPS server, with their mentions and the comments awaiting their approval. One system writes it; the owner's readers show it as their inbox, optionally with actions such as approve, reject or block. |
 | [RFC-13: JSON Feed Archives](RFC-13-JSON-Feed-Archives.md) | Keeps every item of a JSON Feed in archives that never lose or move an item, so that the archive's URL plus `#id` addresses a post forever, with item indexes for numbering posts and finding them without reading every archive. |
 | [RFC-14: Card Feeds](RFC-14-Card-Feeds.md) | Photo and video feeds shown as cards, like Instagram and TikTok: a hint that a feed is meant as cards, and several photos, videos and audio clips per item, each in portrait and landscape, several resolutions, as HLS streams and with thumbnails and captions, from JSON Feed attachments or Media RSS, with fallback HTML for older readers. |
+| [RFC-15: Site Profiles](RFC-15-Site-Profiles.md) | What a domain says about itself in its `host-meta.json`: what kind of site it is (a person, publication, organization, forum or app), its title, summary and images, its feeds and its pages. Owns the profile fields that RFC-4, RFC-6, RFC-7 and RFC-10 introduced. |
 
 ## What's missing
 

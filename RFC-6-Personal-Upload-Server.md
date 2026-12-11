@@ -133,6 +133,7 @@ The app fetches `https://tim.example.com/.well-known/host-meta.json` ([RFC 6415]
 - The link relation is a URI, so it needs no IANA registration. **`https://bigwide.net/ns/personal-storage` is a placeholder** until the relation has a permanent home.
 - `host-meta.json` must be served on the owner's domain itself. The configuration document and all endpoints may live on another host, e.g. `storage.tim.example.com` or `id.tim.example.com`.
 - Other links in the file are not PUPS's business; apps ignore them. PUPS itself may add links and properties on behalf of apps (see [Editing host-meta.json](#editing-host-metajson)).
+- The properties and links that describe the site, such as its title, its profile type, its feeds and its pages, are defined in [Site Profiles (RFC-15)](https://github.com/bigwide-net/RFCs/blob/main/RFC-15-Site-Profiles.md). This RFC only says which apps may set them, see [Site properties](#site-properties).
 
 ### Configuration document
 
@@ -150,12 +151,12 @@ The `href` points to the configuration document. Its path is chosen by the serve
   "well_known_paths": [
     { "path": "/.well-known/following.opml", "url": "https://tim.example.com/.well-known/following.opml" },
     { "path": "/.well-known/about.md", "url": "https://tim.example.com/.well-known/about.md",
-      "properties": ["https://bigwide.net/ns/name", "https://bigwide.net/ns/title", "https://bigwide.net/ns/summary", "https://bigwide.net/ns/theme-color", "https://bigwide.net/ns/language"] },
+      "properties": ["https://bigwide.net/ns/profile-type", "https://bigwide.net/ns/name", "https://bigwide.net/ns/title", "https://bigwide.net/ns/summary", "https://bigwide.net/ns/theme-color", "https://bigwide.net/ns/language"] },
     { "path": "/.well-known/contact.vcf", "url": "https://tim.example.com/.well-known/contact.vcf" },
     { "path": "/feed.json", "url": "https://tim.example.com/feed.json", "rels": ["https://bigwide.net/ns/feed"] },
     { "path": "/feed/", "url": "https://tim.example.com/feed/", "rels": ["https://bigwide.net/ns/feed"] },
     { "path": "/pups/images/", "url": "https://tim.example.com/pups/images/", "properties": ["https://bigwide.net/ns/avatar", "https://bigwide.net/ns/banner"] },
-    { "path": "/pups/pages/", "url": "https://tim.example.com/pups/pages/", "rels": ["https://bigwide.net/ns/webpup-pages"],
+    { "path": "/pups/pages/", "url": "https://tim.example.com/pups/pages/", "rels": ["https://bigwide.net/ns/pages"],
       "properties": ["https://bigwide.net/ns/webpup-footer"], "link_properties": ["https://bigwide.net/ns/webpup-hidden", "https://bigwide.net/ns/webpup-homepage"] }
   ],
   "host_meta_endpoint": "https://tim.example.com/pups/host-meta",
@@ -340,17 +341,17 @@ A server may declare the following paths. All of them live at the domain root, s
 | Path | Contents | Defined by | Consent screen | Link relations | Properties |
 | --- | --- | --- | --- | --- | --- |
 | `/.well-known/following.opml` | The people the owner follows | [FollowSpec](https://followspec.org) | the list of people you follow | — | — |
-| `/.well-known/about.md` | The owner's profile | [AboutSpec](https://aboutspec.org) | your profile | — | `https://bigwide.net/ns/name`, `https://bigwide.net/ns/title`, `https://bigwide.net/ns/summary`, `https://bigwide.net/ns/theme-color`, `https://bigwide.net/ns/language` |
+| `/.well-known/about.md` | The owner's profile | [AboutSpec](https://aboutspec.org) | your profile | — | `https://bigwide.net/ns/profile-type`, `https://bigwide.net/ns/name`, `https://bigwide.net/ns/title`, `https://bigwide.net/ns/summary`, `https://bigwide.net/ns/theme-color`, `https://bigwide.net/ns/language` |
 | `/.well-known/contact.vcf` | The owner's contact details | [ContactSpec](https://contactspec.org) | your contact details | — | — |
 | `/feed.json` | The owner's main feed | this RFC, [RFC-7](https://github.com/bigwide-net/RFCs/blob/main/RFC-7-Feed-Publishing-with-PUPS.md) | your feed | `https://bigwide.net/ns/feed` | — |
 | `/feed/` | The files of the main feed, and the owner's other feeds | this RFC, RFC-7 | the files of your feed, and your other feeds | `https://bigwide.net/ns/feed` | — |
 | `/pups/images/` | The site's profile images: avatar and banner | this RFC | your site's profile images | — | `https://bigwide.net/ns/avatar` (URL), `https://bigwide.net/ns/banner` (URL) |
-| `/pups/pages/` | The site's pages and its footer, as Markdown | this RFC | your site's pages | `https://bigwide.net/ns/webpup-pages`, with the link properties `https://bigwide.net/ns/webpup-hidden` and `https://bigwide.net/ns/webpup-homepage` | `https://bigwide.net/ns/webpup-footer` (URL) |
+| `/pups/pages/` | The site's pages and its footer, as Markdown | this RFC | your site's pages | `https://bigwide.net/ns/pages`, with the link properties `https://bigwide.net/ns/webpup-hidden` and `https://bigwide.net/ns/webpup-homepage` | `https://bigwide.net/ns/webpup-footer` (URL) |
 | `/pups/private/inbox.json` | The owner's inbox: mentions, replies and comments awaiting approval | [RFC-12](https://github.com/bigwide-net/RFCs/blob/main/RFC-12-Inbox-Feeds.md) | your inbox | — | — |
 
 Paths inside `/pups/private/` are added to this list by the specs that define them, such as `/pups/private/inbox.json`, the inbox feed of [Inbox Feeds (RFC-12)](https://github.com/bigwide-net/RFCs/blob/main/RFC-12-Inbox-Feeds.md). They have no `url`, link relations or properties, see [Private areas](#private-areas).
 
-The link relation `https://bigwide.net/ns/feed` registers a feed in `host-meta.json` (see [RFC-7](https://github.com/bigwide-net/RFCs/blob/main/RFC-7-Feed-Publishing-with-PUPS.md#registering-feeds-in-host-metajson)). It is not single-valued: a domain can have several feeds, and neither is `https://bigwide.net/ns/webpup-pages` (see [Pages](#pages)). Only `avatar`, `banner` and `webpup-footer` take a URL (see [Site properties](#site-properties)). The details on the consent screen describe a scope for a listed path with the text from the table, e.g. "your feed (`/feed.json`)". A scope inside `/feed/` is described by its path, e.g. "`/feed/photos.json`". `/feed.json`, `/feed/` and `/.well-known/following.opml` are in the consent screen's group "manage your feeds", the others in "manage your profile" (see [Consent](#consent)).
+The link relation `https://bigwide.net/ns/feed` registers a feed in `host-meta.json` ([RFC-15](https://github.com/bigwide-net/RFCs/blob/main/RFC-15-Site-Profiles.md#feeds); how apps register theirs: [RFC-7](https://github.com/bigwide-net/RFCs/blob/main/RFC-7-Feed-Publishing-with-PUPS.md#registering-feeds-in-host-metajson)). It is not single-valued: a domain can have several feeds, and neither is `https://bigwide.net/ns/pages` (see [Pages](#pages)). Only `avatar`, `banner` and `webpup-footer` take a URL (see [Site properties](#site-properties)). The details on the consent screen describe a scope for a listed path with the text from the table, e.g. "your feed (`/feed.json`)". A scope inside `/feed/` is described by its path, e.g. "`/feed/photos.json`". `/feed.json`, `/feed/` and `/.well-known/following.opml` are in the consent screen's group "manage your feeds", the others in "manage your profile" (see [Consent](#consent)).
 
 **`/feed.json`** is the owner's main feed: a [JSON Feed 1.1](https://www.jsonfeed.org/version/1.1/) document, with the extensions of the bigwide.net RFCs where they are used, e.g. [RFC-1](https://github.com/bigwide-net/RFCs/blob/main/RFC-1-Source-for-JSON-Feeds.md) sources and [RFC-3](https://github.com/bigwide-net/RFCs/blob/main/RFC-3-Podcasting-for-JSON-Feeds.md) podcasting. Readers and apps find it on the domain without any discovery, and it can serve as the author feed of [RFC-4](https://github.com/bigwide-net/RFCs/blob/main/RFC-4-Feed-Submissions.md) comments. Its `feed_url` is `https://<owner host>/feed.json`. Like every `.json` file, it is served as `application/json`.
 
@@ -366,21 +367,24 @@ Several apps may write the main feed. [Feed Publishing with PUPS (RFC-7)](https:
 
 ### Site properties
 
-The top-level properties of `host-meta.json` that describe the site, for profiles, feed readers and web pages that render the domain (e.g. a single-page site that shows the owner's feeds). All are optional; a renderer falls back to its own defaults, never to guesses. Apps set them through the [host-meta endpoint](#editing-host-metajson) with the scope of the listed path; `post-url-template` has no scope, so apps can't set it.
+The top-level properties of `host-meta.json` that describe the site, for profiles, feed readers and web pages that render the domain (e.g. a single-page site that shows the owner's feeds), are defined in [Site Profiles (RFC-15)](https://github.com/bigwide-net/RFCs/blob/main/RFC-15-Site-Profiles.md#site-properties). Apps set them through the [host-meta endpoint](#editing-host-metajson) with the scope of the listed path. Two properties belong to PUPS and are defined here: `webpup-footer` (see [Pages](#pages)) and `post-url-template`, which has no scope, so apps can't set it.
 
-| Property | Value | Scope |
-| --- | --- | --- |
-| `https://bigwide.net/ns/name` | The owner's name, e.g. `Tim Jansen` | `/.well-known/about.md` |
-| `https://bigwide.net/ns/title` | The site's title, if it isn't the owner's name, e.g. `Tim's Notes` | `/.well-known/about.md` |
-| `https://bigwide.net/ns/summary` | One line about the site or its owner | `/.well-known/about.md` |
-| `https://bigwide.net/ns/theme-color` | The site's accent color, a CSS color, e.g. `#b0412e` | `/.well-known/about.md` |
-| `https://bigwide.net/ns/language` | The site's main language, a BCP 47 tag, e.g. `en` | `/.well-known/about.md` |
-| `https://bigwide.net/ns/avatar` | URL of a square image (at least 400 × 400 pixels) in `/pups/images/` | `/pups/images/` |
-| `https://bigwide.net/ns/banner` | URL of a wide image (5:1, at least 2500 × 500 pixels) in `/pups/images/` | `/pups/images/` |
-| `https://bigwide.net/ns/webpup-footer` | URL of a Markdown file in `/pups/pages/` that is shown at the bottom of every page of the site, e.g. a copyright line and a link to the imprint | `/pups/pages/` |
-| `https://bigwide.net/ns/post-url-template` | The URL of a post's page on the site, as a template, e.g. `https://tim.example.com/p/{feed}/post/{index}`. See [Post URLs](#post-urls) | none: set by the owner, or by the server that installs the site's renderer |
+| Property | Scope |
+| --- | --- |
+| `https://bigwide.net/ns/profile-type` | `/.well-known/about.md`. The server's configuration may also set it; see below. |
+| `https://bigwide.net/ns/name` | `/.well-known/about.md` |
+| `https://bigwide.net/ns/title` | `/.well-known/about.md` |
+| `https://bigwide.net/ns/summary` | `/.well-known/about.md` |
+| `https://bigwide.net/ns/theme-color` | `/.well-known/about.md` |
+| `https://bigwide.net/ns/language` | `/.well-known/about.md` |
+| `https://bigwide.net/ns/avatar` | `/pups/images/`: the URL of an image there |
+| `https://bigwide.net/ns/banner` | `/pups/images/`: the URL of an image there |
+| `https://bigwide.net/ns/webpup-footer` | `/pups/pages/`: the URL of a Markdown file there, see [Pages](#pages) |
+| `https://bigwide.net/ns/post-url-template` | none: set by the owner, or by the server that installs the site's renderer. The URL of a post's page on the site, as a template, e.g. `https://tim.example.com/p/{feed}/post/{index}`. See [Post URLs](#post-urls) |
 
-`avatar`, `banner` and `webpup-footer` take a URL: the public URL of a file inside the app's granted scope, i.e. in `/pups/images/` or `/pups/pages/` (see [Properties](#properties)). A profile's text, its contact details and the people it follows stay in the SocialSpec files; these properties only add what those files don't have.
+`avatar`, `banner` and `webpup-footer` take a URL: the public URL of a file inside the app's granted scope, i.e. in `/pups/images/` or `/pups/pages/` (see [Properties](#properties)).
+
+**Profile type.** A server may let the owner set the profile type in its configuration, e.g. `forum` for a domain that hosts a forum. The server then sets the property in `host-meta.json`, in the generated file and in a stored one, whenever the configured value changes; a later change by hand or by an app stays until the configuration changes again.
 
 ### Post URLs
 
@@ -401,24 +405,24 @@ The site property `https://bigwide.net/ns/post-url-template` says where the site
 
 ### Pages
 
-A link with the rel `https://bigwide.net/ns/webpup-pages` makes a Markdown file in `/pups/pages/` a page of the site. A renderer shows each page with its own URL, for example as a tab.
+A link with the rel `https://bigwide.net/ns/pages` makes a Markdown file a page of the site, as defined in [Site Profiles (RFC-15)](https://github.com/bigwide-net/RFCs/blob/main/RFC-15-Site-Profiles.md#pages), with the link properties `webpup-hidden` and `webpup-homepage`. On a PUPS server, the files are in `/pups/pages/`. A renderer shows each page with its own URL, for example as a tab.
 
 ```json
-{ "rel": "https://bigwide.net/ns/webpup-pages", "type": "text/markdown", "href": "https://tim.example.com/pups/pages/welcome.md",
+{ "rel": "https://bigwide.net/ns/pages", "type": "text/markdown", "href": "https://tim.example.com/pups/pages/welcome.md",
   "properties": { "https://bigwide.net/ns/webpup-homepage": "true" } },
-{ "rel": "https://bigwide.net/ns/webpup-pages", "type": "text/markdown", "href": "https://tim.example.com/pups/pages/now.md" },
-{ "rel": "https://bigwide.net/ns/webpup-pages", "type": "text/markdown", "href": "https://tim.example.com/pups/pages/uses.md",
+{ "rel": "https://bigwide.net/ns/pages", "type": "text/markdown", "href": "https://tim.example.com/pups/pages/now.md" },
+{ "rel": "https://bigwide.net/ns/pages", "type": "text/markdown", "href": "https://tim.example.com/pups/pages/uses.md",
   "titles": { "default": "Uses", "de": "Werkzeuge" } },
-{ "rel": "https://bigwide.net/ns/webpup-pages", "type": "text/markdown", "href": "https://tim.example.com/pups/pages/imprint.md",
+{ "rel": "https://bigwide.net/ns/pages", "type": "text/markdown", "href": "https://tim.example.com/pups/pages/imprint.md",
   "properties": { "https://bigwide.net/ns/webpup-hidden": "true" } }
 ```
 
-- **Order.** The pages are in the order of their links in `links`. [RFC 7033](https://www.rfc-editor.org/rfc/rfc7033#section-4.4.4) allows a JRD's order to express a preference. Apps change it with the `order` action of the [host-meta endpoint](#endpoint).
-- **Title.** The link's `titles` ([RFC 7033](https://www.rfc-editor.org/rfc/rfc7033#section-4.4.4.4)): the site's language, else `default`, else any. Without `titles`, a renderer uses the first heading of the file, else its file name.
-- **Hidden pages.** With the link property `https://bigwide.net/ns/webpup-hidden` set to `"true"`, the page has its URL but isn't listed, e.g. an imprint that only the footer links to.
-- **Home page.** With the link property `https://bigwide.net/ns/webpup-homepage` set to `"true"`, the page is the site's home page: a renderer shows it at the domain root instead of the main feed, and the feed on a page of its own. It isn't listed among the pages. If several links have the property, the first one counts; if its file is missing or empty, the main feed is the home page. To make another page the home page, an app adds the other link with the property and its own link again without it. The renderer's own configuration may name another home page, which takes precedence.
-- **Links between pages.** A Markdown link to the file of a page, such as `[Imprint](/pups/pages/imprint.md)`, leads to that page. A renderer may also show other Markdown files of the site that pages link to, such as `[Intro](/docs/intro.md)`, as pages of their own.
-- **Fetching.** A renderer asks for a page's file, and any other Markdown file it shows, with `Accept: text/markdown` as the preferred type (e.g. `text/markdown, text/plain;q=0.9`), so a server that serves the same URL as HTML to browsers answers with the Markdown, as Markdown browsers such as [bonBon](https://github.com/scripting/bonBon) expect. If the server answers `406`, the renderer may ask again with `Accept: */*`. An answer of type `text/html` is not the page. A renderer that runs in the browser doesn't help Markdown browsers, which don't run scripts; the server that serves it may link the Markdown file of a page from the HTML it serves for that page, with `<link rel="alternate" type="text/markdown" href="…">`, e.g. the home page's file from the HTML of `/`.
+Order, titles, hidden pages, the home page, links between pages and how renderers fetch the files are as in RFC-15. On a PUPS server:
+
+- **Footer.** The site property `https://bigwide.net/ns/webpup-footer` is the URL of a Markdown file in `/pups/pages/` that webpup and other renderers of the site show at the bottom of every page, e.g. a copyright line and a link to the imprint. It needs no link.
+- **Former name.** RFC-15 renamed the relation from `https://bigwide.net/ns/webpup-pages`. For a transition period, a server also accepts the old relation in the actions of the host-meta endpoint and in its declarations, and stores links with the new one; it changes the relation of links already stored to the new one once.
+- **Order.** Apps change the order of the pages with the `order` action of the [host-meta endpoint](#endpoint).
+- **Home page.** To make another page the home page, an app adds the other link with the property `webpup-homepage` and its own link again without it.
 
 ### Public URLs
 
@@ -711,13 +715,13 @@ Every successful authorization proves that the person controls the domain: only 
 { "action": "add", "rel": "https://app.example/rel/comments", "href": "https://tim.example.com/files/appdata/app.example/comments.json", "type": "application/feed+json" }
 { "action": "remove", "rel": "https://app.example/rel/comments", "href": "https://tim.example.com/files/appdata/app.example/comments.json" }
 { "action": "set-property", "property": "https://bigwide.net/ns/name", "value": "Tim" }
-{ "action": "order", "rel": "https://bigwide.net/ns/webpup-pages", "hrefs": ["https://tim.example.com/pups/pages/uses.md", "https://tim.example.com/pups/pages/now.md", "https://tim.example.com/pups/pages/imprint.md"] }
+{ "action": "order", "rel": "https://bigwide.net/ns/pages", "hrefs": ["https://tim.example.com/pups/pages/uses.md", "https://tim.example.com/pups/pages/now.md", "https://tim.example.com/pups/pages/imprint.md"] }
 ```
 
 `add` also takes `titles` and `properties` for the link:
 
 ```json
-{ "action": "add", "rel": "https://bigwide.net/ns/webpup-pages", "href": "https://tim.example.com/pups/pages/imprint.md", "type": "text/markdown",
+{ "action": "add", "rel": "https://bigwide.net/ns/pages", "href": "https://tim.example.com/pups/pages/imprint.md", "type": "text/markdown",
   "titles": { "default": "Imprint", "de": "Impressum" }, "properties": { "https://bigwide.net/ns/webpup-hidden": "true" } }
 ```
 
@@ -929,7 +933,7 @@ A test runner takes a base URL and a test client with its own CIMD document, and
 
 ## Open questions
 
-- **Names and URIs.** The link relation `https://bigwide.net/ns/personal-storage`, the ownership property `https://bigwide.net/ns/pups#client`, the site properties `https://bigwide.net/ns/name`, `title`, `summary`, `theme-color`, `language`, `avatar`, `banner` and `webpup-footer`, the pages relation `https://bigwide.net/ns/webpup-pages` and its link properties `webpup-hidden` and `webpup-homepage`, and the feed relation `https://bigwide.net/ns/feed` are placeholders, to be published on bigwide.net.
+- **Names and URIs.** The link relation `https://bigwide.net/ns/personal-storage`, the ownership property `https://bigwide.net/ns/pups#client` and the site properties `https://bigwide.net/ns/webpup-footer` and `https://bigwide.net/ns/post-url-template` are placeholders, to be published on bigwide.net. The names of [RFC-15](https://github.com/bigwide-net/RFCs/blob/main/RFC-15-Site-Profiles.md#open-questions) are placeholders too.
 - **The list of well-known paths.** This RFC defines the initial list. Open: its home on bigwide.net, how new entries are proposed and accepted, and which link relations future entries bring.
 - **Sharing private files.** Should a later version let the owner share a private file with other people, e.g. with [Identity Tokens (RFC-10)](https://github.com/bigwide-net/RFCs/blob/main/RFC-10-Identity-Tokens.md)?
 - **Sender-constrained tokens.** Should a later version support [DPoP](https://www.rfc-editor.org/rfc/rfc9449), so that a copied token is useless without the app's key?

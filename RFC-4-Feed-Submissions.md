@@ -218,7 +218,7 @@ Both fields must be booleans in JSON and `true` or `false` in RSS. Readers ignor
 
 ## Announcing in host-meta.json
 
-A domain lists its feeds in its `host-meta.json`, with the link relation `https://bigwide.net/ns/feed` ([RFC-7](https://github.com/bigwide-net/RFCs/blob/main/RFC-7-Feed-Publishing-with-PUPS.md#registering-feeds-in-host-metajson)). A feed that accepts posts looks like every other feed there, and a reader would learn that it does only by loading it. Two link properties say it up front, so that a reader or a page can show a group as a group, e.g. with a *New post* button, before it fetches anything:
+A domain lists its feeds in its `host-meta.json`, with the link relation `https://bigwide.net/ns/feed` of [Site Profiles (RFC-15)](https://github.com/bigwide-net/RFCs/blob/main/RFC-15-Site-Profiles.md#feeds). A feed that accepts posts looks like every other feed there, and a reader would learn that it does only by loading it. Two link properties say it up front, so that a reader or a page can show a group as a group, e.g. with a *New post* button, before it fetches anything. RFC-15 owns the properties and their values; this section says what they mean for feed submissions. A domain that hosts a forum says so with the profile type `forum` (RFC-15).
 
 | Property | Value | Meaning |
 | --- | --- | --- |

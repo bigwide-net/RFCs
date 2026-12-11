@@ -428,7 +428,7 @@ Feeds without identity tokens are `public`, which is the default everywhere. The
 
 ### Announcing a feed
 
-A domain lists its feeds in `host-meta.json` with the link relation `https://bigwide.net/ns/feed` ([RFC-7](https://github.com/bigwide-net/RFCs/blob/main/RFC-7-Feed-Publishing-with-PUPS.md#registering-feeds-in-host-metajson)). A feed that isn't public carries its level in the link property `https://bigwide.net/ns/access`, and its title in `titles`:
+A domain lists its feeds in `host-meta.json` with the link relation `https://bigwide.net/ns/feed` of [Site Profiles (RFC-15)](https://github.com/bigwide-net/RFCs/blob/main/RFC-15-Site-Profiles.md#feeds). A feed that isn't public carries its level in the link property `https://bigwide.net/ns/access`, and its title in `titles`. RFC-15 owns the property and its values; this section says what they mean for identity tokens:
 
 ```json
 {
