@@ -1,6 +1,6 @@
 # RFC: JSON Feed Archives - Keeping Every Item of a Feed
 
-Nov 22, 2026 · @Tim Jansen
+Nov 22, 2026 · @timjansen.id
 
 Latest version on GitHub: [RFC-13-JSON-Feed-Archives.md](https://github.com/bigwide-net/RFCs/blob/main/RFC-13-JSON-Feed-Archives.md) · [Change history](https://github.com/bigwide-net/RFCs/commits/main/RFC-13-JSON-Feed-Archives.md)
 

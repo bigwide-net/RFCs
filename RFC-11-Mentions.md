@@ -1,6 +1,6 @@
 # RFC: Mentions - Telling a Domain That a Post Mentions or Answers It
 
-Nov 19, 2026 · @Tim Jansen
+Nov 19, 2026 · @timjansen.id
 
 Latest version on GitHub: [RFC-11-Mentions.md](https://github.com/bigwide-net/RFCs/blob/main/RFC-11-Mentions.md) · [Change history](https://github.com/bigwide-net/RFCs/commits/main/RFC-11-Mentions.md)
 

@@ -1,6 +1,6 @@
 # RFC: Inbox Feeds - Mentions and Moderation Queues in the Reader
 
-Nov 19, 2026 · @Tim Jansen
+Nov 19, 2026 · @timjansen.id
 
 Latest version on GitHub: [RFC-12-Inbox-Feeds.md](https://github.com/bigwide-net/RFCs/blob/main/RFC-12-Inbox-Feeds.md) · [Change history](https://github.com/bigwide-net/RFCs/commits/main/RFC-12-Inbox-Feeds.md)
 

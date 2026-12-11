@@ -1,6 +1,6 @@
 # RFC: Comment HTML and Markdown - Formatting Rules for Comments
 
-Nov 4, 2026 · @Tim Jansen
+Nov 4, 2026 · @timjansen.id
 
 Latest version on GitHub: [RFC-5-Comment-HTML.md](https://github.com/bigwide-net/RFCs/blob/main/RFC-5-Comment-HTML.md) · [Change history](https://github.com/bigwide-net/RFCs/commits/main/RFC-5-Comment-HTML.md)
 

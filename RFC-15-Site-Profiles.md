@@ -1,6 +1,6 @@
 # RFC: Site Profiles - What a Domain Says About Itself in host-meta.json
 
-Dec 11, 2026 · @Tim Jansen
+Dec 11, 2026 · @timjansen.id
 
 Latest version on GitHub: [RFC-15-Site-Profiles.md](https://github.com/bigwide-net/RFCs/blob/main/RFC-15-Site-Profiles.md) · [Change history](https://github.com/bigwide-net/RFCs/commits/main/RFC-15-Site-Profiles.md)
 

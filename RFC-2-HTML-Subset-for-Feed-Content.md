@@ -1,6 +1,6 @@
 # RFC: Feed HTML - An HTML Subset for Feed Content
 
-Oct 31, 2026 · @Tim Jansen
+Oct 31, 2026 · @timjansen.id
 
 Latest version on GitHub: [RFC-2-HTML-Subset-for-Feed-Content.md](https://github.com/bigwide-net/RFCs/blob/main/RFC-2-HTML-Subset-for-Feed-Content.md) · [Change history](https://github.com/bigwide-net/RFCs/commits/main/RFC-2-HTML-Subset-for-Feed-Content.md)
 

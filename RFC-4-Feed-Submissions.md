@@ -1,6 +1,6 @@
 # RFC: Feed Submissions - Comments and Discussions with Webmention
 
-Nov 4, 2026 · @Tim Jansen
+Nov 4, 2026 · @timjansen.id
 
 Latest version on GitHub: [RFC-4-Feed-Submissions.md](https://github.com/bigwide-net/RFCs/blob/main/RFC-4-Feed-Submissions.md) · [Change history](https://github.com/bigwide-net/RFCs/commits/main/RFC-4-Feed-Submissions.md)
 

@@ -1,6 +1,6 @@
 # RFC: Card Feeds - Photo and Video Feeds Shown as Cards
 
-Nov 30, 2026 · @Tim Jansen
+Nov 30, 2026 · @timjansen.id
 
 Latest version on GitHub: [RFC-14-Card-Feeds.md](https://github.com/bigwide-net/RFCs/blob/main/RFC-14-Card-Feeds.md) · [Change history](https://github.com/bigwide-net/RFCs/commits/main/RFC-14-Card-Feeds.md)
 

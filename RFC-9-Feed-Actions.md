@@ -1,6 +1,6 @@
 # RFC: Feed Actions - Buttons, Choices and Inputs for Feed Items
 
-Nov 18, 2026 · @Tim Jansen
+Nov 18, 2026 · @timjansen.id
 
 Latest version on GitHub: [RFC-9-Feed-Actions.md](https://github.com/bigwide-net/RFCs/blob/main/RFC-9-Feed-Actions.md) · [Change history](https://github.com/bigwide-net/RFCs/commits/main/RFC-9-Feed-Actions.md)
 

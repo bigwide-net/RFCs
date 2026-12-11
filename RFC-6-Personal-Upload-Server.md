@@ -1,6 +1,6 @@
 # RFC: Personal Upload Server - Letting Apps Write Files to Your Own Domain
 
-Nov 13, 2026 · @Tim Jansen
+Nov 13, 2026 · @timjansen.id
 
 Latest version on GitHub: [RFC-6-Personal-Upload-Server.md](https://github.com/bigwide-net/RFCs/blob/main/RFC-6-Personal-Upload-Server.md) · [Change history](https://github.com/bigwide-net/RFCs/commits/main/RFC-6-Personal-Upload-Server.md)
 

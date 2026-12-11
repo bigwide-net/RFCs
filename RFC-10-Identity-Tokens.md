@@ -1,6 +1,6 @@
 # RFC: Identity Tokens - Acting as Your Domain on Other Servers
 
-Nov 19, 2026 · @Tim Jansen
+Nov 19, 2026 · @timjansen.id
 
 Latest version on GitHub: [RFC-10-Identity-Tokens.md](https://github.com/bigwide-net/RFCs/blob/main/RFC-10-Identity-Tokens.md) · [Change history](https://github.com/bigwide-net/RFCs/commits/main/RFC-10-Identity-Tokens.md)
 

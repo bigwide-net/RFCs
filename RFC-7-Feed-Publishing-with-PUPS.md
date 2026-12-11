@@ -1,6 +1,6 @@
 # RFC: PUPS Feeds - Publishing a Blog Feed with a Personal Upload Server
 
-Nov 23, 2026 · @Tim Jansen
+Nov 23, 2026 · @timjansen.id
 
 Latest version on GitHub: [RFC-7-Feed-Publishing-with-PUPS.md](https://github.com/bigwide-net/RFCs/blob/main/RFC-7-Feed-Publishing-with-PUPS.md) · [Change history](https://github.com/bigwide-net/RFCs/commits/main/RFC-7-Feed-Publishing-with-PUPS.md)
 

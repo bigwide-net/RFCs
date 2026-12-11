@@ -1,6 +1,6 @@
 # RFC: Fallback HTML - Backward Compatibility for Feed Extensions
 
-Nov 18, 2026 · @Tim Jansen
+Nov 18, 2026 · @timjansen.id
 
 Latest version on GitHub: [RFC-8-Fallback-HTML.md](https://github.com/bigwide-net/RFCs/blob/main/RFC-8-Fallback-HTML.md) · [Change history](https://github.com/bigwide-net/RFCs/commits/main/RFC-8-Fallback-HTML.md)
 

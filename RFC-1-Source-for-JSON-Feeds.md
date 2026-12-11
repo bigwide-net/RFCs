@@ -1,6 +1,6 @@
 # RFC: Source Namespace Extensions for JSON Feed
 
-Oct 29, 2026 · @Tim Jansen
+Oct 29, 2026 · @timjansen.id
 
 Latest version on GitHub: [RFC-1-Source-for-JSON-Feeds.md](https://github.com/bigwide-net/RFCs/blob/main/RFC-1-Source-for-JSON-Feeds.md) · [Change history](https://github.com/bigwide-net/RFCs/commits/main/RFC-1-Source-for-JSON-Feeds.md)
 

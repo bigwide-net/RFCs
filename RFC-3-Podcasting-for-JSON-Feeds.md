@@ -1,6 +1,6 @@
 # RFC: Podcast Namespace Extensions for JSON Feed
 
-Nov 1, 2026 · @Tim Jansen
+Nov 1, 2026 · @timjansen.id
 
 Latest version on GitHub: [RFC-3-Podcasting-for-JSON-Feeds.md](https://github.com/bigwide-net/RFCs/blob/main/RFC-3-Podcasting-for-JSON-Feeds.md) · [Change history](https://github.com/bigwide-net/RFCs/commits/main/RFC-3-Podcasting-for-JSON-Feeds.md)
 
