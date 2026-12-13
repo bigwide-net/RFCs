@@ -447,7 +447,7 @@ It also sends the token when it fetches a feed whose URL starts with `actions_ba
 
 ### Acting as the user on other servers
 
-[Identity Tokens (RFC-10)](https://github.com/bigwide-net/RFCs/blob/main/RFC-10-Identity-Tokens.md) adds the field `identity` to buttons and selects. A control with `"identity": true` performs its action as the user: the reader shows the user's handle with the control, e.g. *Sent as @tim.example.com*, and sends an identity token from the user's PUPS server with the request. RFC-10 defines the field, what readers show, and how servers check the token.
+[Identity Tokens (RFC-10)](https://github.com/bigwide-net/RFCs/blob/main/RFC-10-Identity-Tokens.md) adds the field `identity` to buttons and selects. A control with `"identity": true` performs its action as the user: the reader shows the user's handle with the control, e.g. *Sent as @tim.example.com*, and sends an identity token for the user's domain with the request. RFC-10 defines the field, what readers show, and how servers check the token.
 
 **Readers that don't support RFC-10.** Readers ignore unknown fields, but not this one. A reader that ignored it would offer an action that can only fail, because the server needs a token that the reader can't send. Therefore a reader that doesn't support RFC-10:
 

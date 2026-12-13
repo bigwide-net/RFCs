@@ -6,7 +6,9 @@ Latest version on GitHub: [RFC-10-Identity-Tokens.md](https://github.com/bigwide
 
 ## Summary
 
-This proposal lets an app prove to any server that it acts for the owner of a domain, without a redirect and without a login at that server. The app asks the user's [Personal Upload Server (RFC-6)](https://github.com/bigwide-net/RFCs/blob/main/RFC-6-Personal-Upload-Server.md) for an **identity token**: a short-lived signed token that says "this request comes from `tim.example.com`, for `polls.example.com`, through this app". The app sends it with its request. The server checks the signature with a key that it finds through the user's domain, and knows who acts.
+This proposal lets an app prove to any server that it acts for the owner of a domain, without a redirect and without a login at that server. The app asks the domain's **issuer** for an **identity token**: a short-lived signed token that says "this request comes from `tim.example.com`, for `polls.example.com`, through this app". The app sends it with its request. The server checks the signature with a key that it finds through the user's domain, and knows who acts.
+
+The issuer is usually the user's [Personal Upload Server (RFC-6)](https://github.com/bigwide-net/RFCs/blob/main/RFC-6-Personal-Upload-Server.md), but it doesn't have to be. A domain names the keys of its issuer in its `host-meta.json`, and that link is all a server needs to check a token. Any software that can sign a token and publish a key can be an issuer.
 
 ```http
 POST /vote/https%3A%2F%2Fpolls.example.com%2Fp%2Flunch HTTP/1.1
@@ -19,10 +21,10 @@ Content-Type: application/json
 
 The protocol is built from existing specs:
 
-- **Getting a token**: [OAuth 2.0 Token Exchange (RFC 8693)](https://www.rfc-editor.org/rfc/rfc8693) at the PUPS token endpoint. The app trades its PUPS access token for a token for another server.
-- **The token**: a JWT in the [JWT Profile for OAuth 2.0 Access Tokens (RFC 9068)](https://www.rfc-editor.org/rfc/rfc9068), signed by the PUPS server, valid for one server and at most five minutes. A **read token** for fetching personal feeds lives up to 24 hours, so that a reader needs one exchange per server and day, not one per fetch.
+- **Getting a token**: [OAuth 2.0 Token Exchange (RFC 8693)](https://www.rfc-editor.org/rfc/rfc8693) at the issuer's token endpoint. The app trades its access token for a token for another server. Every PUPS server works this way. An issuer that serves only its own app may hand out tokens in another way.
+- **The token**: a JWT in the [JWT Profile for OAuth 2.0 Access Tokens (RFC 9068)](https://www.rfc-editor.org/rfc/rfc9068), signed by the issuer, valid for one server and at most five minutes. A **read token** for fetching personal feeds lives up to 24 hours, so that a reader needs one exchange per server and day, not one per fetch.
 - **Sending it**: an ordinary bearer token ([RFC 6750](https://www.rfc-editor.org/rfc/rfc6750)).
-- **Checking it**: the server finds the PUPS server through the domain in the token, as RFC-6 discovery does, and its public keys in a [JWK Set (RFC 7517)](https://www.rfc-editor.org/rfc/rfc7517).
+- **Checking it**: the server fetches the `host-meta.json` of the domain in the token. A link there leads to the issuer's public keys, a [JWK Set (RFC 7517)](https://www.rfc-editor.org/rfc/rfc7517).
 
 It also adds the field `identity` to [Feed Actions (RFC-9)](https://github.com/bigwide-net/RFCs/blob/main/RFC-9-Feed-Actions.md). A control with `"identity": true` performs its action as the user. The reader shows this next to the control, with the user's handle, e.g. *Sent as @tim.example.com*, and sends an identity token when the user clicks.
 
@@ -53,9 +55,10 @@ Some things it makes possible:
 
 - **No redirect, no registration.** The user acts on a server they have never visited, with one click, and the server needs no account, client registration or user database.
 - **The user always knows.** An app uses the user's identity only when the user does something that visibly says so, and only towards the server named there.
-- **No keys to manage.** The user's PUPS server holds the only signing key. It creates it on installation. Neither the user nor any app ever sees or handles a key.
+- **No keys to manage.** The issuer holds the only signing key, and creates it itself. Neither the user nor any app ever sees or handles a key.
 - **Standard tools.** Servers check tokens with any JWT library, and cache what they fetch. Apps need no cryptography.
 - **The owner stays in control.** Each app needs a grant with step-up confirmation. The owner sees where each app acted for them, and can revoke it at any time.
+- **No PUPS required.** A server that checks a token needs only the domain's `host-meta.json` and the keys it links. A PUPS server is the usual issuer, not the only possible one.
 
 **Non-goals**
 
@@ -70,43 +73,45 @@ Some things it makes possible:
 
 | Spec | Used for |
 | --- | --- |
-| [RFC 8693](https://www.rfc-editor.org/rfc/rfc8693) token exchange | The app gets an identity token for a server at the PUPS token endpoint. |
+| [RFC 8693](https://www.rfc-editor.org/rfc/rfc8693) token exchange | The app gets an identity token for a server at the issuer's token endpoint. |
 | [RFC 9068](https://www.rfc-editor.org/rfc/rfc9068) JWT access tokens, with [RFC 7519](https://www.rfc-editor.org/rfc/rfc7519) and [RFC 7515](https://www.rfc-editor.org/rfc/rfc7515) | The format of the token and its claims. |
-| [RFC 7517](https://www.rfc-editor.org/rfc/rfc7517) JWK Set, `jwks_uri` from [RFC 8414](https://www.rfc-editor.org/rfc/rfc8414) | Publishing the PUPS server's public keys. |
+| [RFC 7517](https://www.rfc-editor.org/rfc/rfc7517) JWK Set | Publishing the issuer's public keys. |
+| [RFC 8414](https://www.rfc-editor.org/rfc/rfc8414) server metadata | What an issuer with OAuth says about itself: the scope, the token exchange and `jwks_uri`. |
 | [RFC 6750](https://www.rfc-editor.org/rfc/rfc6750) bearer tokens | Sending the token to the server. |
-| RFC-6 discovery and `me` | Finding the PUPS server, and so its keys, from the domain in the token. |
+| `host-meta.json` ([RFC 6415](https://www.rfc-editor.org/rfc/rfc6415), JSON form), as in RFC-6 | Finding the keys from the domain in the token. |
+| `me` of RFC-6 | The form of the owner's identity, `https://<host>/`. |
 
 **Used with stricter rules.**
 
 | Spec | Rules of this RFC |
 | --- | --- |
-| RFC 8693 | Only the PUPS access token as subject token, one `audience`, which must be an `https` origin, optionally `scope=read`, and no other parameters. |
+| RFC 8693 | Only the app's access token as subject token, one `audience`, which must be an `https` origin, optionally `scope=read`, and no other parameters. |
 | RFC 9068 | `RS256` only. `aud` is a single origin, `sub` is the owner's `me`, and tokens live at most five minutes, read tokens at most 24 hours. |
 
 **New in this RFC.**
 
-- **The scope `identity-tokens`**, its consent screen and its log. See [The PUPS side](#the-pups-side).
-- **`jwks_uri` in the configuration document** of RFC-6. The name comes from RFC 8414.
-- **Finding the issuer from the subject.** An RFC 9068 server normally knows its issuers in advance. Here, any domain can be the subject, and the server finds the issuer that the domain names. See [Checking a token](#checking-a-token).
+- **The link to the keys in `host-meta.json`**: the relation `https://bigwide.net/ns/identity-keys`, with the issuer in the link property `https://bigwide.net/ns/issuer`. See [Announcing the keys](#announcing-the-keys).
+- **Finding the issuer from the subject.** An RFC 9068 server normally knows its issuers in advance. Here, any domain can be the subject, and the server finds the issuer and the keys that the domain names. See [Checking a token](#checking-a-token).
+- **The scope `identity-tokens`**, its consent screen and its log. See [Issuing tokens with OAuth](#issuing-tokens-with-oauth).
 - **Read tokens**, which live longer and are good only for reading. See [Read tokens](#read-tokens).
 - **The `identity` field for Feed Actions**, and what readers show for it. See [Feed Actions](#feed-actions).
 - **Subscribing to a feed as the user**, the access levels `restricted`, `personal` and `optional`, the link property `https://bigwide.net/ns/access` that announces them in `host-meta.json`, and the `identity` parameter of the Bearer challenge. See [Personal feeds](#personal-feeds).
 
 ## Roles
 
-- **Owner**: the person who controls the domain, e.g. `tim.example.com`, and runs a PUPS server for it, as in RFC-6.
-- **PUPS server**: the owner's server. It issues identity tokens and publishes the keys to check them.
-- **App**: the software that acts for the owner, typically a feed reader. It holds a PUPS grant with the scope `identity-tokens`.
+- **Owner**: the person who controls the domain, e.g. `tim.example.com`.
+- **Issuer**: the server that signs identity tokens for the domain and publishes the keys to check them. The domain names it in its `host-meta.json`. Usually it is the owner's PUPS server (RFC-6). It can also be another server that the owner trusts with their identity, e.g. a service that gives its users a domain to comment with and nothing else.
+- **App**: the software that acts for the owner, typically a feed reader. The issuer lets it have tokens: at a PUPS server, through a grant with the scope `identity-tokens`.
 - **Server**: any server that receives requests from apps and wants to know who sends them, e.g. a poll, a discussion group, an action endpoint of RFC-9 or a server of personal feeds. In OAuth terms it is the resource server, and the token's audience.
 
 ## Overview
 
-1. **Grant, once.** The user connects the app to their domain, as in RFC-6, and grants the scope `identity-tokens` with step-up confirmation. The consent screen says that the app may act as `tim.example.com` on other sites.
+1. **Grant, once.** The user allows the app to act as their domain. At a PUPS server, they connect the app as in RFC-6, and grant the scope `identity-tokens` with step-up confirmation. The consent screen says that the app may act as `tim.example.com` on other sites.
 2. **Disclosure.** Something in the app says that an action is performed as the user, and names the user's handle and the server, e.g. next to a poll in a feed: *Sent as @tim.example.com to polls.example.com*.
 3. **Click.** The user acts.
-4. **Exchange.** The app sends its PUPS access token to the PUPS token endpoint and asks for a token for `https://polls.example.com`. The PUPS server checks the grant, logs the request and returns a signed token, valid for 60 seconds.
+4. **Exchange.** The app sends its access token to the issuer's token endpoint and asks for a token for `https://polls.example.com`. The issuer checks the grant, logs the request and returns a signed token, valid for 60 seconds.
 5. **Request.** The app sends its request to `polls.example.com` with `Authorization: Bearer <token>`.
-6. **Check.** The server checks the token's audience and lifetime, fetches `https://tim.example.com/.well-known/host-meta.json`, follows it to the PUPS configuration document and its keys (all of which it caches), and checks the signature. It now knows that `tim.example.com` acts, through the app named in the token.
+6. **Check.** The server checks the token's audience and lifetime, fetches `https://tim.example.com/.well-known/host-meta.json`, follows its link to the issuer's keys (both of which it caches), and checks the signature. It now knows that `tim.example.com` acts, through the app named in the token.
 
 ## The token
 
@@ -134,21 +139,21 @@ An identity token is a JWT that follows RFC 9068, signed with `RS256`.
 
 | Claim | Meaning |
 | --- | --- |
-| `iss` | The PUPS server's `issuer`, exactly as in its configuration document. |
-| `sub` | The owner's identity: `me` from RFC-6, `https://<host>/`. The host is lowercase, in ASCII form, without port; the path is `/`. |
+| `iss` | The issuer, exactly as the domain's `host-meta.json` names it (see [Announcing the keys](#announcing-the-keys)). For a PUPS server, the `issuer` of its configuration document. |
+| `sub` | The owner's identity, `https://<host>/`, which is the `me` of RFC-6. The host is lowercase, in ASCII form, without port; the path is `/`. |
 | `aud` | The server the token is for: one `https` origin, as a single string, e.g. `https://polls.example.com`, or `https://polls.example.com:8443` with a port other than 443. Never an array. |
-| `client_id` | The app's `client_id` from RFC-6. The PUPS server verified it when the owner granted access. |
+| `client_id` | The app that acts: its `client_id` from RFC-6, or another URL that names it. The issuer vouches for it. A PUPS server verified it when the owner granted access. |
 | `iat`, `exp` | Issued at, and expiry, in seconds since 1970 (UTC). `exp` is at most 300 seconds after `iat`; 60 seconds is recommended. For a read token, at most 86,400 seconds (24 hours). |
 | `scope` | Only in a [read token](#read-tokens): `read`. |
 | `jti` | A unique identifier, at least 128 bits from a secure random generator. |
 
-The header's `typ` is `at+jwt`, as RFC 9068 requires, and `kid` names the key in the PUPS server's JWK Set. A token for an action carries no `scope`: it grants nothing by itself, it only says who acts.
+The header's `typ` is `at+jwt`, as RFC 9068 requires, and `kid` names the key in the issuer's JWK Set. A token for an action carries no `scope`: it grants nothing by itself, it only says who acts.
 
 **The handle.** The user's handle is `@` followed by the host of `sub`, e.g. `@tim.example.com`, as in a [socialspec](https://socialspec.org) account. Apps show it to the user, and servers to everyone else.
 
 ### Read tokens
 
-A reader polls each [personal feed](#personal-feeds) many times a day. With a new token for every fetch, each poll would also cost a request to the user's PUPS server, and a reader with many personal feeds would soon hit its rate limit. Therefore an app can ask for a **read token**: the same token, with `"scope": "read"` and a lifetime of up to 24 hours.
+A reader polls each [personal feed](#personal-feeds) many times a day. With a new token for every fetch, each poll would also cost a request to the user's issuer, and a reader with many personal feeds would soon hit its rate limit. Therefore an app can ask for a **read token**: the same token, with `"scope": "read"` and a lifetime of up to 24 hours.
 
 ```json
 {
@@ -168,30 +173,103 @@ A reader polls each [personal feed](#personal-feeds) many times a day. With a ne
 - **Longer, but only for reading.** A read token that leaks, or that the app still holds when the owner revokes the grant, lets its holder read the user's personal feeds at that one server for up to 24 hours. It can't vote, moderate or post anything: actions always need a token of at most five minutes.
 - **Requested only for subscriptions.** The app asks for a read token only for the origin of a feed the user subscribed to as themselves, and forgets it when the user unsubscribes or makes the subscription anonymous.
 
-## The PUPS side
+## The issuer
 
-This RFC extends RFC-6 with a scope, a grant type at the token endpoint and a key set.
+An issuer does three things. It tells everyone where its keys are, it signs tokens, and it gives them only to apps that the owner allowed. The first two are the same for every issuer, and this section describes them. For the third, [Issuing tokens with OAuth](#issuing-tokens-with-oauth) describes what a PUPS server does.
 
-### Configuration document
+### Announcing the keys
 
-Two changes to the configuration document of RFC-6:
+The domain names the keys of its issuer in its own `host-meta.json`, at `https://<host>/.well-known/host-meta.json` ([RFC 6415](https://www.rfc-editor.org/rfc/rfc6415), JSON form), with a link whose `rel` is `https://bigwide.net/ns/identity-keys`:
 
-- `scopes_supported` contains `identity-tokens`.
-- **`jwks_uri`**: the URL of the server's JWK Set, e.g. `https://tim.example.com/pups/jwks.json`. It uses `https`.
+```json
+{
+  "links": [
+    {
+      "rel": "https://bigwide.net/ns/identity-keys",
+      "type": "application/jwk-set+json",
+      "href": "https://tim.example.com/pups/jwks.json",
+      "properties": { "https://bigwide.net/ns/issuer": "https://tim.example.com" }
+    }
+  ]
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `href` | **Required.** The URL of the issuer's JWK Set (see [Keys](#keys)). It uses `https`, and may be on another host than the domain. |
+| `properties`: `https://bigwide.net/ns/issuer` | **Required.** The issuer: the exact value of `iss` in every token for this domain. For an OAuth server, its `issuer`. |
+| `type` | Optional. `application/jwk-set+json`. |
+
+- **One issuer per domain.** Only the first link with this relation counts.
+- **No link, no tokens.** Servers reject every token for a domain without the link, whatever else the domain runs. Removing the link ends the domain's tokens within the cache time of the servers, at most an hour.
+- **Nothing else is read.** A server that checks a token reads this link and the JWK Set. It reads no PUPS configuration document and no OAuth metadata. So a domain needs no PUPS server to have identity tokens, and a `host-meta.json` that is a plain file can carry the link.
+- **One issuer for many domains.** Several domains may link the same JWK Set and name the same issuer, e.g. the subdomains that a service gives to its users. The issuer can sign for each of them, and for no other domain.
+- **CORS.** `host-meta.json` is served with `Access-Control-Allow-Origin: *`, as in RFC-6.
+- **Placeholders.** The relation and the property are placeholders, like the other names on bigwide.net.
+
+**Nothing an app can write.** Whoever can change this link or the JWK Set can sign in as the owner everywhere. Neither may be within reach of an app:
+
+- A PUPS server refuses the relation `https://bigwide.net/ns/identity-keys` at its host-meta endpoint, as it refuses the PUPS relation ([RFC-6](https://github.com/bigwide-net/RFCs/blob/main/RFC-6-Personal-Upload-Server.md#links)). Apps can't add, change or remove a link with it. RFC-6 already keeps apps from writing `host-meta.json` as a file.
+- The JWK Set is at a path that no app can write: not under `storage_base` or `public_base`, and not in a declared well-known path.
+
+**PUPS servers.** A PUPS server that issues identity tokens puts the link into the `host-meta.json` that it creates. If the file exists already and has no link with this relation, the server adds the link once. It never changes a link that is there, also not one to another issuer: the owner may have chosen it. In that case, servers reject the PUPS server's own tokens, because the domain names other keys.
+
+### Keys
+
+- **Made by the issuer.** The issuer creates an RSA key pair of at least 2048 bits, during setup or before it signs its first token. The private key never leaves it. A PUPS server keeps it outside the storage and outside the web root (or as a secret of the hosting platform). The key is never uploaded, never shown, and never needs anything from the owner.
+- **The JWK Set** at the link's `href` contains the public keys, each with `kty` `RSA`, `use` `sig`, `alg` `RS256` and a `kid`. It is served as `application/json` or `application/jwk-set+json`, with `Access-Control-Allow-Origin: *` and `Cache-Control: max-age` of at most 3600 seconds. It may be empty until the issuer signs its first token.
+
+```json
+{
+  "keys": [
+    { "kty": "RSA", "use": "sig", "alg": "RS256", "kid": "2026-11", "n": "0vx7agoebGcQSuu…", "e": "AQAB" }
+  ]
+}
+```
+
+- **Rotation.** To change the key, the issuer adds the new public key to the JWK Set, waits until every cache has seen it (the JWK Set's `max-age`, at most an hour), and then signs with the new key. It removes the old key once the last token it signed with it has expired: after five minutes, or after 24 hours if it signed read tokens.
+- **Compromise.** If the private key may have leaked, the issuer removes it from the JWK Set at once and creates a new one. Servers stop accepting the old key within their cache time, at most an hour. The apps page of a PUPS server should offer the owner a button for this.
+
+### Log
+
+The issuer records every identity token it issues: the time, the `client_id`, the `aud`, and whether it is a read token. The owner can see, for each app, the sites it acted on, how often and when it last did: on a PUPS server, on the apps page. The log is private to the owner, and kept for at least 30 days.
+
+When the owner revokes a grant, the app gets no more identity tokens. Tokens for actions that it already has expire within five minutes, read tokens within 24 hours. An issuer may let the owner block single audiences, for one app or for all.
+
+### Issuers without OAuth
+
+An issuer needs no OAuth. Take a service that gives each of its users a domain, e.g. `tim.id.example`, and whose own app is the only one that acts for them. It can sign the tokens for its app directly, without a scope, a consent screen or a token endpoint. Servers that check the tokens see no difference.
+
+Such an issuer still:
+
+- announces and keeps its keys as described above;
+- signs only tokens as in [The token](#the-token), with a `client_id` that names its app, for an audience that passes the check of the [token exchange](#token-exchange) (step 2);
+- limits how many tokens a user gets, and records them for the user (see [Log](#log));
+- makes sure that its app follows [Using identity tokens in an app](#using-identity-tokens-in-an-app): the user always knows when it acts as them.
+
+Apps of others can't act for such a domain. An owner who wants that needs an issuer with OAuth, such as a PUPS server.
+
+## Issuing tokens with OAuth
+
+This section describes how an app gets tokens from an issuer that is an OAuth 2.0 authorization server. It extends RFC-6 with a scope and a grant type at the token endpoint, so every PUPS server that issues identity tokens works this way. Another OAuth server can issue them in the same way.
+
+### Metadata
+
+- **PUPS configuration document.** `scopes_supported` contains `identity-tokens`. A PUPS server without it issues no identity tokens, and apps don't ask it for the scope.
 
 ```json
 {
   "issuer": "https://tim.example.com",
   "token_endpoint": "https://tim.example.com/oauth/token",
   "scopes_supported": ["identify", "write:/appdata/", "identity-tokens"],
-  "jwks_uri": "https://tim.example.com/pups/jwks.json",
   "…": "…"
 }
 ```
 
-A server without `jwks_uri`, or without `identity-tokens` in `scopes_supported`, doesn't issue identity tokens. The RFC 8414 metadata lists the same `jwks_uri`, and `urn:ietf:params:oauth:grant-type:token-exchange` in `grant_types_supported`.
+- **RFC 8414 metadata.** `scopes_supported` contains `identity-tokens`, `grant_types_supported` contains `urn:ietf:params:oauth:grant-type:token-exchange`, and `jwks_uri` is the URL of the JWK Set, the same as the `href` of the link in `host-meta.json`. An OAuth server that is no PUPS server describes itself to apps only here.
+- **The same issuer everywhere.** The `issuer` of both documents is the issuer in the link of `host-meta.json`, and the `iss` of the tokens.
 
-**Nothing an app can write.** Whoever can change the configuration document or the JWK Set can sign in as the owner everywhere. Both must be at paths that no app can write through PUPS: not under `storage_base` or `public_base`, and not in a declared well-known path. RFC-6 already keeps apps out of `host-meta.json` and its PUPS link.
+The configuration document needs no field for the keys. Servers that check a token find them through `host-meta.json`, and apps never need them.
 
 ### Scope and consent
 
@@ -203,7 +281,7 @@ The scope **`identity-tokens`** lets an app get identity tokens for any server. 
 
 ### Token exchange
 
-The app sends a token exchange request to the `token_endpoint`:
+The app sends a token exchange request to the issuer's `token_endpoint`:
 
 ```http
 POST /oauth/token HTTP/1.1
@@ -239,40 +317,18 @@ It answers:
 
 For a read token, the answer adds `"scope": "read"`, and `expires_in` is the token's lifetime, at most 86400. The server decides the lifetime; 24 hours is recommended. The app takes it from `expires_in`, not from its own assumptions.
 
-The field is called `access_token` because RFC 8693 calls it that; the token is the identity token. The PUPS server stores no identity tokens, but it logs each one it issues (see [Log](#log)). The token endpoint is already CORS-enabled (RFC-6), so browser apps can call it.
+The field is called `access_token` because RFC 8693 calls it that; the token is the identity token. The issuer stores no identity tokens, but it logs each one it issues (see [Log](#log)). The token endpoint is CORS-enabled, as RFC-6 requires of a PUPS server already, so browser apps can call it.
 
-This is a second exception to RFC-6's rule that access tokens are valid only at the upload API: the app also sends its access token to the token endpoint, as the subject of the exchange.
-
-### Keys
-
-- **One key pair, made by the server.** The server creates an RSA key pair of at least 2048 bits during setup. The private key never leaves the server: it is kept outside the storage and outside the web root (or as a secret of the hosting platform), never uploaded, never shown, and never needs anything from the owner.
-- **The JWK Set** at `jwks_uri` contains the public keys, each with `kty` `RSA`, `use` `sig`, `alg` `RS256` and a `kid`. It is served as `application/json` with `Access-Control-Allow-Origin: *` and `Cache-Control: max-age` of at most 3600 seconds.
-
-```json
-{
-  "keys": [
-    { "kty": "RSA", "use": "sig", "alg": "RS256", "kid": "2026-11", "n": "0vx7agoebGcQSuu…", "e": "AQAB" }
-  ]
-}
-```
-
-- **Rotation.** To change the key, the server adds the new public key to the JWK Set, waits until every cache has seen it (the JWK Set's `max-age`, at most an hour), and then signs with the new key. It removes the old key once the last token it signed with it has expired: after five minutes, or after 24 hours if it signed read tokens.
-- **Compromise.** If the private key may have leaked, the server removes it from the JWK Set at once and creates a new one. Servers stop accepting the old key within their cache time, at most an hour. The apps page should offer the owner a button for this.
-
-### Log
-
-The PUPS server records every identity token it issues: the time, the `client_id`, the `aud`, and whether it is a read token. The apps page shows, for each app, the sites it acted on, how often and when it last did. The log is private to the owner, and kept for at least 30 days.
-
-When the owner revokes a grant, the app gets no more identity tokens. Tokens for actions that it already has expire within five minutes, read tokens within 24 hours. A server may let the owner block single audiences, for one app or for all.
+For a PUPS server, this is a second exception to RFC-6's rule that access tokens are valid only at the upload API: the app also sends its access token to the token endpoint, as the subject of the exchange.
 
 ## Using identity tokens in an app
 
-An app that holds the scope `identity-tokens`:
+An app that can get identity tokens, e.g. because it holds the scope `identity-tokens`:
 
 1. **Only when the user knows.** It gets an identity token only when the user does something that the app has presented as done with their identity, at the server named there. Never in the background, never when it fetches, prefetches or previews something, and never because content asked for it without the user's action. A feature that the user explicitly set up for one server counts as knowing, e.g. a feed they subscribed to as themselves (see [Personal feeds](#personal-feeds)).
 2. **The audience from the URL.** `audience` is the origin of the URL the app is about to send the request to, taken from that URL and from nothing else, in particular not from a feed or a response.
 3. **One token per request.** It gets a new token for every action, and sends it only in that request, as `Authorization: Bearer <token>`. Servers may reject a token they have seen before. The exception is a [read token](#read-tokens), which the app reuses for the fetches of the feeds the user subscribed to as themselves at that origin, and sends with nothing else.
-4. **Never the access token.** It sends its PUPS access token only to its PUPS server, as RFC-6 requires, and never to the server it acts on. It keeps read tokens as safely as its access token.
+4. **Never the access token.** It sends its access token only to the issuer (for a PUPS server, as RFC-6 requires), and never to the server it acts on. It keeps read tokens as safely as its access token.
 5. **Show the handle.** Wherever the app says that something is done as the user, it shows the handle, e.g. `@tim.example.com`. If the app is connected to several domains, the user chooses which one acts, and the app shows that one.
 
 If a request with an identity token is redirected to another origin, the app doesn't send the token there.
@@ -285,15 +341,17 @@ A server that accepts identity tokens checks each one in this order, and rejects
 2. **Audience.** `aud` is a single string and equals the server's own origin, which the server knows from its configuration, never from the request's `Host` header. A server that runs on several origins compares with the one the request was sent to.
 3. **Lifetime and scope.** `exp` is in the future and `iat` is not, each with at most 60 seconds of clock skew. Without `scope`, `exp` is at most 300 seconds after `iat`. With `scope` `read`, at most 86,400 seconds, and the request is a `GET` or `HEAD` of a feed (otherwise `403` with `error="insufficient_scope"`). Any other `scope` is rejected.
 4. **Claims.** `iss`, `client_id` and `jti` are present, and `sub` is a canonical identity URL, `https://<host>/` as in [The token](#the-token).
-5. **Issuer.** The server runs RFC-6 discovery for the host of `sub`: it fetches `https://<host>/.well-known/host-meta.json`, takes the first link with the PUPS relation, and fetches the configuration document. Its `issuer` must equal `iss` exactly. This step ties the token to the domain: a PUPS server can sign tokens for anyone, but only the issuer that the domain itself names counts for that domain.
-6. **Signature.** The server fetches the JWK Set from the configuration document's `jwks_uri`, takes the key with the token's `kid`, which must be an RSA key of at least 2048 bits, and checks the signature.
+5. **Issuer.** The server fetches `https://<host>/.well-known/host-meta.json` for the host of `sub`, and takes the first link with the relation `https://bigwide.net/ns/identity-keys` (see [Announcing the keys](#announcing-the-keys)). The link must have an `https` URL as `href`, and its property `https://bigwide.net/ns/issuer` must equal `iss` exactly. A domain without such a link has no identity tokens. This step ties the token to the domain: anyone can sign a token for any domain, but only the keys that the domain itself names count for it.
+6. **Signature.** The server fetches the JWK Set from the link's `href`, takes the key with the token's `kid`, which must be an RSA key of at least 2048 bits, and checks the signature.
 7. **Replay.** The server may remember each `jti` of a token without `scope` until its `exp`, and reject such a token if it has seen it before. Read tokens are meant to be used many times.
+
+The server fetches nothing else. It doesn't look for a PUPS server, and it accepts the tokens of every issuer that a domain names in this way.
 
 The token then proves that the owner of the host of `sub` acts, through the app named by `client_id`. The server takes the identity only from `sub`, never from the body of the request. What the domain may do is the server's own decision.
 
 **Fetching.** The fetches in steps 5 and 6 follow the rules of RFC-6's [CIMD fetch](https://github.com/bigwide-net/RFCs/blob/main/RFC-6-Personal-Upload-Server.md#cimd-fetch-ssrf): `https` only, a 5-second timeout and a 64 KB limit, at most 3 redirects to `https` URLs, and only to public addresses, checked after DNS resolution.
 
-**Caching.** The server caches `host-meta.json`, the configuration document and the JWK Set according to their HTTP cache headers, for at most one hour, so that a changed key or a moved PUPS server takes effect within that time. If the JWK Set lacks a token's `kid`, the server fetches it again, at most once every five minutes per issuer. It caches failed discoveries for at least a minute, and limits how often it starts a discovery for new hosts, so that nobody can use it to flood a domain with requests.
+**Caching.** The server caches `host-meta.json` and the JWK Set according to their HTTP cache headers, for at most one hour, so that a changed key or another issuer takes effect within that time. If the JWK Set lacks a token's `kid`, the server fetches it again, at most once every five minutes per issuer. It caches failed discoveries for at least a minute, and limits how often it starts a discovery for new hosts, so that nobody can use it to flood a domain with requests.
 
 Any JWT library that supports `RS256` and RFC 9068 does steps 1 to 4 and 6. Only step 5, finding the issuer from `sub`, needs code of its own.
 
@@ -465,7 +523,7 @@ Content-Type: application/problem+json
 - **`identity="required"`** on a `401`: the feed is `restricted` or `personal`, and a fetch without a token gets nothing else.
 - **`identity="optional"`** on the normal `200` of an `optional` feed: a token would change the response. HTTP allows `WWW-Authenticate` on any response for this ([RFC 9110](https://www.rfc-editor.org/rfc/rfc9110#section-11.6.1)). Readers that don't know it ignore it.
 - **`Authentication-Info: identity="tim.example.com"`** on the `200` of an `optional` feed to a fetch with a token ([RFC 9110](https://www.rfc-editor.org/rfc/rfc9110#section-11.6.3)): the response is the personal one for that domain. Only this tells the reader that the server read its token. A response without it, or with another domain, is the one for everybody (e.g. from a cache that ignored `Vary: Authorization`), and the reader doesn't take it as personal.
-- **How to authenticate.** The parameter means: send an identity token of this RFC, with the origin of the feed URL as `audience`, as `Authorization: Bearer`. The challenge names no audience and no issuer. The audience always comes from the URL, and the issuer is always the user's own PUPS server, so a feed can't steer tokens anywhere.
+- **How to authenticate.** The parameter means: send an identity token of this RFC, with the origin of the feed URL as `audience`, as `Authorization: Bearer`. The challenge names no audience and no issuer. The audience always comes from the URL, and the issuer is always the one of the user's own domain, so a feed can't steer tokens anywhere.
 - **`realm`** may name the feed. Like all text from the server, the reader shows it only as the server's words, never as its own.
 - **The body.** A `401` or `403` may explain itself as `application/problem+json` ([RFC 9457](https://www.rfc-editor.org/rfc/rfc9457)), e.g. "Ask the admin of comments.example.org to add you". Readers without support for this RFC at least have something to show.
 - **Readers in a browser.** A web-based reader fetches the feed from another origin, so the server sends every response of the feed, `401` and `403` included, with CORS headers: `Access-Control-Allow-Origin` (`*` is fine, since readers send no cookies), `Authorization` in `Access-Control-Allow-Headers` of its preflight answers (the wildcard `*` doesn't cover it), and `Access-Control-Expose-Headers: WWW-Authenticate` (for `optional` feeds also `Authentication-Info`). Without the last one, the browser hides the challenge from the reader, also on a `200`, and the reader can't tell that the feed takes a token. Servers that support conditional requests expose `ETag` too. A feed that uses identity tokens therefore **must** be CORS-enabled to be read from a browser: a web-based reader never fetches it through a CORS proxy or another intermediary, because the proxy would see the read token and could read the user's personal feed with it for up to 24 hours. Without these headers, browser-based readers can't subscribe to the feed at all.
@@ -496,7 +554,7 @@ A reader fetches a feed with identity tokens only if the user chose to subscribe
 - **No shared caching.** A personal feed is served with `Cache-Control: private` (or `no-store`) and `Vary: Authorization`, so that no cache between the server and the reader serves one user's feed to another.
 - **Status codes and challenges** as in [The server's challenge](#the-servers-challenge). `restricted` and `personal` feeds answer `401` with `identity="required"` without a token; `optional` feeds answer `200` with `identity="optional"`.
 - **The same feed.** `feed_url` is the same for everyone. Item `id`s stay stable for each subscriber, so readers can keep track of what was read.
-- **Polling.** Readers poll personal feeds with read tokens, so the PUPS server sees about one exchange per origin and day. Servers should support conditional requests (`ETag`, `If-None-Match`), computed per subscriber, and readers should not poll personal feeds more often than other feeds.
+- **Polling.** Readers poll personal feeds with read tokens, so the issuer sees about one exchange per origin and day. Servers should support conditional requests (`ETag`, `If-None-Match`), computed per subscriber, and readers should not poll personal feeds more often than other feeds.
 - **Both kinds of token.** A personal feed accepts read tokens and tokens for actions alike. An action in the feed, e.g. a moderator's *Accept*, gets a read token rejected with `insufficient_scope`.
 
 ## Security considerations
@@ -511,23 +569,25 @@ A reader fetches a feed with identity tokens only if the user chose to subscribe
 | A cache between server and reader | Serve one user's personal feed to another | `Cache-Control: private` and `Vary: Authorization` on personal feeds |
 | A feed, link or response that claims to need identity | Learn who reads it | An `access` property or a challenge only leads to an offer; the user decides, and the token's audience comes from the feed URL |
 | A malicious or compromised app with the scope | Act as the user anywhere | Step-up consent, rate limits, log on the apps page, revocation, `client_id` in every token |
-| An app with only write scopes | Publish its own key or issuer | Configuration document, JWK Set and the PUPS link in `host-meta.json` are not writable through PUPS |
-| Someone who wants to forge tokens | Sign in as someone else | Signature with the PUPS server's key; the issuer is found from the domain in `sub` |
+| An app with only write scopes | Publish its own key or issuer | The JWK Set is not writable through PUPS, and the host-meta endpoint refuses links to keys |
+| Someone who wants to forge tokens | Sign in as someone else | Signature with the issuer's key; the issuer and its keys are found from the domain in `sub` |
 | Someone who wants to misuse servers | Use servers to reach internal networks, or to flood a domain | Fetch rules, cheap checks first, caching of successes and failures, discovery rate limits |
-| An attacker who gets the domain, or the PUPS server's key | Act as the owner | None in the protocol: domain control is identity. Key rotation limits a stolen key to the cache time |
+| An attacker who gets the domain, or the issuer's key | Act as the owner | None in the protocol: domain control is identity. Key rotation limits a stolen key to the cache time |
 
 ### Tokens
 
 - **Audience.** A token is valid at one origin. Servers compare `aud` with their configured origin, exactly. Several services on one origin share tokens; services that must not, use separate origins.
 - **Lifetime.** At most five minutes, recommended 60 seconds. Revocation needs no list: when the grant is revoked, the app gets no new tokens.
-- **Read tokens.** Up to 24 hours, so revoking an app stops its reading only after up to a day. That is the price of not asking the PUPS server for every poll. Read tokens can't act, and a server never accepts one for a request that changes something.
+- **Read tokens.** Up to 24 hours, so revoking an app stops its reading only after up to a day. That is the price of not asking the issuer for every poll. Read tokens can't act, and a server never accepts one for a request that changes something.
 - **Bearer.** Whoever holds a token can use it at its server until it expires. A server that keeps `jti`s makes a token for an action good for one request. Binding tokens to a request is an open question.
 - **Algorithms.** `RS256` only. Servers never take the algorithm from anywhere but their own rules, never accept `none`, and never use a key from the token itself (`jwk`, `jku` or `x5u` headers are ignored).
 - **No confusion with PUPS access tokens.** Identity tokens are never accepted by the PUPS upload API, and PUPS access tokens are never sent to other servers. PUPS access tokens are opaque, identity tokens are JWTs with another server as audience.
 
 ### The issuer
 
-The check in step 5 is what makes a token mean "the owner of this domain acts". Any PUPS server can sign a token with any `sub`. Only the issuer that `https://<host>/.well-known/host-meta.json` points to is accepted for that host. Whoever controls `host-meta.json` and the PUPS link in it therefore controls the identity, as in RFC-6: the domain's owner, and the host or CMS that serves the file.
+The check in step 5 is what makes a token mean "the owner of this domain acts". Anyone can sign a token with any `sub`. Only the issuer and the keys that `https://<host>/.well-known/host-meta.json` names are accepted for that host. Whoever controls `host-meta.json` therefore controls the identity, as in RFC-6: the domain's owner, and the host or CMS that serves the file. For the same reason, no app may write the link to the keys (see [Announcing the keys](#announcing-the-keys)).
+
+An issuer can sign for every domain that names its keys. A service that is the issuer for the domains of its users can act as each of them, just as whoever hosts a domain can.
 
 ### Disclosure
 
@@ -540,30 +600,38 @@ Domains are cheap, and subdomains are free for whoever has one domain. A poll wi
 ## Privacy considerations
 
 - **The server learns the handle and the app.** It learns the domain, which often is the user's name, and the `client_id` of the app the user uses. That is the purpose, and the reader shows it before the user acts.
-- **The owner's server learns where the user acted.** The log stays on the owner's own PUPS server and is visible only to the owner.
+- **The issuer learns where the user acted.** With a PUPS server, the log stays on the owner's own server and is visible only to the owner. With another issuer, it is with the service that runs it.
 - **Nothing else.** The token contains no other data about the user. Servers that want a name or an avatar read the user's public profile (SocialSpec, `host-meta.json`).
-- **The fetches are visible.** A server that checks a token fetches `host-meta.json` and the PUPS documents from the user's domain, so the domain's logs show which servers checked tokens.
+- **The fetches are visible.** A server that checks a token fetches `host-meta.json` from the user's domain and the JWK Set from the issuer, so their logs show which servers checked tokens.
 - **Personal feeds report reading.** Each fetch of a feed subscribed as the user tells its server that the user still follows it, and when their reader polls. Readers therefore show the handle with such subscriptions, and let the user make them anonymous.
 
 ## Relation to other specs
 
 - **RFC-6 sign-in with your domain** proves the owner's identity to an app, interactively, with a redirect. Identity tokens let that app prove it further to any server, without one.
-- **AT Protocol service auth** (Bluesky) is the closest model: the user's server signs short-lived JWTs for one other service, and the service finds the key through the user's identity. This RFC finds the server through `host-meta.json` instead of a DID document, and uses OAuth token exchange to get the token.
+- **AT Protocol service auth** (Bluesky) is the closest model: the user's server signs short-lived JWTs for one other service, and the service finds the key through the user's identity. This RFC finds the keys through `host-meta.json` instead of a DID document, and uses OAuth token exchange to get the token.
 - **OpenID Connect ID tokens** are similar JWTs, but their audience is the client that signed the user in, and their issuer is configured in advance. Identity tokens are for a third server, which finds the issuer from the subject.
+- **OpenID Connect Discovery** finds a user's issuer through WebFinger, with the relation `http://openid.net/specs/connect/1.0/issuer`, and the keys through the issuer's metadata. This RFC links the keys from `host-meta.json` directly. That saves a fetch, and the issuer needs no OAuth.
 - **IndieAuth** proves a domain to an app with a redirect, like RFC-6.
 - **HTTP Message Signatures** ([RFC 9421](https://www.rfc-editor.org/rfc/rfc9421)), as used for actors in ActivityPub, sign each request with a key that is published for the actor. They bind the proof to the request, at the cost of canonicalizing requests on both sides. Here, the app needs no key and no cryptography.
 
 ## Conformance
 
-**PUPS servers**
+**Issuers**
 
-- The configuration document has `jwks_uri` and `identity-tokens` in `scopes_supported`; the JWK Set is served with CORS and a `max-age` of at most 3600; neither is writable through the upload API, `post_endpoint` or the host-meta endpoint.
+- The domain's `host-meta.json` has a link with the relation `https://bigwide.net/ns/identity-keys`, an `https` URL as `href` and the issuer in the property `https://bigwide.net/ns/issuer`; the JWK Set there is served with CORS and a `max-age` of at most 3600.
+- Every token has the header and the claims of [The token](#the-token), an `iss` equal to the issuer in the link, a single `https` origin as `aud`, and is signed by a key in the JWK Set. It lives at most 300 seconds, a read token at most 86,400.
+- An old key stays in the JWK Set until the last token signed with it has expired, read tokens included.
+- Issued tokens are recorded for the owner, read tokens marked as such.
+
+**PUPS servers**, in addition
+
+- The configuration document has `identity-tokens` in `scopes_supported`; the RFC 8414 metadata has it too, with `jwks_uri` and the token exchange in `grant_types_supported`.
+- A `host-meta.json` that the server creates has the link to the keys; one that exists without such a link gets it once; a link that is there is never changed.
+- The host-meta endpoint refuses the relation `https://bigwide.net/ns/identity-keys`, and the JWK Set is not writable through the upload API or `post_endpoint`.
 - Consent for `identity-tokens` shows its own group and needs step-up confirmation; it is never skipped.
 - Token exchange with a valid access token of a grant with the scope returns a token whose header and claims match [The token](#the-token), signed by a key in the JWK Set, with a lifetime of at most 300 seconds; with `scope=read`, a read token with `"scope": "read"` and a lifetime of at most 86,400 seconds, and `scope` in the answer.
 - Rejected: an access token without the scope (`invalid_scope`), a revoked or expired one (`invalid_grant`), a `client_id` other than the grant's, an audience with a path, `/`, query, user info, fragment, `http`, IP address, `localhost` or several values (`invalid_target`), a `resource` or `actor_token` (`invalid_request`), a `scope` other than `read` (`invalid_scope`).
 - Issued tokens appear in the log on the apps page, read tokens marked as such; after revocation, no more tokens are issued.
-- An old key stays in the JWK Set until the last token signed with it has expired, read tokens included.
-
 **Readers**
 
 - A control with `identity` shows the handle, and the host if it differs from the feed's, before the user acts, also on `menu` buttons and in `confirm` dialogs. The notice is in the reader's own generic words and contains no text from the feed or a response.
@@ -578,9 +646,10 @@ Domains are cheap, and subdomains are free for whoever has one domain. A poll wi
 
 **Servers**
 
-- Tokens are rejected for: a wrong `aud`, an array `aud`, an expired token, a lifetime over 300 seconds without `scope` or over 86,400 seconds with `scope` `read`, any other `scope`, an `alg` other than `RS256`, a `sub` that isn't a canonical identity URL, an `iss` other than the one the domain's `host-meta.json` leads to, a `kid` not in the JWK Set, a bad signature.
+- Tokens are rejected for: a wrong `aud`, an array `aud`, an expired token, a lifetime over 300 seconds without `scope` or over 86,400 seconds with `scope` `read`, any other `scope`, an `alg` other than `RS256`, a `sub` that isn't a canonical identity URL, a `sub` whose domain has no link to keys in its `host-meta.json`, an `iss` other than the issuer in that link, a `kid` not in the JWK Set, a bad signature.
 - A read token gets `403` with `insufficient_scope` for any request other than a `GET` or `HEAD` of a feed, and is not rejected for being used more than once.
 - No fetch happens for a token that fails steps 1 to 4.
+- The keys are found through the link in `host-meta.json` alone: a token of a domain without a PUPS server is accepted, and no configuration document or OAuth metadata is fetched.
 - Discovery fetches respect the fetch rules, including private addresses after DNS resolution.
 - Personal feeds carry `Cache-Control: private` or `no-store` and `Vary: Authorization`.
 - Feeds that use identity tokens answer with CORS headers that allow `Authorization` and expose `WWW-Authenticate` (and `Authentication-Info` for `optional` feeds), on `401` and `403` too.
@@ -594,4 +663,5 @@ Domains are cheap, and subdomains are free for whoever has one domain. A poll wi
 - **Optional identity.** Controls that the user may use either anonymously or as themselves, e.g. a poll that accepts both and counts them separately.
 - **Owner policies.** Should owners be able to say "ask me every time" for an app, or allow it only certain audiences, and how would the app learn that?
 - **RSS.** If Feed Actions are ported to RSS, `identity` goes with them.
-- **Names.** The scope `identity-tokens`, the field `identity` and the token scope `read` are proposals.
+- **Apps at other issuers.** An app finds a PUPS server through RFC-6. How does it find, and get a grant at, an OAuth issuer that is no PUPS server? The issuer in the link of `host-meta.json` and its RFC 8414 metadata would be a start.
+- **Names.** The scope `identity-tokens`, the field `identity`, the token scope `read`, the link relation `https://bigwide.net/ns/identity-keys` and its property `https://bigwide.net/ns/issuer` are proposals.
