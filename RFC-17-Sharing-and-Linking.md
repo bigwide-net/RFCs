@@ -30,11 +30,11 @@ A card is ordinary HTML in the post body: a `blockquote` with the title, summary
 - **Every reader** shows this as a quote with an image, a source line, a linked title and a summary. That is a decent card without any support, and nothing is lost.
 - **Readers that support this RFC** recognize the classes, take the data, and draw their own card, as in the designs in [How readers show cards](#how-readers-show-cards). They can open the shared post in the reader itself, from its feed, instead of in a browser.
 
-In the author's own feed, shares and quotes also say what they share in the item's `inReplyTo` ([RFC-1](https://github.com/bigwide-net/RFCs/blob/main/RFC-1-Source-for-JSON-Feeds.md)). And the system that publishes the post tells the author of every shared, quoted or linked post with a webmention: through their [RFC-11](https://github.com/bigwide-net/RFCs/blob/main/RFC-11-Mentions.md) mention endpoint if the post is in a feed, otherwise through the web page's own [Webmention](https://www.w3.org/TR/webmention/) endpoint.
+In the author's own feed, shares and quotes also say what they share in the item's `inReplyTo`: `<source:inReplyTo>` of the RSS [source namespace](https://source.scripting.com/), or `_source.inReplyTo`, its JSON Feed form from [RFC-1](https://github.com/bigwide-net/RFCs/blob/main/RFC-1-Source-for-JSON-Feeds.md). And the system that publishes the post tells the author of every shared, quoted or linked post with a webmention: through their [RFC-11](https://github.com/bigwide-net/RFCs/blob/main/RFC-11-Mentions.md) mention endpoint if the post is in a feed, otherwise through the web page's own [Webmention](https://www.w3.org/TR/webmention/) endpoint.
 
 The shared post's publisher counts these webmentions, and shows the count in its feed as `"_shares": { "count": 12 }`: the number of times the post was shared, quoted or linked.
 
-The attribute `data-feed-href` is not limited to cards. Any link in a post can carry it, to name the feed item behind a web page, so that readers can open it in the reader.
+The attribute `data-feed-href` addresses the post itself, not just its feed: its value is the feed's URL, `#`, and the item's id, e.g. `https://slowweb.example.org/feed.json#rss-moment`, the same item address that RFC-4 and RFC-11 use. It is not limited to cards. Any link in a post can carry it, to name the feed item behind a web page, so that readers can open it in the reader.
 
 **Why now.** Sharing is how posts travel on social networks, and the RSS universe has no form for it. A blogger who shares a post writes a link, maybe a quote, and every reader shows something different: a bare URL, a quote without a source, or nothing at all from the other post. Readers that want to show a card must fetch the linked page themselves and scrape its Open Graph tags, for every link in every post, which is slow, leaks what the user reads to every linked site, and fails for posts that live only in feeds. Meanwhile, the publisher had all the data at hand when the post was written. This RFC puts it into the post, once, in a form that every reader can show and that a reader with support can show well. With [RFC-4](https://github.com/bigwide-net/RFCs/blob/main/RFC-4-Feed-Submissions.md) and RFC-11, feeds already have comments, replies and notifications; sharing is the missing piece of the conversation.
 
@@ -46,7 +46,7 @@ The attribute `data-feed-href` is not limited to cards. Any link in a post can c
 - **Better with support.** Readers that support this RFC get every field of the card, and draw it as they like.
 - **Feed first, pages too.** A card can name both the web page of a post and its address in a feed, or only the page.
 - **The author learns about it**, with a webmention, as on every social network.
-- **Nothing new where something exists.** Classes from microformats2 `h-cite`, `inReplyTo` from RFC-1, mentions from RFC-11, plain Webmention for pages.
+- **Nothing new where something exists.** Classes from microformats2 `h-cite`, `inReplyTo` from the RSS source namespace, mentions from RFC-11, plain Webmention for pages.
 
 **Non-goals**
 
@@ -61,7 +61,7 @@ The attribute `data-feed-href` is not limited to cards. Any link in a post can c
 | Spec | Used for |
 | --- | --- |
 | [microformats2 `h-cite`](https://microformats.org/wiki/h-cite), `u-repost-of`, `u-quotation-of` | The classes that mark a card and its fields. IndieWeb sites already use them for the same purpose, and their webmention receivers understand them. |
-| `inReplyTo` from [RFC-1](https://github.com/bigwide-net/RFCs/blob/main/RFC-1-Source-for-JSON-Feeds.md) | What a share or a quote refers to, in the item's metadata. |
+| `<source:inReplyTo>` of the RSS [source namespace](https://source.scripting.com/), and `_source.inReplyTo`, its JSON Feed form from [RFC-1](https://github.com/bigwide-net/RFCs/blob/main/RFC-1-Source-for-JSON-Feeds.md) | What a share or a quote refers to, in the item's metadata. |
 | Item addresses from RFC-4 and [RFC-13](https://github.com/bigwide-net/RFCs/blob/main/RFC-13-JSON-Feed-Archives.md) | A feed URL plus `#id`, naming a post in a feed. |
 | [RFC-11](https://github.com/bigwide-net/RFCs/blob/main/RFC-11-Mentions.md) mentions | Notifying the author of a feed item. |
 | [Webmention](https://www.w3.org/TR/webmention/) | Notifying the author of a web page. |
@@ -213,7 +213,7 @@ The sharing post may have a title. A pure share usually has none, so that reader
 
 ### Where the data comes from
 
-The publisher fills the card when the post is written, from the shared post's feed item if it can find one, and otherwise from the web page. Readers with support use the same sources when they refresh a card.
+The publisher fills the card when the post is written: from the shared post's feed item if the user shares from a feed, and from the web page if the user shares a page. See [Feed item or page](#feed-item-or-page). Readers with support use the same sources when they refresh a card.
 
 | Card field | Open Graph (`<head>`) | RSS 2.0 (`<channel>` / `<item>`) | Atom 1.0 (`<feed>` / `<entry>`) | JSON Feed 1.1 (root / `items[]`) |
 | --- | --- | --- | --- | --- |
@@ -224,8 +224,8 @@ The publisher fills the card when the post is written, from the shared post's fe
 | Author (`p-author`) | `article:author` (requires `og:type="article"`; often a URL rather than a name; fallback: `meta[name="author"]` or JSON-LD) | `<item><author>` (the spec requires an e-mail address, so it is often omitted) / extension: `<dc:creator>` | `<entry><author><name>` (inherits from `<feed><author><name>` if omitted) | `items[].authors[].name` (v1.1; inherits from top-level `authors[]`; v1.0 used `author.name`) |
 | Image (`u-photo`) | `og:image` | Not in core `<item>` spec. Common fallbacks: `<media:content>` / `<media:thumbnail>` (Media RSS), `<enclosure type="image/…">`, or first `<img>` in the HTML body | Not in core `<entry>` spec. Common fallbacks: `<link rel="enclosure" type="image/…">`, `<media:content>`, or first `<img>` in `<content>` (`<feed><logo>` / `<icon>` are feed-level only) | `items[].image` or `items[].banner_image` (optional; fallback: first `<img>` in `content_html`) |
 | URL (`u-url` `href`) | `og:url` (fallback: `<link rel="canonical">` or the fetched URL) | `<item><link>` (fallback: `<guid isPermaLink="true">`) | `<entry><link rel="alternate" type="text/html" href="…">` (or `<link>` with no `rel`) | `items[].url` (or `items[].external_url` if you want the target URL on linkblog posts) |
-| Item address (`u-url` `data-feed-href`) | — (see [Finding the feed item](#finding-the-feed-item)) | feed URL + `#` + `<guid>` | feed URL + `#` + `<id>` | archive URL ([RFC-13](https://github.com/bigwide-net/RFCs/blob/main/RFC-13-JSON-Feed-Archives.md)) or `feed_url`, + `#` + `items[].id` |
-| Feed (`p-publication` `data-feed-href`) | `<link rel="alternate">` of a feed type | the feed's URL | the feed's URL | `feed_url` |
+| Item address (`u-url` `data-feed-href`) | — (a page has no item address, see [Feed item or page](#feed-item-or-page)) | feed URL + `#` + `<guid>` | feed URL + `#` + `<id>` | archive URL ([RFC-13](https://github.com/bigwide-net/RFCs/blob/main/RFC-13-JSON-Feed-Archives.md)) or `feed_url`, + `#` + `items[].id` |
+| Feed (`p-publication` `data-feed-href`) | — | the feed's URL | the feed's URL | `feed_url` |
 
 Notes on the table:
 
@@ -235,34 +235,34 @@ Notes on the table:
 - **Site profiles.** For a domain with a site profile ([RFC-15](https://github.com/bigwide-net/RFCs/blob/main/RFC-15-Site-Profiles.md)), its title is a good site name for a page without `og:site_name`.
 - **Relative URLs** are made absolute against the page or the item's link, as RFC-2 does.
 - **Images** are the source of the copy in [The image](#the-image). Don't take a site's logo or icon as the image of a post; a card without image is better.
-- **Feed item first.** When both a feed item and a page are available, take the item's data, and fill gaps from the page. The feed item is what readers with support open.
+- **Feed item first.** When the post is shared from a feed, take the item's data. The publisher may fill gaps from the item's web page, e.g. an `og:image`, but needn't.
 
-### Finding the feed item
+### Feed item or page
 
-A publisher often starts from a web page: the user shares a URL. To give the card an item address, it looks for the page in the site's feeds:
+What a card links depends on where the user shares from:
 
-1. Find the feeds of the page: `<link rel="alternate">` elements with the types `application/feed+json`, `application/json`, `application/rss+xml` or `application/atom+xml`, in the page and, if it has none, in the site's home page. Prefer JSON Feed.
-2. Look for an item whose `url` (JSON Feed), `<link>` (RSS) or `alternate` link (Atom) equals the page's URL, after normalizing both (scheme and host in lowercase, no fragment, `og:url` or the canonical URL if the page has one). If the feed has RFC-13 archives and the item is not in the feed file, it may follow the archives for a few pages.
-3. If one item matches, take its address. In a feed with RFC-13 archives, the address in its archive, which never changes; otherwise the feed's URL + `#` + its id.
-
-If nothing matches, the card has no `data-feed-href` on its `u-url`, and the post is only a page. That is fine: most cards will be.
+- **From a feed.** A reader or CMS that supports this RFC shares the item it shows. It has the feed and the item's id, so the card gets the item address as `data-feed-href`, the primary link, and the item's `url` as `href`, the fallback for readers without support. This is the normal case.
+- **From a web page.** If the publisher has only a page, e.g. a URL the user pasted or shared from a browser, the card links only the page: `href` and no `data-feed-href`. It doesn't look for the page's feeds or for the item in them. That is not optimal, since readers with support then open the page and not the item, but finding the item behind a page is guesswork that a publisher can't be asked to do.
 
 ## Links to feeds and feed items
 
-`data-feed-href` names a feed or an item in a feed, next to the web page that `href` names. It may be used on any `a` in a post body, not only in cards:
+`data-feed-href` names an item in a feed, or a feed, next to the web page that `href` names. A feed alone is not enough to find a post, so a link to a post always carries the item's id, as the fragment of the URL. It may be used on any `a` in a post body, not only in cards:
 
 ```html
 <p>As <a href="https://slowweb.example.org/2026/12/rss-moment" data-feed-href="https://slowweb.example.org/feed/feed.000004.json#rss-moment">Mara wrote last week</a>, …</p>
 ```
 
-- **The value** is an absolute `https` URL. With a fragment, it is an item address: the feed's URL + `#` + the item's id. Without one, it names a feed, e.g. to subscribe to.
+- **A post** is named by its **item address**: the feed's URL + `#` + the item's id (JSON Feed `id`, RSS `<guid>`, Atom `<id>`). This is the form of RFC-4, RFC-11 and RFC-13, so the same value serves as `inReplyTo` and as the target of a notification, unchanged.
+- **The id is percent-encoded** as a URL fragment: every character outside the unreserved characters and `/`, `?`, `:`, `@`, `!`, `$`, `&`, `'`, `(`, `)`, `*`, `+`, `,`, `;` and `=` is written as `%XX` of its UTF-8 bytes, and so is `%` itself. An RSS guid `https://example.com/?p=42` gives `https://example.com/feed.xml#https://example.com/?p=42`, a guid `post 42` gives `…#post%2042`. Readers decode the fragment once and compare it with the ids of the feed's items exactly.
+- **A feed** is named by its URL without fragment, e.g. on the site name of a card, to subscribe to. A link to a post must not use that form: without an id, the reader can't find the post.
+- **The value** is an absolute `https` URL. The feed's own URL may have a query, but no fragment of its own; the fragment is always the id.
 - **Archives.** An item address in an RFC-13 archive is preferred, because it never changes. The feed file's URL + `#id` is fine too, and is all that feeds without archives have.
 - **`href` stays the web page.** Readers without support open it as usual. A feed item without a web page has its item address in both attributes.
 - **Readers with support** open the item in the reader itself: they fetch the feed, find the item as RFC-4 does (following `next_url` or archives where needed), and show it like any post, with its comments, actions and reactions. If that fails, they open `href`. A link to a feed lets them show the feed and offer to subscribe.
 
 ## `inReplyTo`
 
-In the author's own feed, a post with a share or quote card replies to the shared post: it has `inReplyTo` ([RFC-1](https://github.com/bigwide-net/RFCs/blob/main/RFC-1-Source-for-JSON-Feeds.md), `<source:inReplyTo>` in RSS, `<thr:in-reply-to>` in Atom) with the same post as the card.
+In the author's own feed, a post with a share or quote card replies to the shared post: it has `inReplyTo`: `<source:inReplyTo>` of the [source namespace](https://source.scripting.com/) in RSS, `_source.inReplyTo` in JSON Feed ([RFC-1](https://github.com/bigwide-net/RFCs/blob/main/RFC-1-Source-for-JSON-Feeds.md)), `<thr:in-reply-to>` in Atom, with the same post as the card.
 
 ```json
 "_source": {
@@ -275,16 +275,16 @@ In the author's own feed, a post with a share or quote card replies to the share
 }
 ```
 
-- **The value** is the card's item address (`data-feed-href` of `u-url`), with `feedUrl` and `feedTitle` as RFC-4 describes. If the shared post is only a page, the value is the page's URL (`href` of `u-url`), as RFC-1 allows, without `feedUrl`.
+- **The value** is the card's item address (`data-feed-href` of `u-url`), with `feedUrl` and `feedTitle` as RFC-4 describes. If the shared post is only a page, the value is the page's URL (`href` of `u-url`), as the source namespace allows, without `feedUrl`.
 - **One post.** `inReplyTo` names exactly one post, and this RFC keeps it that way: a post shares or quotes one post. A post with cards of several posts has `inReplyTo` for the first share or quote card; for the others, the cards act as links.
 - **Links** set no `inReplyTo`. A link card doesn't make a post a reply.
 - **Optional.** `inReplyTo` is recommended, not required: the card alone says what is shared, and receivers recognize a share by its card.
 - **Not in comments and group posts.** RFC-4 submissions don't use `inReplyTo` for the shared post: there it names the RFC-4 target, the post commented on or the group. See [Comments and group posts](#comments-and-group-posts).
-- **Why.** `inReplyTo` makes the relation visible to every reader that knows RFC-1, also without this RFC, and to receivers of RFC-11 mentions, which can then verify a share or a quote as a reply. Readers can also group the shares of a post with its replies.
+- **Why.** `inReplyTo` makes the relation visible to every reader that knows `source:inReplyTo` or its JSON form, also without this RFC, and to receivers of RFC-11 mentions, which can then verify a share or a quote as a reply. Readers can also group the shares of a post with its replies.
 
 **No "In reply to" line.** RFC-1 starts the body of a reply with the fallback line *In reply to …* (`class="without-extension-source-inreplyto"`). A share or quote card names the same post, more clearly, and is shown by every reader. So a post whose `inReplyTo` names the post of a share or quote card gets no `source-inreplyto` fallback.
 
-Readers that support this RFC don't show their own "In reply to …" line either, when a share or quote card names the post that `inReplyTo` names. A reader that supports RFC-1 but not this RFC shows both, which is harmless.
+Readers that support this RFC don't show their own "In reply to …" line either, when a share or quote card names the post that `inReplyTo` names. A reader that supports `source:inReplyTo` but not this RFC shows both, which is harmless.
 
 ## Notifying the author
 
@@ -409,9 +409,9 @@ A server without the feature rejects cards, because RFC-5 doesn't allow their `s
 
 ## In RSS and Atom
 
-Cards are the same HTML in every format: in `content_html` in JSON Feed, in `<content:encoded>` and `<description>` in RSS, and in `<content type="html">` in Atom. Only `inReplyTo` differs, as RFC-1 maps it: `<source:inReplyTo>` in RSS, `<thr:in-reply-to>` in Atom.
+Cards are the same HTML in every format: in `content_html` in JSON Feed, in `<content:encoded>` and `<description>` in RSS, and in `<content type="html">` in Atom. Only `inReplyTo` differs: `<source:inReplyTo>` in RSS, `_source.inReplyTo` in JSON Feed (RFC-1), `<thr:in-reply-to>` in Atom.
 
-- **Plain text** has no cards. A publisher that also writes `content_text` puts the card there as a line with the title and the URL. It doesn't write `_source.markdown` or `<source:markdown>` for posts with cards, because readers prefer Markdown (RFC-1), and Markdown can't carry a card.
+- **Plain text** has no cards. A publisher that also writes `content_text` puts the card there as a line with the title and the URL. It doesn't write `_source.markdown` or `<source:markdown>` for posts with cards, because readers prefer Markdown (the source namespace, RFC-1), and Markdown can't carry a card.
 - **`external_url`.** In JSON Feed, a pure share may set `external_url` to the web page of the shared post, the field that JSON Feed has for linkblogs. Readers then open the shared post from it, even without support for this RFC.
 
 ## Security considerations
@@ -424,7 +424,7 @@ Cards are the same HTML in every format: in `content_html` in JSON Feed, in `<co
 
 ## Notes for publishers
 
-- Fill cards from the feed item where you can find one, and from the page otherwise. Give `data-feed-href` whenever you know the item address.
+- Fill cards from the feed item when the user shares from a feed, with its item address in `data-feed-href`. When you only have a web page, link only the page; don't search for its feed.
 - Download, resize and store the card image on your own host instead of linking the original.
 - Write the patterns exactly, with optional fields left out cleanly. Test them in a reader without support.
 - Set `inReplyTo` for shares and quotes in your own feed, not in comments and group posts, and leave out the `source-inreplyto` fallback for them.
@@ -476,7 +476,7 @@ Tim shares Mara's post with a comment, in his JSON feed. Mara's post is the item
 }
 ```
 
-1. **Readers without support** show Tim's post as a quote with Mara's image, the line *The Slow Web Journal · Mara Lindqvist · Dec 9, 2026*, the linked title and the summary, followed by Tim's comment. Readers that know RFC-1 add *In reply to The Slow Web Journal*.
+1. **Readers without support** show Tim's post as a quote with Mara's image, the line *The Slow Web Journal · Mara Lindqvist · Dec 9, 2026*, the linked title and the summary, followed by Tim's comment. Readers that know `source:inReplyTo` add *In reply to The Slow Web Journal*.
 2. **Readers with support** show the share card of the design above, and open Mara's post from `feed.json#rss-moment` in the reader when the user taps it.
 3. **Notification.** Tim's publisher fetches `https://slowweb.example.org/feed.json`, finds the item `rss-moment` with `"accounts": { "socialspec": "@mara.example.net" }`, and the mention endpoint in `https://mara.example.net/.well-known/host-meta.json`. It sends:
 

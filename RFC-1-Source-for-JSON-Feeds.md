@@ -48,7 +48,7 @@ To also name the feed the replied-to post comes from, use the object form with `
 ```json
 "inReplyTo": {
   "value": "https://demo.rss.chat/?id=798",
-  "feedUrl": "https://demo.rss.chat/users/dave/rss.xml",
+  "feedUrl": "https://demo.rss.chat/users/dave/rss.xml#https://demo.rss.chat/?id=798",
   "feedTitle": "Dave Winer"
 }
 ```
@@ -57,8 +57,23 @@ To also name the feed the replied-to post comes from, use the object form with `
 | --- | --- | --- |
 | `value` | string | **Required.** The permalink of the post replied to, or its id when `isPermaLink` is `false`. |
 | `isPermaLink` | boolean | `false` when `value` is an id, not a URL. Defaults to `true`, so it can be omitted for permalinks. |
-| `feedUrl` | URL | The feed containing the post replied to. Omitted when unknown. Same as `source:inReplyTo@feedUrl`. |
+| `feedUrl` | URL | The feed containing the post replied to, optionally with `#` and the post's id in that feed. Omitted when unknown. Same as `source:inReplyTo@feedUrl`. |
 | `feedTitle` | string | The title of that feed. Omitted when the feed has none. Same as `source:inReplyTo@feedTitle`. |
+
+### Finding the post in the feed
+
+A feed URL alone doesn't say which of its items is answered. Readers that want to show the answered post from its feed, and senders of [RFC-11](https://github.com/bigwide-net/RFCs/blob/main/RFC-11-Mentions.md) mentions, need its **item address**: the feed's URL + `#` + the item's id (JSON Feed `id`, RSS `<guid>`), as [RFC-4](https://github.com/bigwide-net/RFCs/blob/main/RFC-4-Feed-Submissions.md) and [RFC-13](https://github.com/bigwide-net/RFCs/blob/main/RFC-13-JSON-Feed-Archives.md) use it, with the id percent-encoded as a URL fragment.
+
+- **`feedUrl` with a fragment.** `feedUrl` may end with `#` and the id, so that it addresses the post itself. Publishers that know the item add the id whenever `value` is a permalink, as in the example above, where the guid of the answered item is its permalink.
+- **The fragment is never part of the feed's URL.** Readers fetch and compare the feed without it, e.g. to see whether the user subscribes to it. Fragments are never sent in HTTP requests, so readers that don't know this rule still fetch the right feed. A feed URL can therefore never carry a fragment of its own here.
+- **Same in RSS.** `<source:inReplyTo feedUrl="https://demo.rss.chat/users/dave/rss.xml#https://demo.rss.chat/?id=798">` works the same way, without a new attribute.
+
+Readers find the item address in this order:
+
+1. `value` is an item address: a URL whose part before `#` is `feedUrl` without its fragment, or, without `feedUrl`, a feed. RFC-4 replies look like this.
+2. `feedUrl` has a fragment: `feedUrl` itself.
+3. `isPermaLink` is `false` and `feedUrl` is given: `feedUrl` + `#` + `value`, encoded.
+4. Otherwise a reader may look for an item in `feedUrl` whose `url` (JSON Feed) or `<link>` (RSS) equals `value`. If none matches, the post is known only by its permalink.
 
 Readers show it as "In reply to …": a link for a permalink, plain text for an id. When `feedTitle` is given, they show it as the link text instead of the URL, so "In reply to Dave Winer" still links to the post. A post replies to one item; for several, pick the main one.
 
@@ -216,6 +231,7 @@ When a feed carries both the source elements and an older form, the source eleme
 
 - Feeds are untrusted: drop URLs that are not `http(s)`, counts that are not non-negative integers, and `total` values below `count`.
 - An invalid `inReplyTo.feedUrl` or an empty `feedTitle` is dropped on its own; the reply itself stays.
+- Strip the fragment of `inReplyTo.feedUrl` before fetching or comparing the feed; use it to find the answered item, as in [Finding the post in the feed](#finding-the-post-in-the-feed).
 - In every view that shows `inReplyTo`, remove the `source-inreplyto` fallback from the body; keep it in views that don't.
 - To find an item author's accounts, check the item's `accounts` first and fall back to the feed's.
 - If `count` promises comments but `feedUrl` returns an empty feed or an error, say so instead of showing "no comments".
