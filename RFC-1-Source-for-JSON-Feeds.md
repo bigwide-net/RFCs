@@ -76,6 +76,7 @@ Most feed readers know neither `inReplyTo` nor `<source:inReplyTo>`, so their us
 - **Ids.** For an id (`isPermaLink: false`) there is nothing to link: the line is "In reply to" and the `feedTitle` as plain text. Without a `feedTitle`, the item gets no fallback.
 - **The wording.** "In reply to" is the recommended wording. Publishers may use the language of the feed instead.
 - **RSS and JSON Feed.** The same name and markup apply to `<source:inReplyTo>` in RSS. An RSS item with both `<description>` and `<content:encoded>` gets the fallback in both (RFC-8). Plain text has no fallback: neither `content_text` nor [`markdown`](#item-markdown) gets one.
+- **Shares and quotes.** A post that shares or quotes the post it answers, with a card of [Sharing and Linking (RFC-17)](https://github.com/bigwide-net/RFCs/blob/main/RFC-17-Sharing-and-Linking.md), gets no fallback: the card names the post, and every reader shows it.
 - **Edits.** A publisher that turns a body back into editable text, or writes it again after an edit, removes the old fallback first, so an item never has two, and none once it no longer replies.
 
 A reader **supports `source-inreplyto`** in a view when it shows there what the item replies to: the "In reply to …" line, or the item below the post it answers, as in a comment thread. It then removes the fallback before it shows the body or derives anything from it, such as an excerpt (RFC-8).
@@ -207,7 +208,7 @@ When a feed carries both the source elements and an older form, the source eleme
 
 - Use absolute `http(s)` URLs. Write `_source` only when it has at least one field.
 - If you also publish RSS, write the same values there: `inReplyTo`, `comments`, `accounts` and `markdown` should never disagree between your two feeds.
-- Start the HTML body of every reply with the [`inReplyTo` fallback](#fallback-html), in both feeds.
+- Start the HTML body of every reply with the [`inReplyTo` fallback](#fallback-html), in both feeds, except shares and quotes with an RFC-17 card.
 - A comment feed may be RSS, Atom or JSON Feed; readers should handle all three.
 - Serve comment feeds with `Access-Control-Allow-Origin: *`, so that every web client can read them. Comments are made to be handled client-side, without a server in between: an active thread can change any minute, and a server that polls feeds is too slow to keep up.
 

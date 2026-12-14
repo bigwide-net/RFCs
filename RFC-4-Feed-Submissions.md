@@ -136,7 +136,7 @@ A missing rule has the default value from the table below. Clients and servers m
 | `title` | `required` \| `allowed` \| `none` | `none` | Whether the item must, may or must not have a title. Comments usually use `none`; discussion groups usually require titles for posts. |
 | `minLength` | integer | `2` | Minimum length of the visible text in characters. See [Content](#content). |
 | `maxLength` | integer | `2000` | Maximum length of the content in characters. See [Content](#content). |
-| `allowStyle`, `allowLinks`, `allowCode`, `allowQuote`, `allowImages`, `allowTables`, `allowLists`, `allowHeadlines`, `urlAutoLinking` | boolean | `false` | The Comment HTML and Markdown features that are enabled. See [Content](#content). |
+| `allowStyle`, `allowLinks`, `allowCode`, `allowQuote`, `allowImages`, `allowTables`, `allowLists`, `allowHeadlines`, `urlAutoLinking` | boolean | `false` | The Comment HTML and Markdown features that are enabled. See [Content](#content). RFC-5 extensions add features of their own, such as `allowCards` ([RFC-17](https://github.com/bigwide-net/RFCs/blob/main/RFC-17-Sharing-and-Linking.md#comments-and-group-posts)). |
 | `requireSocialSpec` | boolean | `false` | The author must declare a `socialspec` account, in the item or its feed, whose host is the author feed's host. This RFC then uses the domain as the author's identity; without it, the feed. See [Authorship](#authorship). |
 | `restricted` | boolean | `false` | Only some domains may submit: those on a list that the server keeps. Requires `requireSocialSpec`. See [Restricted submissions](#restricted-submissions). |
 | `allowEdit` | boolean | `false` | Re-sending the webmention updates the republished item. |

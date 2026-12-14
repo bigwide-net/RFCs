@@ -91,6 +91,8 @@ In Markdown, everything that is not listed above is unavailable:
 
 A client must not offer a feature that is off, and must not send its elements or its Markdown syntax.
 
+Other RFCs may define further features, see [Extensions](#extensions).
+
 ### Attributes
 
 | Element | Attributes | Markdown |
@@ -98,9 +100,23 @@ A client must not offer a feature that is off, and must not send its elements or
 | `a` | `href` | The URL in `[text](url)` |
 | `img` | `src`, `alt` | The URL and the alt text in `![alt](url)` |
 
-All other attributes, on all elements, are removed: `class`, `style`, `id`, `title`, `target`, `rel`, `width`, `height`, `start`, `data-*`, event handlers. Unlike unknown elements, they don't invalidate the submission. Clients should not send them.
+All other attributes, on all elements, are removed, unless an enabled [extension](#extensions) allows them: `class`, `style`, `id`, `title`, `target`, `rel`, `width`, `height`, `start`, `data-*`, event handlers. Unlike unknown elements, they don't invalidate the submission. Clients should not send them.
 
 This includes the attributes that Markdown renderers add: `class="language-js"` on fenced code, `style="text-align: right"` on cells of aligned table columns, `start` on ordered lists that don't start at 1, and the link title in `[text](url "title")`. Their Markdown syntax is allowed, but it has no effect on the HTML: an ordered list that starts with `3.` is published as a list starting at 1, and table columns are not aligned.
+
+## Extensions
+
+Other RFCs may extend Comment HTML with features of their own. An extension feature:
+
+- **Is a switch** like the features above: a boolean rule with a name of the form `allow…`, announced in the same way (RFC-4 `policies`), and off when missing. A client sends its markup only to servers that turn it on.
+- **Overrides this RFC within its scope.** When it is on, the elements, attributes, classes and URL and length rules that the extension defines apply to the content it covers, and replace the rules of this RFC there. Everywhere else, this RFC applies unchanged.
+- **Is as strict as this RFC.** It lists every element, attribute and class it allows, and the structure they must have. Anything outside that list still rejects the submission, or, for attributes, is removed. [Principles](#principles) 1, 3 and 7 apply: reject, don't repair; small and closed; plain HTML.
+- **Stays Feed HTML.** Its markup must be valid [Feed HTML (RFC-2)](https://github.com/bigwide-net/RFCs/blob/main/RFC-2-HTML-Subset-for-Feed-Content.md), so that readers without support for the extension can show the republished content.
+- **Says how it relates to Markdown.** Most extensions have no Markdown syntax, so the client then sends HTML and no Markdown.
+
+| Feature | RFC | Allows |
+| --- | --- | --- |
+| `allowCards` | [RFC-17: Sharing and Linking](https://github.com/bigwide-net/RFCs/blob/main/RFC-17-Sharing-and-Linking.md#comments-and-group-posts) | Share, quote and link cards: `blockquote` elements with the class `sharing-card` and microformats2 classes, with `div`, `span` and `time`, classes, `cite`, `datetime`, `data-feed-href`, `data-socialspec` and image sizes inside them. |
 
 ## Structure
 
@@ -170,7 +186,7 @@ A title is plain text, never HTML. The server collapses runs of whitespace to on
 | Unknown elements | Removed, content kept | Submission rejected |
 | Broken markup | Repaired by the HTML parser | Submission rejected |
 | Elements | About 70 | 25, most of them behind a feature |
-| Attributes | Many, plus a CSS subset | `a@href`, `img@src`, `img@alt` only |
+| Attributes | Many, plus a CSS subset | `a@href`, `img@src`, `img@alt` only, plus those of enabled [extensions](#extensions) |
 | URLs | `http(s)`, `mailto`, `tel`, small `data:` images, relative | Absolute `http(s)` only |
 | Embeds, media, CSS | Yes | No |
 

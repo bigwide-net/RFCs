@@ -40,13 +40,13 @@ All of this while:
 | [RFC-14: Card Feeds](RFC-14-Card-Feeds.md) | Photo and video feeds shown as cards, like Instagram and TikTok: a hint that a feed is meant as cards, and several photos, videos and audio clips per item, each in portrait and landscape, several resolutions, as HLS streams and with thumbnails and captions, from JSON Feed attachments or Media RSS, with fallback HTML for older readers. |
 | [RFC-15: Site Profiles](RFC-15-Site-Profiles.md) | What a domain says about itself in its `host-meta.json`: what kind of site it is (a person, publication, organization, forum or app), its title, summary and images, its feeds and its pages. Owns the profile fields that RFC-4, RFC-6, RFC-7 and RFC-10 introduced. |
 | [RFC-16: Reactions](RFC-16-Reactions.md) | Emoji reactions to posts and comments in RFC-4 feeds: the feed lists the emoji it takes, a reaction is a comment of a single emoji, and every item carries its counts, as in `"_reactions": { "👍": 3, "❤️": 1 }`. The server records one reaction per socialspec account; a new one replaces it, an empty comment removes it. |
+| [RFC-17: Sharing and Linking](RFC-17-Sharing-and-Linking.md) | Shares, quotes and link cards: a `blockquote` with microformats2 classes that every reader shows as a quote and readers with support draw as a card, with the shared post's web page and its address in its feed (`data-feed-href`, also usable on any link). In the author's own feed, shares and quotes set `inReplyTo`. The author of every shared, quoted or linked post is notified with an RFC-11 mention or, for web pages, a Webmention, and feeds can show the count as `_shares`. Publishers store a resized copy of the image. Extends RFC-5 with `allowCards`, for cards in comments and group posts. |
 
 ## What's missing
 
 The main gaps that the RFCs don't cover yet:
 
 - **Blocking users.** A way for authors and group owners to keep particular people out of their comments and discussions, and for readers to hide them.
-- **Links to posts in feeds.** Feeds name only an HTML page as a post's permalink. [RFC-13](RFC-13-JSON-Feed-Archives.md) gives every archived post a permanent address in its feed, the archive's URL plus `#id`, but links in a post can't name it yet. They could name both, as in `<a href="https://example.com/posts/42" data-feed-href="https://example.com/feed/feed.000003.json#42">`, so that readers which support it open the linked post right in the reader, and all others open the web page.
 
 ## Repository
 
