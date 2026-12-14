@@ -309,6 +309,27 @@ It sends one notification per linked post, and chooses the first way that works:
 - **`data-socialspec` is a claim** of the sharing post. The receiver still checks that the target is the owner's item, so a wrong account only sends a notification that fails verification.
 - **Edits and deletes** follow RFC-11: notifying again is optional.
 
+### Telling webmentions apart
+
+A webmention has only `source` and `target`. What it means follows from two things, in this order:
+
+1. **The endpoint says what is wanted.**
+
+   | Endpoint | Found in | Receives | Result |
+   | --- | --- | --- | --- |
+   | RFC-4 submission endpoint | `_submissions.url`, `rm:submissions` of the target feed | Submissions only | Republished: a post, comment or reaction |
+   | RFC-11 mention endpoint | `https://bigwide.net/ns/mention` in the owner's `host-meta.json` | Notifications only | An inbox entry; nothing is published |
+   | Page Webmention endpoint | `rel="webmention"` of an HTML page | Classic webmentions | Up to the site |
+
+   Publishers never send share, quote or link notifications to a submission endpoint, and RFC-11 senders never send mentions there. A domain's mention endpoint must not be the submission endpoint of any of its feeds (RFC-11), so the two never meet.
+
+2. **The target and the source say which kind.**
+   - **At a submission endpoint** (RFC-4): a target without fragment is a new post in a group, a target with `#id` a comment, and a single emoji a reaction (RFC-16). A comment may contain a card, e.g. one that quotes the post it answers. It is still a comment: the endpoint decides.
+   - **At a mention endpoint**: a domain's root as target is a mention by name. For an item address, a link to the target in the source with `data-feed-href` makes it a share, quote or link, by the card; otherwise an `inReplyTo` equal to the target makes it a reply. See [Receiving](#receiving).
+   - **At a page endpoint**: microformats in the source page, if the receiver reads them: `u-repost-of`, `u-quotation-of`, `u-in-reply-to`, otherwise a plain mention.
+
+The kind always comes from the verified source, never from the request. A sender can't make a comment out of a share, or the other way around, by adding a parameter.
+
 ### Receiving
 
 An RFC-11 receiver that supports this RFC verifies a mention whose target is an item address (with a fragment) as follows:
@@ -346,7 +367,9 @@ In RSS, `<rm:shares count="12"/>` in the item (`rm:` = `https://rssmention.bigwi
 - **What counts.** The count is the number of **non-comment webmentions** of the post: the verified shares, quotes and links, through RFC-11 mentions or through webmentions to the post's page. Comments and other RFC-4 submissions don't count, and neither do replies and mentions by name. Shares, quotes and links count alike.
 - **Once per source.** Receivers keep one webmention per source and target (RFC-11, Webmention), so each sharing post counts once. A webmention that no longer verifies, e.g. after the sharing post was deleted and the sender notified again, removes it from the count.
 - **Who counts.** The receivers of the post's notifications: the RFC-11 receiver of the author's domain and the Webmention endpoint of the post's page. The system that writes the feed takes the count from them, e.g. when they are parts of the same PUPS server or blog engine, and writes it into the item.
-- **A snapshot**, like the comment counts of RFC-1 and the reactions of [RFC-16](https://github.com/bigwide-net/RFCs/blob/main/RFC-16-Reactions.md): written when it changes, and a hint for readers, not a promise. An item without shares has no `_shares`. Readers ignore values that are not integers of at least 0.
+- **A snapshot**, like the comment counts of RFC-1 and the reactions of [RFC-16](https://github.com/bigwide-net/RFCs/blob/main/RFC-16-Reactions.md): written when it changes, and a hint for readers, not a promise. An item without shares has no `_shares`. Readers ignore values that are neither integers of at least 0 nor capped counts.
+- **Capped.** A publisher may stop counting at a limit, as [RFC-4 describes for all counts](https://github.com/bigwide-net/RFCs/blob/main/RFC-4-Feed-Submissions.md#capped-counts): `"_shares": { "count": "100+" }`, `<rm:shares count="100+"/>`. Once it has reached the limit, its receivers may stop accepting notifications for that post, and the count stays `N+`, also when sharing posts are deleted later.
+- **Posts in other feeds.** When the server only receives the notifications for a post that lives in a feed it doesn't write, e.g. an RFC-4 server that hosts a blog's comments, it puts the count on the **comment feed of the post**, as a feed-level `_shares`, or `<rm:shares>` in the channel, as [RFC-16 does with reactions](https://github.com/bigwide-net/RFCs/blob/main/RFC-16-Reactions.md#posts-in-other-feeds).
 - **Not who shared.** The feed publishes only the number. The sharing posts are public anyway, and the owner sees them in their inbox.
 
 Readers show the count with the post's other counts, e.g. *12 shares* next to *2 comments*.

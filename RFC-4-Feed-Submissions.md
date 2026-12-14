@@ -419,6 +419,23 @@ To delete a comment, the author removes the item from the feed, keeps the feed, 
 
 **Changing `notifyReplies`** is always allowed: a resubmission that changes nothing but `notifyReplies` updates the republished item even without `allowEdit`, and needs no moderation. This is how an author mutes the replies to a comment after it was published. Since that only shows after fetching the author feed, a server that knows the source was republished accepts the webmention with `201`, and reports `edit-not-allowed` on the status page if more than `notifyReplies` changed.
 
+## Capped counts
+
+A server may stop counting at a limit it chooses, so that it doesn't have to keep and update large numbers. It then writes the count as the limit followed by `+`: **`"100+"`** means *100 or more*. This applies to every count that an RFC-4 server publishes:
+
+- the comment counts `count` and `total` of `_source.comments` ([RFC-1](https://github.com/bigwide-net/RFCs/blob/main/RFC-1-Source-for-JSON-Feeds.md#item-comments)), and `count` of `<source:comments>` in RSS;
+- the reaction counts of [RFC-16](https://github.com/bigwide-net/RFCs/blob/main/RFC-16-Reactions.md#the-counts);
+- the share counts of [RFC-17](https://github.com/bigwide-net/RFCs/blob/main/RFC-17-Sharing-and-Linking.md#share-counts).
+
+The syntax:
+
+- **Always a number followed by `+`**: one or more digits without sign, leading zeros or spaces, then `+`, e.g. `"99+"` or `"100+"`. In JSON, a capped count is a string; an exact count stays an integer. In RSS, it is the attribute's value: `<source:comments count="500+" feedUrl="…"/>`.
+- **Exact below the limit.** A server writes integers until it reaches its limit, and `N+` from then on. It uses the same `N` for the same kind of count, so that readers see the same cap everywhere.
+- **What it means.** `N+` says that the server counted at least `N`, and stopped. It doesn't say how many there are. Comments beyond `N` may still exist in the comment feed, and a server that stopped counting shares or reactions may also stop accepting them; it says so in its own rules.
+- **`total` and `count`.** `total` is never less than `count`: if `count` is capped, `total` is capped too, with the same `N`.
+
+**Readers** accept integers and `N+` strings alike, and show `N+` as it is, e.g. *100+ comments*. Readers that know only integers often still work: `parseInt("100+")` in JavaScript gives `100`. Anything else, such as `"+100"`, `"100 +"` or `"many"`, is invalid and ignored, as RFC-1 ignores counts that are not non-negative integers.
+
 ## Mapping between RSS and JSON Feed
 
 | JSON | RSS (`rm:` = `https://rssmention.bigwide.net/`) |

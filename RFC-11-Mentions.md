@@ -166,6 +166,7 @@ The sender fetches `https://<host>/.well-known/host-meta.json` ([RFC 6415](https
 - **No link, no mention.** If `host-meta.json` doesn't exist, isn't valid JSON or has no such link, the domain doesn't accept mentions. The sender sends nothing and doesn't report an error to its user.
 - **Fetching.** Discovery uses HTTPS only, follows at most 3 redirects, only to HTTPS URLs, and only `host-meta.json` on the domain itself. The endpoint must be an absolute `https` URL.
 - **Caching.** Senders cache `host-meta.json` according to its HTTP cache headers, for at most 24 hours, and cache failed discoveries for at least an hour, so that a busy group doesn't fetch the same file for every comment.
+- **Not a submission endpoint.** The mention endpoint must not be the RFC-4 `submissions` URL of any feed. A submission endpoint republishes what it receives, and a mention, e.g. a reply or an [RFC-17](https://github.com/bigwide-net/RFCs/blob/main/RFC-17-Sharing-and-Linking.md#telling-webmentions-apart) share, could not be told apart from a comment there.
 - **Placeholder.** The relation is a URI and needs no registration. **`https://bigwide.net/ns/mention` is a placeholder** until it has a permanent home.
 
 The link belongs to the owner, or to the system that runs their receiver. An app can't add it through an RFC-6 PUPS server unless the server's list of well-known paths allows the relation; the owner adds it, or the PUPS server for a receiver it runs itself.

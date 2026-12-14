@@ -172,6 +172,7 @@ In RSS, one `rm:reaction` element per emoji, in the item:
 
 - **Keys** are the emoji as the policy spells them. The server writes them in the order of the policy, followed by emoji that the policy no longer lists.
 - **Counts** are integers of at least 1. An emoji without reactions is left out, and an item without reactions has no `_reactions`.
+- **Capped counts.** A server may stop counting at a limit, as [RFC-4 describes](https://github.com/bigwide-net/RFCs/blob/main/RFC-4-Feed-Submissions.md#capped-counts): the count is then the limit followed by `+`, a string in JSON, e.g. `"_reactions": { "👍": "100+", "❤️": 12 }`, and `count="100+"` in RSS. A server that has reached its limit for an emoji may stop recording new reactions with it; changes and removals of recorded reactions still apply, but the count stays `N+` once it was reached.
 - **A snapshot**, like the comment counts of RFC-1: the server updates them when reactions change, and readers treat them as the state at the time of the fetch.
 - **No `about`.** `_reactions` maps emoji to numbers and has no other fields. Readers recognize it by its name.
 
@@ -192,7 +193,7 @@ This is not secrecy. A reaction is an item in the author's own feed, which is pu
 **Reading**
 
 - Show the counts of `_reactions` with posts and comments, in the order the object gives, e.g. as small chips with the emoji and the number.
-- Treat `_reactions` as untrusted: ignore keys that are not one grapheme cluster, and values that are not integers of at least 1.
+- Treat `_reactions` as untrusted: ignore keys that are not one grapheme cluster, and values that are neither integers of at least 1 nor capped counts such as `"100+"`. Show capped counts as they are.
 - Show counts even when the feed has no `reactions` policy, or a policy without that emoji: the feed may have changed its policy, or take reactions no more.
 
 **Reacting**

@@ -229,7 +229,7 @@ When a feed carries both the source elements and an older form, the source eleme
 
 **Readers**
 
-- Feeds are untrusted: drop URLs that are not `http(s)`, counts that are not non-negative integers, and `total` values below `count`.
+- Feeds are untrusted: drop URLs that are not `http(s)`, counts that are neither non-negative integers nor capped counts such as `"100+"` ([RFC-4, Capped counts](https://github.com/bigwide-net/RFCs/blob/main/RFC-4-Feed-Submissions.md#capped-counts)), and `total` values below `count`.
 - An invalid `inReplyTo.feedUrl` or an empty `feedTitle` is dropped on its own; the reply itself stays.
 - Strip the fragment of `inReplyTo.feedUrl` before fetching or comparing the feed; use it to find the answered item, as in [Finding the post in the feed](#finding-the-post-in-the-feed).
 - In every view that shows `inReplyTo`, remove the `source-inreplyto` fallback from the body; keep it in views that don't.
