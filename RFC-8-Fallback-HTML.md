@@ -52,7 +52,7 @@ An extension name consists of lower-case ASCII letters, digits and hyphens. It s
 
 **Who names an extension.** The spec that defines the extension also defines its name and says what counts as supporting it, usually in a short section called "Fallback HTML". The name must stay the same for the lifetime of the extension. An incompatible new version of an extension gets a new name, such as `multiimage-2`, so that readers that only know the old version keep showing the fallback.
 
-**Existing namespaces.** For an element of an existing RSS namespace whose spec doesn't define a name, the name is the namespace's customary prefix and the element's local name, lower-cased and joined with a hyphen: `<podcast:transcript>` is `podcast-transcript`, `<podcast:chapters>` is `podcast-chapters`, `<source:markdown>` is `source-markdown`, `<source:inReplyTo>` is `source-inreplyto` (whose fallback RFC-1 defines, see [Example: a reply](#example-a-reply)). The same name applies to the element's JSON Feed counterpart (`_podcast.transcripts` from [RFC-3](https://github.com/bigwide-net/RFCs/blob/main/RFC-3-Podcasting-for-JSON-Feeds.md) is also `podcast-transcript`). A reader supports such an extension when it shows the element's content to the user: the transcript, the chapters.
+**Existing namespaces.** For an element of an existing RSS namespace whose spec doesn't define a name, the name is the namespace's customary prefix and the element's local name, lower-cased and joined with a hyphen: `<podcast:transcript>` is `podcast-transcript`, `<podcast:chapters>` is `podcast-chapters`, `<source:markdown>` is `source-markdown`. The same name applies to the element's JSON Feed counterpart (`_podcast.transcripts` from [RFC-3](https://github.com/bigwide-net/RFCs/blob/main/RFC-3-Podcasting-for-JSON-Feeds.md) is also `podcast-transcript`). A reader supports such an extension when it shows the element's content to the user: the transcript, the chapters.
 
 ## What "supports" means
 
@@ -102,17 +102,6 @@ Most podcast apps don't show [`<podcast:transcript>`](https://github.com/Podcast
 ```
 
 An app that shows the transcript itself removes the link.
-
-## Example: a reply
-
-A post that answers another one says so with `<source:inReplyTo>`, or `_source.inReplyTo` in JSON Feed ([RFC-1](https://github.com/bigwide-net/RFCs/blob/main/RFC-1-Source-for-JSON-Feeds.md)). Readers that don't know it show the reply without what it answers. RFC-1 therefore defines a fallback for it, with the name `source-inreplyto`: an "In reply to …" line at the start of the body.
-
-```html
-<p class="without-extension-source-inreplyto">In reply to <a href="https://rss.chat/?id=204">Dave Winer</a></p>
-<p>I disagree, and here is why…</p>
-```
-
-A reader that shows "In reply to …" itself, or shows the post in a thread below what it answers, removes the line.
 
 ## Processing in the reader
 
@@ -167,7 +156,7 @@ But browsers still load images inside hidden elements, so the user downloads eve
 
 [Comment HTML (RFC-5)](https://github.com/bigwide-net/RFCs/blob/main/RFC-5-Comment-HTML.md) removes every `class` attribute from submitted comments and group posts, so a fallback in a comment would become ordinary HTML, and readers that support the extension would show its content twice. Clients must not use fallback HTML in submissions to an RFC-4 server until RFC-5 allows it.
 
-The RFC-4 server removes two fallbacks from every submission, with everything inside, before it checks and republishes it, so they may appear in a submitted item: `actions` ([RFC-9](https://github.com/bigwide-net/RFCs/blob/main/RFC-9-Feed-Actions.md)), whose links lead to the system the submission comes from, and `source-inreplyto` (RFC-1). The server adds its own `source-inreplyto` fallback to the comments it republishes, after the Comment HTML, so clients don't add one to the comments they submit.
+The RFC-4 server removes one fallback from every submission, with everything inside, before it checks and republishes it, so it may appear in a submitted item: `actions` ([RFC-9](https://github.com/bigwide-net/RFCs/blob/main/RFC-9-Feed-Actions.md)), whose links lead to the system the submission comes from.
 
 ## Why a class
 

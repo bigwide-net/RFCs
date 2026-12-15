@@ -202,7 +202,7 @@ This is not secrecy. A reaction is an item in the author's own feed, which is pu
 - To react, publish an item with the emoji as its only content and send the webmention. Clients that write through PUPS put it into their comment feeds ([RFC-7](https://github.com/bigwide-net/RFCs/blob/main/RFC-7-Feed-Publishing-with-PUPS.md#comment-feeds-rfc-4)), like comments.
 - To change a reaction, send another one. To remove it, send an item without content. A common interface: tapping the user's current reaction again removes it.
 - The client knows the user's own reactions from the user's author feeds, and may show them, e.g. as a highlighted chip. The target feed doesn't say.
-- Don't add the "In reply to …" fallback (RFC-1) to reactions, as for every item published only to submit it.
+- Don't add an RFC-17 card to reactions: like every item published only to submit it, a reaction carries only `inReplyTo` (RFC-1).
 - Readers that show the author's own feed show a reaction like any reply: the emoji, in reply to the post.
 
 ## Notes for servers

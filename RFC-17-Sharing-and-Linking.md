@@ -30,7 +30,7 @@ A card is ordinary HTML in the post body: a `blockquote` with the title, summary
 - **Every reader** shows this as a quote with an image, a source line, a linked title and a summary. That is a decent card without any support, and nothing is lost.
 - **Readers that support this RFC** recognize the classes, take the data, and draw their own card, as in the designs in [How readers show cards](#how-readers-show-cards). They can open the shared post in the reader itself, from its feed, instead of in a browser.
 
-In the author's own feed, shares and quotes also say what they share in the item's `inReplyTo`: `<source:inReplyTo>` of the RSS [source namespace](https://source.scripting.com/), or `_source.inReplyTo`, its JSON Feed form from [RFC-1](https://github.com/bigwide-net/RFCs/blob/main/RFC-1-Source-for-JSON-Feeds.md). And the system that publishes the post tells the author of every shared, quoted or linked post with a webmention: through their [RFC-11](https://github.com/bigwide-net/RFCs/blob/main/RFC-11-Mentions.md) mention endpoint if the post is in a feed, otherwise through the web page's own [Webmention](https://www.w3.org/TR/webmention/) endpoint.
+In the author's own feed, shares and quotes also say what they share in the item's `inReplyTo`: `<source:inReplyTo>` of the RSS [source namespace](https://source.scripting.com/), or `_source.inReplyTo`, its JSON Feed form from [RFC-1](https://github.com/bigwide-net/RFCs/blob/main/RFC-1-Source-for-JSON-Feeds.md). And the system that publishes the post tells the author of every shared, quoted or linked post with a webmention: through an [RFC-11](https://github.com/bigwide-net/RFCs/blob/main/RFC-11-Mentions.md) mention endpoint if the post is in a feed, the one the feed declares or else the one the author's domain names, otherwise through the web page's own [Webmention](https://www.w3.org/TR/webmention/) endpoint.
 
 The shared post's publisher counts these webmentions, and shows the count in its feed as `"_shares": { "count": 12 }`: the number of times the post was shared, quoted or linked.
 
@@ -282,9 +282,9 @@ In the author's own feed, a post with a share or quote card replies to the share
 - **Not in comments and group posts.** RFC-4 submissions don't use `inReplyTo` for the shared post: there it names the RFC-4 target, the post commented on or the group. See [Comments and group posts](#comments-and-group-posts).
 - **Why.** `inReplyTo` makes the relation visible to every reader that knows `source:inReplyTo` or its JSON form, also without this RFC, and to receivers of RFC-11 mentions, which can then verify a share or a quote as a reply. Readers can also group the shares of a post with its replies.
 
-**No "In reply to" line.** RFC-1 starts the body of a reply with the fallback line *In reply to …* (`class="without-extension-source-inreplyto"`). A share or quote card names the same post, more clearly, and is shown by every reader. So a post whose `inReplyTo` names the post of a share or quote card gets no `source-inreplyto` fallback.
+**Replies are shares.** A reply in its author's own feed is a share with a comment: it starts with a share card of the answered post, and its `inReplyTo` names that post ([RFC-1](https://github.com/bigwide-net/RFCs/blob/main/RFC-1-Source-for-JSON-Feeds.md) "Replies in readers without `inReplyTo`"). The card tells readers without `inReplyTo` what the post answers. A quote names the post too and needs no share card besides.
 
-Readers that support this RFC don't show their own "In reply to …" line either, when a share or quote card names the post that `inReplyTo` names. A reader that supports `source:inReplyTo` but not this RFC shows both, which is harmless.
+Readers that support this RFC don't show their own "In reply to …" line when a share or quote card names the post that `inReplyTo` names. A reader that supports `source:inReplyTo` but not this RFC shows both, which is harmless.
 
 ## Notifying the author
 
@@ -292,13 +292,15 @@ The publisher of the sharing post tells the author of every shared, quoted and l
 
 It sends one notification per linked post, and chooses the first way that works:
 
-1. **RFC-11, to the author's domain.** If the card or link has an item address, the publisher takes the author's account from the card's `data-socialspec`, or fetches the item and finds its author's socialspec account as [RFC-11 describes for replies](https://github.com/bigwide-net/RFCs/blob/main/RFC-11-Mentions.md#replies): the item's own account, else the feed's if the feed has no `submissions`. If the account's domain has a mention endpoint in its `host-meta.json`, the publisher sends the mention there. This reaches the person, wherever they publish.
+1. **RFC-11, to the feed's or the author's endpoint.** If the card or link has an item address, the publisher reads the item's feed, unless it has a current copy, e.g. from the moment the user shared from it:
+   - If the feed declares a mention endpoint (`_mentions`, or an `atom:link` with the relation `https://bigwide.net/ns/mention` in RSS, see [RFC-11, In the feed](https://github.com/bigwide-net/RFCs/blob/main/RFC-11-Mentions.md#in-the-feed)), the publisher sends the mention there. This works for feeds on any domain, also without `host-meta.json`.
+   - Otherwise, it takes the author's account from the card's `data-socialspec`, or finds the item's author as [RFC-11 describes for replies](https://github.com/bigwide-net/RFCs/blob/main/RFC-11-Mentions.md#replies): the item's own account, else the feed's if the feed has no `submissions`. If the account's domain has a mention endpoint in its `host-meta.json`, the publisher sends the mention there. This reaches the person, wherever they publish.
 2. **Webmention, to the page.** Otherwise, it discovers the Webmention endpoint of the card's web page (`href` of `u-url`) as the [Webmention spec](https://www.w3.org/TR/webmention/#sender-discovers-receiver-webmention-endpoint) describes, with the HTTP `Link` header or a `link` or `a` element with `rel="webmention"`, and sends a classic webmention there. Many blogs accept them, e.g. WordPress with its Webmention plugin, and sites that use webmention.io.
 3. **Otherwise**, nobody can be told, and the publisher sends nothing.
 
 | Way | Endpoint | `source` | `target` |
 | --- | --- | --- | --- |
-| RFC-11 | `https://bigwide.net/ns/mention` link in the author's `host-meta.json` | the sharing post's item address | the item address of the card or link |
+| RFC-11 | the mention endpoint of the item's feed, else the `https://bigwide.net/ns/mention` link in the author's `host-meta.json` | the sharing post's item address | the item address of the card or link |
 | Webmention | the page's `rel="webmention"` endpoint | the sharing post's web page; if it has none, its item address | the web page of the card or link |
 
 - **Never the feed's submission endpoint.** A feed with RFC-4 `submissions` also announces its endpoint as `rel="webmention"`. Publishers don't send notifications there: a webmention whose source replies to an item of that feed is a submission, and the server would republish the share as a comment. Page discovery (way 2) may find the same endpoint, e.g. on the page of a group post; publishers skip an endpoint that equals the `submissions` `url` of the shared post's feed.
@@ -318,10 +320,10 @@ A webmention has only `source` and `target`. What it means follows from two thin
    | Endpoint | Found in | Receives | Result |
    | --- | --- | --- | --- |
    | RFC-4 submission endpoint | `_submissions.url`, `rm:submissions` of the target feed | Submissions only | Republished: a post, comment or reaction |
-   | RFC-11 mention endpoint | `https://bigwide.net/ns/mention` in the owner's `host-meta.json` | Notifications only | An inbox entry; nothing is published |
+   | RFC-11 mention endpoint | `_mentions` of the target feed (`atom:link rel="https://bigwide.net/ns/mention"` in RSS), or `https://bigwide.net/ns/mention` in the owner's `host-meta.json` | Notifications only | An inbox entry; nothing is published |
    | Page Webmention endpoint | `rel="webmention"` of an HTML page | Classic webmentions | Up to the site |
 
-   Publishers never send share, quote or link notifications to a submission endpoint, and RFC-11 senders never send mentions there. A domain's mention endpoint must not be the submission endpoint of any of its feeds (RFC-11), so the two never meet.
+   Publishers never send share, quote or link notifications to a submission endpoint, and RFC-11 senders never send mentions there. A mention endpoint, in `host-meta.json` or in a feed, must not be the submission endpoint of any of the domain's feeds (RFC-11), so the two never meet.
 
 2. **The target and the source say which kind.**
    - **At a submission endpoint** (RFC-4): a target without fragment is a new post in a group, a target with `#id` a comment, and a single emoji a reaction (RFC-16). A comment may contain a card, e.g. one that quotes the post it answers. It is still a comment: the endpoint decides.
@@ -366,7 +368,7 @@ In RSS, `<rm:shares count="12"/>` in the item (`rm:` = `https://rssmention.bigwi
 
 - **What counts.** The count is the number of **non-comment webmentions** of the post: the verified shares, quotes and links, through RFC-11 mentions or through webmentions to the post's page. Comments and other RFC-4 submissions don't count, and neither do replies and mentions by name. Shares, quotes and links count alike.
 - **Once per source.** Receivers keep one webmention per source and target (RFC-11, Webmention), so each sharing post counts once. A webmention that no longer verifies, e.g. after the sharing post was deleted and the sender notified again, removes it from the count.
-- **Who counts.** The receivers of the post's notifications: the RFC-11 receiver of the author's domain and the Webmention endpoint of the post's page. The system that writes the feed takes the count from them, e.g. when they are parts of the same PUPS server or blog engine, and writes it into the item.
+- **Who counts.** The receivers of the post's notifications: the RFC-11 receiver that the post's feed or the author's domain names, and the Webmention endpoint of the post's page. The system that writes the feed takes the count from them, e.g. when they are parts of the same PUPS server or blog engine, and writes it into the item.
 - **A snapshot**, like the comment counts of RFC-1 and the reactions of [RFC-16](https://github.com/bigwide-net/RFCs/blob/main/RFC-16-Reactions.md): written when it changes, and a hint for readers, not a promise. An item without shares has no `_shares`. Readers ignore values that are neither integers of at least 0 nor capped counts.
 - **Capped.** A publisher may stop counting at a limit, as [RFC-4 describes for all counts](https://github.com/bigwide-net/RFCs/blob/main/RFC-4-Feed-Submissions.md#capped-counts): `"_shares": { "count": "100+" }`, `<rm:shares count="100+"/>`. Once it has reached the limit, its receivers may stop accepting notifications for that post, and the count stays `N+`, also when sharing posts are deleted later.
 - **Posts in other feeds.** When the server only receives the notifications for a post that lives in a feed it doesn't write, e.g. an RFC-4 server that hosts a blog's comments, it puts the count on the **comment feed of the post**, as a feed-level `_shares`, or `<rm:shares>` in the channel, as [RFC-16 does with reactions](https://github.com/bigwide-net/RFCs/blob/main/RFC-16-Reactions.md#posts-in-other-feeds).
@@ -450,9 +452,9 @@ Cards are the same HTML in every format: in `content_html` in JSON Feed, in `<co
 - Fill cards from the feed item when the user shares from a feed, with its item address in `data-feed-href`. When you only have a web page, link only the page; don't search for its feed.
 - Download, resize and store the card image on your own host instead of linking the original.
 - Write the patterns exactly, with optional fields left out cleanly. Test them in a reader without support.
-- Set `inReplyTo` for shares and quotes in your own feed, not in comments and group posts, and leave out the `source-inreplyto` fallback for them.
+- Set `inReplyTo` for shares and quotes in your own feed, not in comments and group posts. A reply in your own feed is a share: start it with a share card of the answered post.
 - Give the author's account in `data-socialspec` when you know it.
-- Notify the authors of cards and plain links, first through RFC-11, otherwise through the page's Webmention endpoint, never through an RFC-4 submission endpoint.
+- Notify the authors of cards and plain links, first through RFC-11 (the endpoint the shared post's feed declares, else the one in its author's `host-meta.json`), otherwise through the page's Webmention endpoint, never through an RFC-4 submission endpoint.
 - Mark up post pages as `h-entry`, so that IndieWeb receivers recognize shares and quotes.
 - A card is a snapshot. Don't update it when the original changes, except to fix your own mistakes.
 
@@ -501,7 +503,7 @@ Tim shares Mara's post with a comment, in his JSON feed. Mara's post is the item
 
 1. **Readers without support** show Tim's post as a quote with Mara's image, the line *The Slow Web Journal · Mara Lindqvist · Dec 9, 2026*, the linked title and the summary, followed by Tim's comment. Readers that know `source:inReplyTo` add *In reply to The Slow Web Journal*.
 2. **Readers with support** show the share card of the design above, and open Mara's post from `feed.json#rss-moment` in the reader when the user taps it.
-3. **Notification.** Tim's publisher fetches `https://slowweb.example.org/feed.json`, finds the item `rss-moment` with `"accounts": { "socialspec": "@mara.example.net" }`, and the mention endpoint in `https://mara.example.net/.well-known/host-meta.json`. It sends:
+3. **Notification.** Tim's publisher has `https://slowweb.example.org/feed.json` from when Tim shared from it. If the feed declared a mention endpoint in `_mentions`, the publisher would send the mention there. It declares none, so the publisher finds the item `rss-moment` with `"accounts": { "socialspec": "@mara.example.net" }`, and the mention endpoint in `https://mara.example.net/.well-known/host-meta.json`. It sends:
 
    ```
    source=https://tim.example.com/feed.json#s-7Hq2Lx
@@ -519,8 +521,8 @@ If the Slow Web Journal had no feed item for the post, the card would have no `d
 - Write cards in the patterns of [Cards](#cards): a `blockquote` with `sharing-card` and `h-cite`, a `u-url` link to the web page, the item address in `data-feed-href` when known, and the optional fields left out cleanly.
 - Should store a resized copy of the card image on their own host, and link it in `u-photo`.
 - Mark shares with `u-repost-of`, quotes with `u-quotation-of` and an `e-content`; links with neither.
-- Should give posts in their own feed with a share or quote card `inReplyTo` for the same post, and no `source-inreplyto` fallback; don't use it for sharing in RFC-4 submissions.
-- Notify the author of each linked post, with or without a card, once, through RFC-11 if the post is a feed item whose author has a mention endpoint, else through the page's Webmention endpoint; never through an RFC-4 submission endpoint. Follow RFC-11's rules for timing, limits and self-mentions.
+- Should give posts in their own feed with a share or quote card `inReplyTo` for the same post, and write replies in their own feed as shares with a comment; don't use `inReplyTo` for sharing in RFC-4 submissions.
+- Notify the author of each linked post, with or without a card, once, through RFC-11 if the post is a feed item whose feed or author has a mention endpoint (the feed's first), else through the page's Webmention endpoint; never through an RFC-4 submission endpoint. Follow RFC-11's rules for timing, limits and self-mentions.
 
 **Readers that support this RFC**
 

@@ -150,7 +150,7 @@ An archive is a complete JSON Feed. A new archive gets a copy of the top-level f
 - `next_url` points to the next older archive.
 - `_archive` has `updates_url`, `number` and, in the newest archive, `next_index`, instead of the feed file's fields.
 - `items` holds the archive's items.
-- Fields that describe the live feed rather than its items are left out: `hubs`, RFC-4 `_submissions`, RFC-3 `_podcast.liveItems`. What an archive would say about them would only be true as long as it was not outdated.
+- Fields that describe the live feed rather than its items are left out: `hubs`, RFC-4 `_submissions`, RFC-11 `_mentions`, RFC-3 `_podcast.liveItems`. What an archive would say about them would only be true as long as it was not outdated.
 - `user_comment` may say that the file is an archive, e.g.: *This is an archive of https://tim.example.com/feed.json. New items appear in the feed at _archive.updates_url, older ones are in the archive at next_url.*
 
 Archives keep the fields they were created with. A writer may update them, but doesn't have to: readers take the title, icon, authors and other settings of the feed from the feed file.
@@ -239,7 +239,7 @@ A feed with archives whose newest archive has no `next_index` hasn't been number
 
 - **RFC-4 comments and RFC-11 mentions.** An author whose feed has archives uses the item's address as `source`. It never changes, so the receiver still finds the item when it checks an edit or a delete months later, without following the chain.
 - **Targets.** A comment or reply may name the answered item by its address in an archive or by the feed file's URL + `#id`. Receivers accept both.
-- **`_submissions`** is in the feed file only, and applies to all items of the feed and its archives. A receiver or reader that has an archive finds it at `updates_url`.
+- **`_submissions`** and RFC-11 **`_mentions`** are in the feed file only, and apply to all items of the feed and its archives. A receiver, sender or reader that has an archive finds them at `updates_url`.
 - **Post pages.** A site that shows every post on a page of its own can name the pages by index, e.g. `https://tim.example.com/p/feed/post/47` ([RFC-6, Post URLs](https://github.com/bigwide-net/RFCs/blob/main/RFC-6-Personal-Upload-Server.md#post-urls)), and find the item as described above.
 
 ## Security considerations

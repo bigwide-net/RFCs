@@ -11,7 +11,7 @@ This proposal lets the owner of a domain learn that someone mentioned them or re
 - **By name**: a post names the owner by their handle, e.g. *Great talk by @tim.example.com yesterday*.
 - **By reply**: a post or comment answers a post or comment of the owner, e.g. a comment on their blog post, or a reply to their comment in a discussion group.
 
-The system that publishes the post finds the endpoint in the mentioned domain's `host-meta.json` and sends it a [Webmention](https://www.w3.org/TR/webmention/). The receiving system fetches the post, checks that it really mentions or answers the owner, and puts it into the owner's inbox.
+The system that publishes the post finds the endpoint in the mentioned domain's `host-meta.json`, or, for a reply, in the feed of the answered item, and sends it a [Webmention](https://www.w3.org/TR/webmention/). The receiving system fetches the post, checks that it really mentions or answers the owner, and puts it into the owner's inbox.
 
 ```json
 {
@@ -67,6 +67,7 @@ How the owner sees their mentions is [Inbox Feeds (RFC-12)](https://github.com/b
 **New in this RFC.**
 
 - **The link relation `https://bigwide.net/ns/mention`** in `host-meta.json`. See [Discovery](#discovery).
+- **The mention endpoint of a feed**, `_mentions` in JSON Feed and the same link relation in RSS, for the mentions of its items. See [In the feed](#in-the-feed).
 - **Handles in text**: how a post names a domain, and how both sides find it. See [Handles](#handles).
 - **Domains and feed items as targets.** The target of a webmention is the domain itself, or the item that is answered. See [Target](#target).
 - **Who sends**: the publishing system, and for feed submissions the server that republishes them, never the author. See [Who sends](#who-sends).
@@ -83,7 +84,7 @@ How the owner sees their mentions is [Inbox Feeds (RFC-12)](https://github.com/b
 
 1. **Publish.** The sender publishes a post. It names `@tim.example.com` in its text, or answers an item whose author is `@tim.example.com`, or both.
 2. **Find the account.** For each handle in the text, the account is the handle. For a reply, it is the socialspec account of the item answered. See [Who is mentioned](#who-is-mentioned).
-3. **Discover.** The sender fetches `https://tim.example.com/.well-known/host-meta.json` and takes the link with the relation `https://bigwide.net/ns/mention`. Without one, the domain doesn't accept mentions, and the sender stops here.
+3. **Discover.** For a reply, the sender takes the mention endpoint that the answered item's feed declares, if it declares one. Otherwise it fetches `https://tim.example.com/.well-known/host-meta.json` and takes the link with the relation `https://bigwide.net/ns/mention`. Without one, the domain doesn't accept mentions, and the sender stops here.
 4. **Send.** The sender posts a webmention to the endpoint. `source` is the post. `target` is `https://tim.example.com/` for a mention by name, or the answered item (its feed URL + `#id`) for a reply.
 5. **Verify.** The receiver answers `202 Accepted`, then fetches the source and checks that it contains `@tim.example.com`, or that its `inReplyTo` is the target and the target is the owner's item.
 6. **Deliver.** The receiver adds the mention to the owner's inbox.
@@ -98,7 +99,7 @@ A handle is `@` followed by a host name, e.g. `@tim.example.com`. It names the w
 
 **Finding handles in text.** Senders and receivers find handles the same way:
 
-- **Where.** In the post's title and its text: the visible text of its HTML content, or its plain-text content if it has no HTML. Text inside `code` and `pre` doesn't count, and neither do attribute values, such as `href`. Link text counts, so `<a href="https://tim.example.com/">@tim.example.com</a>` is a handle.
+- **Where.** In the post's title and its text: the visible text of its HTML content, or its plain-text content if it has no HTML. Text inside `code` and `pre` doesn't count, and neither do attribute values, such as `href`. Link text counts, so `<a href="https://tim.example.com/">@tim.example.com</a>` is a handle. Cards of [Sharing and Linking (RFC-17)](https://github.com/bigwide-net/RFCs/blob/main/RFC-17-Sharing-and-Linking.md) (elements with the class `sharing-card`, with everything inside) don't count either: they show another author's post, and a reply or share would otherwise mention everyone that post names.
 - **Before the `@`**: the start of the text, whitespace, or a punctuation character other than `.`, `_`, `-`, `+`, `/` and `@`. That excludes e-mail addresses such as `tim@tim.example.com`.
 - **After the host**: the end of the text, whitespace, or a punctuation character other than `-`, `_`, `/` and `@`. A trailing `.` ends the handle when it isn't followed by a letter or digit, so *I did this thanks to @tim.example.com.* names `tim.example.com`. That excludes fediverse addresses such as `@tim@social.example`, and paths.
 - **Lists.** Handles separated by `,` or `;`, with or without spaces, are separate handles: `@tim.example.com,@alice.example.com` names both. So does a `/` directly between two handles: `@tim.example.com/@alice.example.com`. Everywhere else, a `/` after a handle makes it a path, and a `/` before an `@` an address in a URL, such as `https://social.example/@tim.example.com`.
@@ -123,6 +124,8 @@ The author is the item's socialspec account (`<source:account service="socialspe
 3. **Otherwise there is no one to notify**, and no reply mention is sent.
 
 To read the account, the sender fetches the feed in the target, unless it has a current copy, and finds the item as RFC-4 does, following archive pages if needed. A sender that publishes the answered item itself, such as an RFC-4 server answering an item in its own feeds, looks it up directly.
+
+**A feed with a mention endpoint.** If the target's feed declares a mention endpoint ([In the feed](#in-the-feed)), the sender sends the reply mention there, and needs neither an account nor `host-meta.json`. This also covers feeds with `submissions` whose posts are their owner's, such as a blog that takes comments: by declaring the endpoint, the feed says that the mentions of all its items go there. The sender still reads the item, for `notifyReplies` and to leave out replies to the post's own author.
 
 If the answered item says `notifyReplies: false`, there is no one to notify either. See [Opting out](#opting-out).
 
@@ -151,6 +154,13 @@ A post may mention several accounts, and may both answer and name the same one. 
 
 ## Discovery
 
+A mention endpoint is announced in two places:
+
+- **In `host-meta.json`**, for a domain: it receives the mentions by name of the domain, and replies to items whose author is the domain.
+- **In a feed**, for its items: it receives replies to them, and, with [RFC-17](https://github.com/bigwide-net/RFCs/blob/main/RFC-17-Sharing-and-Linking.md#notifying-the-author), shares, quotes and links. It lets feeds on domains without `host-meta.json` receive mentions, and saves senders a request, since they read the feed anyway. See [In the feed](#in-the-feed).
+
+### In host-meta.json
+
 The sender fetches `https://<host>/.well-known/host-meta.json` ([RFC 6415](https://www.rfc-editor.org/rfc/rfc6415), JSON form) and takes the first link whose `rel` is `https://bigwide.net/ns/mention`. Its `href` is the **mention endpoint**:
 
 ```json
@@ -170,6 +180,37 @@ The sender fetches `https://<host>/.well-known/host-meta.json` ([RFC 6415](https
 - **Placeholder.** The relation is a URI and needs no registration. **`https://bigwide.net/ns/mention` is a placeholder** until it has a permanent home.
 
 The link belongs to the owner, or to the system that runs their receiver. An app can't add it through an RFC-6 PUPS server unless the server's list of well-known paths allows the relation; the owner adds it, or the PUPS server for a receiver it runs itself.
+
+### In the feed
+
+A feed declares the mention endpoint for its items in JSON Feed with the extension `_mentions`, following JSON Feed's [extension rules](https://www.jsonfeed.org/version/1.1/#extensions-a-name-extensions-a):
+
+```json
+{
+  "version": "https://jsonfeed.org/version/1.1",
+  "title": "Tim Jansen",
+  "feed_url": "https://tim.example.com/feed.json",
+  "_mentions": {
+    "about": "https://github.com/bigwide-net/RFCs/blob/main/RFC-11-Mentions.md",
+    "url": "https://tim.example.com/pups/mention"
+  },
+  "items": []
+}
+```
+
+In RSS, with an `atom:link` in the channel, with the same relation as in `host-meta.json`:
+
+```xml
+<atom:link rel="https://bigwide.net/ns/mention" href="https://tim.example.com/pups/mention"/>
+```
+
+- **`url`** is the endpoint, an absolute `https` URL. Senders ignore a value that isn't one. `about` should be this document's URL, which is not its final location; readers ignore its value and recognize the extension by the name `_mentions` alone.
+- **The same endpoint.** If the feed's author has a mention endpoint in `host-meta.json`, the feed declares the same one. A feed whose domain has no `host-meta.json`, e.g. a blog on a host that doesn't let its users publish one, declares the endpoint of the system that receives its mentions, e.g. a comment server ([RFC-4](https://github.com/bigwide-net/RFCs/blob/main/RFC-4-Feed-Submissions.md)) or a hosted inbox.
+- **All items.** The endpoint receives the mentions of every item of the feed, also of the items in its archives. A feed therefore declares one only if its items are its owner's, as in a blog, a podcast or a photo feed, also when it takes comments. A feed with posts by many people, such as a discussion group, declares none, and **comment feeds never declare one**: replies to their items go to each item's author, found through the item's account ([Replies](#replies)).
+- **The feed file only.** Like RFC-4 `submissions`, the declaration is in the feed file, not in archives ([RFC-13](https://github.com/bigwide-net/RFCs/blob/main/RFC-13-JSON-Feed-Archives.md)). A sender whose target is in an archive takes it from the feed file at the archive's `_archive.updates_url`, if that is on the same host.
+- **Not a submission endpoint.** As in host-meta, the endpoint must not be the feed's RFC-4 `submissions` URL. Senders ignore a declaration that names it.
+- **First choice for items.** For a reply to an item of the feed, and for an RFC-17 share, quote or link of one, the sender uses the feed's endpoint, and looks up the author's account and `host-meta.json` only if the feed declares none. Mentions by name always go to the endpoint in `host-meta.json`: a handle names a domain, not a feed.
+- **A claim of the feed.** Anyone can publish a feed that names someone else's endpoint. The receiver verifies every mention as usual, so a wrong declaration only sends mentions that fail verification (see [Verifying a reply](#verifying-a-reply)).
 
 ## Sending
 
@@ -253,7 +294,7 @@ The target is a feed URL + `#id`, and two things must hold:
 
 1. **The post answers the target.** In a feed item, the value of `inReplyTo` equals the target. As in RFC-4, the RSS and JSON forms of the same feed count as the same target, and the fragment is compared after decoding. In an HTML page, the post contains a link to the target, or to the permalink of the target item (its `link` or `url`), preferably marked as `u-in-reply-to` or `rel="in-reply-to"`.
 2. **The target is the owner's item.** One of these:
-   - **On the owner's domain.** The target feed is on the owner's host, or is a feed the receiver knows the owner publishes, e.g. because the receiver is part of the owner's blog engine. The item exists in it.
+   - **On the owner's domain.** The target feed is on the owner's host, or is a feed the receiver knows the owner publishes, e.g. because the receiver is part of the owner's blog engine, or because the feed declares this receiver's endpoint as its mention endpoint ([In the feed](#in-the-feed)) and the receiver serves that feed. The item exists in it.
    - **Republished for the owner.** The target feed announces RFC-4 `submissions`, and the item carries the owner's handle as its socialspec account. This is how replies to the owner's comments in groups and on other blogs arrive: those comments live in the server's comment feeds, not on the owner's domain. An RFC-4 server republishes an account only after checking that it belongs to the author feed's host. The receiver fetches the target feed to check this (for a comment feed of a PUPS server, which carries no `submissions` itself, the feed file it belongs to, see [RFC-7 "Receiving comments"](https://github.com/bigwide-net/RFCs/blob/main/RFC-7-Feed-Publishing-with-PUPS.md#receiving-comments-rfc-4)), or relies on a record of the owner's own submission, e.g. the `pubUrl` an RFC-4 status page returned.
 
 ### Delivering
@@ -301,7 +342,7 @@ A browser-based sender may also send to an endpoint that doesn't answer with COR
 ## Relation to other specs
 
 - **Webmention.** This is a profile of Webmention. The request and the verification by fetching the source are the same. What differs: the endpoint is found in the mentioned domain's `host-meta.json`, not on the target page; the target is a domain or a feed item, not a page; the source may be a feed item. A domain may point its mention link to a generic Webmention receiver, which will accept mentions whose handle is linked to the domain's root (see [Writing handles](#handles)), and replies whose source links to the target.
-- **RFC-4.** Both use the same request, for different purposes and at different endpoints. An RFC-4 webmention goes to the endpoint in the target feed's `submissions`, and asks to have a comment published. A mention goes to the endpoint in `host-meta.json`, and asks for nothing but attention: it never publishes anything. RFC-4 servers send mentions for what they republish.
+- **RFC-4.** Both use the same request, for different purposes and at different endpoints. An RFC-4 webmention goes to the endpoint in the target feed's `submissions`, and asks to have a comment published. A mention goes to the endpoint in `host-meta.json` or in the target's feed (`_mentions`), and asks for nothing but attention: it never publishes anything. RFC-4 servers send mentions for what they republish.
 - **ActivityPub and Mastodon.** Fediverse mentions name `user@host`, are found through WebFinger and delivered as signed activities to an inbox. Here the handle names a whole domain, the endpoint is in `host-meta.json`, and the receiver checks the post instead of a signature.
 - **RFC-10.** Identity tokens prove that an app acts for a domain. A mention needs no such proof: the post itself is the proof, wherever it is published.
 
@@ -394,13 +435,13 @@ When Alice answers Bob, her client submits her comment to the group the same way
 - Send mentions only for posts they publish; for RFC-4 submissions, only as the server that republishes them, after acceptance and moderation, with the republished item as `source`. Never send mentions for an item in an author feed submitted under RFC-4.
 - Find handles as in [Handles](#handles), and reply authors as in [Replies](#replies). Notify each account at most once per post, never the post's own author, and at most about 20 accounts per post.
 - Send no reply mention for an answered item with `notifyReplies: false` ([Opting out](#opting-out)). As an RFC-4 server, store and republish the flag of submitted items.
-- Discover endpoints through `host-meta.json` only, over HTTPS, with caching; send nothing to domains without the link.
+- For replies, use the mention endpoint that the answered item's feed declares, if any. Otherwise, and for mentions by name, discover endpoints through `host-meta.json`, over HTTPS, with caching; send nothing to domains without the link.
 - Send `source` and `target` as defined, after the post is publicly visible, asynchronously. Retries are optional; if any, only for network errors, `5xx` and `429`, for at most a day.
 - After an edit, should notify accounts that only the new version mentions. Sending again to accounts notified before, and after deletes, is optional. Edits never raise the limit of about 20 accounts per post.
 
 **Receivers**
 
-- Publish the endpoint in `host-meta.json` with the relation `https://bigwide.net/ns/mention`.
+- Publish the endpoint in `host-meta.json` with the relation `https://bigwide.net/ns/mention`, and in the feeds whose items' mentions they receive, as `_mentions` or with an `atom:link` of the same relation; never in comment feeds.
 - Accept form-encoded webmentions, answer `400` for invalid requests and `202` otherwise, and send `Access-Control-Allow-Origin: *`.
 - Verify asynchronously by fetching the source: the handle for mentions by name; `inReplyTo` equal to the target, and the target being the owner's item, for replies. Accept RSS 2.0 and JSON Feed sources, and should accept HTML.
 - Keep one mention per source and target; update or remove it when a repeated webmention shows a change, a `404`, a `410` or a missing item. Accept that mentions may be stale.

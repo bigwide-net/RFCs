@@ -113,6 +113,8 @@ The namespace URI is `https://rssmention.bigwide.net/`. Readers should also acce
 
 **Discovery.** The endpoint is also announced the standard webmention way, so generic webmention senders find it: `<atom:link rel="webmention" href="…"/>` in RSS and an HTTP `Link: <…>; rel="webmention"` header where the server can send one. Usually the webmention link names the same endpoint as `url`. A server that takes classic webmentions, which generic senders send, at an endpoint of their own may name that one instead, and keep submissions apart from them. Clients send submissions to `url` only.
 
+**Mention endpoint.** A target feed whose posts are its owner's, such as a blog, may also declare an [RFC-11](https://github.com/bigwide-net/RFCs/blob/main/RFC-11-Mentions.md#in-the-feed) mention endpoint, `_mentions` in JSON Feed and `<atom:link rel="https://bigwide.net/ns/mention">` in RSS, where notifications about its posts go: replies from other feeds, and [RFC-17](https://github.com/bigwide-net/RFCs/blob/main/RFC-17-Sharing-and-Linking.md) shares, quotes and links. It is never the same as `url`. Comment feeds and group feeds don't declare one.
+
 ### Republishing
 
 `republish` says what happens to an accepted submission:
@@ -356,10 +358,7 @@ The server copies the title, the content (both HTML and, if given, Markdown), th
 
 The server copies no actions: neither the item's `_actions` nor the fallback HTML for them, the elements with the class `without-extension-actions` ([RFC-9](https://github.com/bigwide-net/RFCs/blob/main/RFC-9-Feed-Actions.md) "Fallback HTML"), which it removes from the content with everything they contain. They lead to the system the submission comes from, not to the target, and an owner who reviews the submission would take them for the server's own.
 
-The "In reply to …" line for readers without `inReplyTo` ([RFC-1](https://github.com/bigwide-net/RFCs/blob/main/RFC-1-Source-for-JSON-Feeds.md) "Fallback HTML") is the server's job, not the client's:
-
-- **Removed from the submission.** The server removes the elements with the class `without-extension-source-inreplyto` from the content, with everything they contain, before it checks the content and its length. Clients don't send the line, but a submitted post from its author's regular feed carries it there.
-- **Added to the comment.** When the server republishes a comment, it starts the comment's HTML with the line, after normalizing the content as Comment HTML, from the `inReplyTo` it republishes: `feedTitle` as the link text, and the answered post's or comment's `url` as the link where it has one, else the `inReplyTo` value. The line is not part of the comment, so no limit applies to it, and the Markdown gets none. A new post in a group answers no one and gets no line.
+**No "In reply to …" line and no card.** A republished comment carries only `inReplyTo`: readers show it in its thread, below what it answers, and the server adds nothing to its content ([RFC-1](https://github.com/bigwide-net/RFCs/blob/main/RFC-1-Source-for-JSON-Feeds.md) "Replies in readers without `inReplyTo`"). A reply in its author's regular feed starts with an RFC-17 share card of the answered post; submitted as it is, that card is content like any other, accepted only where the policy has `allowCards` ([RFC-17](https://github.com/bigwide-net/RFCs/blob/main/RFC-17-Sharing-and-Linking.md#comments-and-group-posts)). Clients therefore submit comments from comment feeds, as [Author feeds](#author-feeds) recommends, without a card.
 
 ## Response and status
 
