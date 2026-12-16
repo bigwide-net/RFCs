@@ -248,19 +248,17 @@ If the client or the redirect URI is invalid, the server shows an error page and
 
 The owner authenticates (see [Owner authentication](#owner-authentication)) and sees the consent screen:
 
-- **The app's real domain in large type**, the client host, with the logo, and the question whether the owner meant to log in with the app, named by its `client_name` (or the client host if it has none): "Did you mean to log in with “Downread”?". The name and logo are self-declared; the question lets the owner notice an app they didn't open, without suggesting that the app is suspicious.
+- **The app's real domain in large type**, the client host, with the logo, and the question whether the owner wants to log in with the app, named by its `client_name` and client host (or the client host alone if it has no name): "Do you want to log in with Downread (feeds.downread.com)?". The name and logo are self-declared, so the host always comes with them; the question lets the owner notice an app they didn't open, without suggesting that the app is suspicious. Unless the request is `identify` alone, a second question follows: "Give Downread (feeds.downread.com) access to your domain tim.example.com?".
 - A **"new app"** notice if this `client_id` has never been approved before.
 - A note that **the app runs on this computer** if the redirect URI is a loopback address.
-- The scopes in **at most five groups**, introduced with the client host ("app.example may then"), in this order:
-  1. **Identity**: "learn that you are tim.example.com". It is always shown and can't be unchecked, because every token response carries `me`. With `identify` alone the whole screen reads "Sign in to app.example as tim.example.com".
-  2. **App data**: "store its own data", for `write:/appdata/<client-host>/`.
-  3. **Feeds**: "manage your feeds", for `/feed.json`, `/feed/` and paths inside it, and `/.well-known/following.opml`.
-  4. **Profile**: "manage your profile", for all other well-known paths outside `/pups/private/`.
-  5. **Private data**: "read your private data" for `read:` scopes, or "manage your private data" if the request contains a `write:` scope, for paths in `/pups/private/`.
+- The scopes as **at most three options**, introduced with the client host ("app.example may then"), so that the screen stays short:
+  1. **Identity**: "learn that you are tim.example.com". It is always shown and can't be unchecked, because every token response carries `me`. With `identify` alone the screen has only this, as a sentence: "app.example will learn your domain, tim.example.com".
+  2. **Access**: "fully access tim.example.com", one checkbox for all path scopes.
+  3. **Identity tokens**: "authenticate you as tim.example.com on other sites", for `identity-tokens` ([RFC-10](RFC-10-Identity-Tokens.md)).
 
-  A group appears only if the request contains one of its scopes (identity always does). Feeds, profile and private data need step-up confirmation. The screen does not mark them with technical warnings such as "outside the app's own directory": the group names say what the app may do.
-- A checkbox per group, which grants or drops all of the group's scopes together, and Approve / Deny.
-- The details of each group in an **expandable section, collapsed by default**: each scope in plain words, e.g. "its own folder (`/appdata/app.example/`)", "your feed (`/feed.json`)" or "your profile (`/.well-known/about.md`)", and the link relations and properties the scopes allow in `host-meta.json`.
+  An option appears only if the request contains one of its scopes (identity always does). Paths outside the app's own folder need step-up confirmation. The screen does not mark them with technical warnings such as "outside the app's own directory".
+- A checkbox per option, which grants or drops all of its scopes together, and Approve / Deny.
+- The details of each option in an **expandable section, collapsed by default**. For access, the scopes are grouped there by what they are for: **app data** ("store its own data", `write:/appdata/<client-host>/`), **feeds** ("manage your feeds": `/feed.json`, `/feed/` and paths inside it, `/.well-known/following.opml`), **profile** ("manage your profile": all other well-known paths outside `/pups/private/`) and **private data** ("read non-public content" for `read:` scopes only, otherwise "manage non-public content": paths in `/pups/private/`). Each scope is named in plain words, e.g. "its own folder (`/appdata/app.example/`)", "your feed (`/feed.json`)" or "your profile (`/.well-known/about.md`)", followed by the link relations and properties the scopes allow in `host-meta.json`. The apps page lists a grant's permissions in the same groups.
 
 The approve form carries a CSRF token, and the page is served with `X-Frame-Options: DENY` and `Content-Security-Policy: frame-ancestors 'none'`. It is never CORS-enabled.
 
