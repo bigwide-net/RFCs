@@ -6,7 +6,7 @@ Latest version on GitHub: [RFC-9-Feed-Actions.md](https://github.com/bigwide-net
 
 ## Summary
 
-This proposal lets a JSON feed offer **actions**: things the user can do with an item, or with the feed itself, right in the reader. The feed describes a short list of **controls**: buttons, selects, text inputs and short texts, and **dialogs** with more of them. The reader draws them with its own widgets. When the user clicks a button, the reader sends a `POST` request to a URL that the feed names, with the values the user entered, and the response tells the reader what to show next.
+This proposal lets a JSON feed offer **actions**: things the user can do with an item, or with the feed itself, right in the reader. The feed describes a short list of **controls**: buttons, optionally with a menu of further choices, selects, text inputs and short texts, and **dialogs** with more of them. The reader draws them with its own widgets. When the user clicks a button, the reader sends a `POST` request to a URL that the feed names, with the values the user entered, and the response tells the reader what to show next.
 
 Everything lives in one extension object, `_actions`:
 
@@ -54,7 +54,7 @@ A control is a JSON object with a `type`:
 
 | Type | What it is | Sends a request |
 | --- | --- | --- |
-| `button` | A button, or an entry in a menu. | When clicked. |
+| `button` | A button, or an entry in a menu, optionally with `options`: a menu of further choices, each with its own action. | When clicked, or when the user picks one of its options. |
 | `select` | A choice from a fixed list, as a drop-down or radio buttons. | When the user picks a value, if it has an `action`. Otherwise it only provides a value to buttons. |
 | `input` | A single-line field for text, a number, a date or a date and time. | Never. It provides a value to buttons. |
 | `display` | A short text: an explanation, a heading, or a state such as "Accepted by Tim". | Never. |
@@ -85,14 +85,50 @@ All texts in controls are plain text. Readers never interpret them as HTML or Ma
 | `name` | string | Sent as `action` in the request body, so that one URL can serve several buttons. See [Names](#names). |
 | `style` | string | `major`, `minor` (the default) or `menu`. |
 | `confirm` | string | Plain text, at most 200 characters. If present, the reader asks the user to confirm with this question before it sends the request: "Block this user? They can't post or comment anymore." Only used with `action`. |
+| `options` | array | Further choices in a menu attached to the button, each with its own label and action. See [Button options](#button-options). |
 
-A button needs an `action` or a `dialog`, not both; a reader ignores a button with both, and one with neither, except in a dialog, where a button with neither closes the dialog (*Cancel*).
+A button needs an `action` or a `dialog`, not both; a reader ignores a button with both. A button with neither is ignored too, with two exceptions: with `options`, it opens their menu (see [Button options](#button-options)), and in a dialog, a button with neither and without `options` closes the dialog (*Cancel*).
 
 | Style | Typical presentation |
 | --- | --- |
 | `major` | A prominent button, for the action the user most likely wants. |
 | `minor` | An ordinary, less prominent button. |
 | `menu` | An entry in a menu of further actions (the "⋯" menu), for rare or destructive actions. |
+
+#### Button options
+
+Some actions come in variants: *Mark all read*, or only what is older than a day, a week or a month; *Snooze* for an hour or until tomorrow; *Accept*, or accept and pin. `options` puts the variants into a menu attached to the button, so that they take the room of one button:
+
+```json
+{ "type": "button", "label": "Mark all read", "name": "all",
+  "action": "https://api.example.com/api/read?key=7f3c9a",
+  "options": [
+    { "label": "Older than one day", "name": "day" },
+    { "label": "Older than one week", "name": "week" },
+    { "label": "Older than one month", "name": "month" }
+  ] }
+```
+
+Each option is an object with these fields:
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `label` | string | **Required.** The option's text, at most 100 characters. |
+| `action` | URL template | Where the reader sends the `POST` when the user picks the option. |
+| `dialog` | string | The name of a dialog template that picking the option opens. |
+| `name` | string | Sent as `action` in the request body instead of the button's `name`. See [Names](#names). |
+| `confirm` | string | As for buttons, for this option. The button's `confirm` doesn't apply to its options. |
+| `state` | string | `show` (the default), `disabled` or `hidden`, for this option alone. |
+
+- **Its own action, or the button's.** An option with an `action` or a `dialog` uses it. An option with neither uses the button's `action` or `dialog`, so that variants of one action can share a URL and differ by `name`, as above. A reader ignores an option with both, and one with neither whose button has neither.
+- **With and without a main action.** If the button has an `action` or a `dialog`, readers show a split button: the main part performs the button's action, a small arrow next to it opens the menu with the options. If it has neither, the whole button opens the menu, and only the options perform actions. Readers may also add the button's own action as the first entry of the menu, e.g. on a small screen.
+- **What is sent.** An option sends what its button would send: the values of the button's group (see [What is sent](#what-is-sent)), with the same variables for the URL template. The body's `action` is the option's `name`, and absent if the option has none, even if the button has one. Options that share their button's URL need names, or the server can't tell them apart.
+- **State.** A disabled button disables all its options, and a hidden one hides them. A button whose options are all hidden is shown like a button without options; disabled options are shown in the menu, but can't be picked. A button without an action of its own whose options are all hidden or ignored is ignored.
+- **Limits.** At most 20 options, shown in their order. Options have no `options`, `style`, `group` or `helpText` of their own: they inherit the button's group, and readers show them as entries of the menu.
+- **In menus and dialogs.** For a button of the style `menu`, readers show the options as a submenu of its entry, or as entries of their own right after it. In a dialog, options can't open dialogs either: readers ignore an option's `dialog` there, and an option that would use its button's `dialog`.
+- **Templates.** An entry that uses a template can replace `options`, as a whole, like any other field. An option itself has no `template`.
+
+Readers that don't know `options` show the button with its own action, and ignore a button that has none. A publisher who wants every reader to show something gives the button an `action`.
 
 ### Selects
 
@@ -181,7 +217,7 @@ A button opens it with `"dialog": "reject"` instead of an `action`, a select whe
 
 - **Only in `templates`.** A control of the type `dialog` in an `actions` list is ignored, and so is a `dialog` that names no dialog template. Entries can't change a dialog's fields: an item that needs another dialog names another template.
 - **Showing it.** The reader shows the dialog modally, over the item, with its title and its controls, laid out like an item's controls ([Order](#order), [Groups](#groups)). The user can always close it without sending anything, e.g. with Escape or a close button. Inputs start with their `value`, or empty, each time the dialog opens.
-- **Its controls** work as in an item, with these differences: a button with neither `action` nor `dialog` closes the dialog without sending anything (*Cancel*); controls in a dialog can't open dialogs (readers ignore their `dialog`); `menu` buttons are shown like `minor` ones.
+- **Its controls** work as in an item, with these differences: a button with neither `action` nor `dialog` nor `options` closes the dialog without sending anything (*Cancel*); controls in a dialog can't open dialogs (readers ignore their `dialog`); `menu` buttons are shown like `minor` ones.
 - **What is sent.** A button or select in the dialog sends the values of its group in the dialog, and also the values that the control that opened the dialog would have sent: those of its group in the item, including its own value if it is a select. If both have a value of the same name, the dialog's is sent. `id` is the item's, `action` the name of the control in the dialog.
 - **The response** closes the dialog and applies to the item as for any action, unless it has a `dialog` field (see [Response](#response)), which keeps a dialog open, e.g. to show an error next to the field.
 - **Feed actions** can open dialogs too. Their dialogs' URLs must not contain `{id}` either.
@@ -282,17 +318,17 @@ Here *Reject* sends the reason, and *Accept* sends nothing, because the reason i
 
 ## Performing an action
 
-When the user clicks a button, or picks a value in a select with an `action`, the reader, after asking for confirmation if the control has `confirm`, sends a `POST` request to the control's URL. Only controls that are shown and enabled can be triggered.
+When the user clicks a button, picks one of a button's options, or picks a value in a select with an `action`, the reader, after asking for confirmation if the control has `confirm`, sends a `POST` request to the control's URL. Only controls that are shown and enabled can be triggered.
 
 ### Names
 
-`name` gives an input or a select a name under which its value is sent. A button's `name` identifies the button itself. Names consist of lower-case ASCII letters, digits and `_`, are at most 64 characters long, and must not be `id`, which is reserved for the item's id.
+`name` gives an input or a select a name under which its value is sent. A button's `name` identifies the button itself, and an option's `name` the option. Names consist of lower-case ASCII letters, digits and `_`, are at most 64 characters long, and must not be `id`, which is reserved for the item's id.
 
 Names must be unique within a group. If two controls in a group share a name, readers use the first and ignore the name of the others. The same name may appear in different groups: two groups can each have an input named `comment`.
 
 ### What is sent
 
-A triggered button or select sends the values of every named input and select **in its own group** that is not disabled, including its own value if it is a select. Controls without a `group` count as one group, so in an item without any groups, every button sends every value. The name of the group is never sent.
+A triggered button, option or select sends the values of every named input and select **in its own group** that is not disabled, including its own value if it is a select. Controls without a `group` count as one group, so in an item without any groups, every button sends every value. The name of the group is never sent.
 
 An empty input, and a select with nothing selected, send `null` in the body and an empty string in the URL.
 
@@ -322,7 +358,7 @@ The body is a JSON object:
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `id` | string | The item's `id`. Absent for feed actions. |
-| `action` | string | The `name` of the button or select that was triggered. Absent if it has none. |
+| `action` | string | The `name` of the button, option or select that was triggered. Absent if it has none. |
 | `values` | object | The values that are sent, by name, see [What is sent](#what-is-sent). Absent if there are none. |
 
 ```http
@@ -479,7 +515,7 @@ Readers without action support don't know `_actions`, and would show the item wi
 </p>
 ```
 
-- A reader **supports `actions`** when it shows item controls of all four types and dialogs, and performs actions as this RFC describes, including replacing the content from a response. A reader that supports only some types must keep the fallback.
+- A reader **supports `actions`** when it shows item controls of all four types, button options and dialogs, and performs actions as this RFC describes, including replacing the content from a response. A reader that supports only some types must keep the fallback.
 - A reader that supports `actions` removes the fallback, even for an item whose controls are all hidden or disabled. The only exception is an item whose controls it doesn't show because one of them has `identity` and the reader doesn't support RFC-10 (see [Acting as the user on other servers](#acting-as-the-user-on-other-servers)): it keeps the fallback.
 - Feed actions have no fallback: JSON Feed has no HTML for the feed itself. Publishers mention the page for feed actions in the feed's `description` or on the `home_page_url`, if they matter.
 - A link in the fallback must not perform the action itself (e.g. `GET /accept/42`): link checkers, previews and mail scanners follow links. It should lead to a page where the user confirms.
@@ -491,6 +527,7 @@ Readers without action support don't know `_actions`, and would show the item wi
 - Always add fallback HTML to items with actions, unless every subscriber is known to use a reader that supports them.
 - Keep labels short. Readers may truncate them, and on a phone three buttons share one line.
 - Put destructive actions (*Block user*, *Delete*) into the `menu` style, and give them `confirm`.
+- Use button `options` for variants of one action (*Mark all read* / *Older than one week*), rather than a row of similar buttons.
 - Keep the item's controls few. Ask for what only some actions need, like the reason for a rejection, in a dialog, and show details like an item's origin as `fine` text.
 - Use groups whenever an item has more than one button, so that each button sends only the values that belong to it.
 - Check every value on the server. Readers check `inputType` and `maxLength`, but anyone can send a request by hand. Report problems with `errorMessage` on the field.
@@ -719,6 +756,31 @@ If the name is taken, the server answers with status `409` and the same controls
   ]
 }
 ```
+
+### Mark as read
+
+A feed of notifications has a feed action that marks them as read: all of them with one click, or only the older ones from the button's menu. All variants share one URL, and the server tells them apart by `name`:
+
+```json
+"_actions": {
+  "about": "https://github.com/bigwide-net/RFCs/blob/main/RFC-9-Feed-Actions.md",
+  "actions": [
+    {
+      "type": "button",
+      "label": "Mark all read",
+      "name": "all",
+      "action": "https://notify.example.com/read?key=k29d1e",
+      "options": [
+        { "label": "Older than one day", "name": "day" },
+        { "label": "Older than one week", "name": "week" },
+        { "label": "Older than one month", "name": "month" }
+      ]
+    }
+  ]
+}
+```
+
+The reader shows *Mark all read* with an arrow next to it. The user opens the menu and picks *Older than one week*; the reader sends `{"action": "week"}` to `https://notify.example.com/read?key=k29d1e`, and the server answers with a `message` such as "12 notifications marked as read". It leaves the marked notifications out of the next version of the feed.
 
 ## Open questions
 
