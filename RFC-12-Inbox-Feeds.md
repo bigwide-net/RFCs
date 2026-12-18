@@ -180,6 +180,7 @@ Every item is one incoming thing. It has the usual JSON Feed fields, and an `_in
 | `_inbox.source` | **Required.** The post: the `source` of the RFC-11 mention or of the RFC-4 submission, e.g. a feed URL + `#id`. |
 | `_inbox.target` | **Required.** What it mentions, answers or was submitted to: the `target` of the mention or submission. |
 | `_inbox.postDate` | The post's own publication date, if known. |
+| `_inbox.via` | For a forwarded mention ([RFC-11 "Forwarded mentions"](https://github.com/bigwide-net/RFCs/blob/main/RFC-11-Mentions.md#forwarded-mentions)): the root URL of the domain that forwarded it, e.g. `https://acme.example.org/`. The mention is then about that domain, not the owner: `target` is the forwarding domain's root or item. |
 
 Readers ignore fields they don't know and values of the wrong type. Items with a `type` they don't know are shown like ordinary feed items.
 
@@ -234,7 +235,7 @@ The reader sends the token only to `storage_base`, as RFC-6 requires for access 
 
 **What each item shows.**
 
-- **`mention`**: the author, the post's title and text, and *mentioned you*.
+- **`mention`**: the author, the post's title and text, and *mentioned you*. With `via`, *mentioned @acme.example.org* and *via acme.example.org*; for `reply`, the same: *replied to a post of acme.example.org*.
 - **`reply`**: the author, the reply, and the item that it answers, e.g. *replied to your comment "Agreed, but discovery is hard."*. The reader may fetch `target`, a feed URL + `#id`, to show it.
 - **`submission`**: the author, the full text, where it was submitted (`target`), and the item's actions.
 

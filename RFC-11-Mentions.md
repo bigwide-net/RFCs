@@ -31,7 +31,7 @@ source=https%3A%2F%2Falice.example.com%2Ffeed.json%23p-81&target=https%3A%2F%2Ft
 
 This is the original purpose of Webmention, applied to feeds. Nothing is republished or published at all: a mention is a notification, not a submission. Comments and group posts are [Feed Submissions (RFC-4)](https://github.com/bigwide-net/RFCs/blob/main/RFC-4-Feed-Submissions.md); this RFC only tells the people they mention or answer.
 
-How the owner sees their mentions is [Inbox Feeds (RFC-12)](https://github.com/bigwide-net/RFCs/blob/main/RFC-12-Inbox-Feeds.md): the receiver writes them into a private feed on the owner's PUPS server, at a fixed path where the owner's reader finds it.
+How the owner sees their mentions is [Inbox Feeds (RFC-12)](https://github.com/bigwide-net/RFCs/blob/main/RFC-12-Inbox-Feeds.md): the receiver writes them into a private feed on the owner's PUPS server, at a fixed path where the owner's reader finds it. A domain without an inbox of its own, such as an organization's, can forward its mentions to the accounts of its people ([Forwarded mentions](#forwarded-mentions)).
 
 **Why now.** RFC-4 brings conversations into feeds, but the participants don't learn about them. Someone who comments on a post in a group must check the group's comment feeds to see whether anyone answered. A blogger who is named in another blog learns about it by chance. Every social network solves this with notifications, and the RSS universe has nothing comparable. Webmention was designed for exactly this, but it notifies web pages, not people: its sender looks for the endpoint on the page that it links to. A handle names a domain, and a reply answers an item in a feed, often in a feed that isn't on the owner's domain at all, like a group's comment feed. Neither has a page to discover an endpoint on. The owner's domain does have `host-meta.json`, which [RFC-6](https://github.com/bigwide-net/RFCs/blob/main/RFC-6-Personal-Upload-Server.md) already uses as the domain's index.
 
@@ -274,7 +274,7 @@ The receiver does the cheap checks synchronously:
 - A target without a fragment is the root URL of a domain that this endpoint serves.
 - A target with a fragment is not rejected at this point, since only fetching shows whose item it is.
 
-If a check fails, it answers `400` with a JSON body with a `message`. Otherwise, it answers `202 Accepted` and verifies the mention asynchronously. It may answer `429` to senders that send too much. The sender learns nothing about the result: a mention that doesn't verify simply doesn't reach the inbox.
+A webmention with a `via` parameter is a forwarded mention, checked as described in [Forwarded mentions](#forwarded-mentions). If a check fails, it answers `400` with a JSON body with a `message`. Otherwise, it answers `202 Accepted` and verifies the mention asynchronously. It may answer `429` to senders that send too much. The sender learns nothing about the result: a mention that doesn't verify simply doesn't reach the inbox.
 
 ### Fetching the source
 
@@ -313,7 +313,47 @@ The receiver keeps one mention per source and target. A repeated webmention for 
 
 Senders need not send again after edits and deletes, so a stored mention may be stale. That is acceptable. A receiver may check the source again, for example when the owner opens the mention, but doesn't have to.
 
-## CORS
+## Forwarded mentions
+
+A domain that isn't a person, such as an organization or a publication, often has no inbox of its own: the people who work for it should get its mentions. Its receiver can forward them to their accounts. The forwarder doesn't verify anything itself; each recipient verifies the mention as the forwarder's own receiver would have.
+
+### The request
+
+The forwarder sends the webmention it received to the recipient's mention endpoint, found in the recipient's `host-meta.json` as in [Discovery](#discovery), with the same `source` and `target` and one more parameter:
+
+```
+POST https://alice.example.net/pups/mention
+Content-Type: application/x-www-form-urlencoded
+
+source=https%3A%2F%2Fbob.example%2Ffeed.json%23p17&target=https%3A%2F%2Facme.example.org%2F&via=https%3A%2F%2Facme.example.org%2F
+```
+
+`via` is the root URL of the domain whose mention it is, normalized as the root URL in [Target](#target). It is always the forwarding domain: forwarding names the domain, not the system that runs its receiver.
+
+### Allowed senders
+
+**A recipient accepts forwarded mentions only from the domains in its list of allowed senders**, which its owner keeps. Without the list, anyone could make a receiver fetch arbitrary sources and fill its inbox with mentions of strangers. On a PUPS server the list is `/pups/private/mention-senders.json` ([RFC-6](https://github.com/bigwide-net/RFCs/blob/main/RFC-6-Personal-Upload-Server.md)); other receivers keep it as they like.
+
+### Receiving
+
+The receiver handles a webmention with `via` like this:
+
+1. **Synchronously:** `via` is `https://<host>/` and `<host>` is in the list of allowed senders. Otherwise it answers `403` with `{"error": "sender_not_allowed", "message": …}` and queues nothing. The other cheap checks of [Response](#response) apply, with `via`'s host in place of the owner's: a target without a fragment must be `via` itself.
+2. **The target belongs to `via`:** it is `via`, or an item of a feed.
+3. **It verifies the mention as `via`'s receiver would:** a mention by name names `@<host of via>`; a reply answers an item that is `via`'s by the rules of [Verifying a reply](#verifying-a-reply), with `via`'s host as the owner's host, and the feeds that `via`'s `host-meta.json` lists ([RFC-15](https://github.com/bigwide-net/RFCs/blob/main/RFC-15-Site-Profiles.md)) counting as published on it.
+4. **It delivers** as in [Delivering](#delivering), with `via` recorded, so that the inbox shows *Bob mentioned @acme.example.org*, *via acme.example.org*. RFC-12 items carry it as `_inbox.via`.
+
+Repeated forwards update or remove the mention, as repeated webmentions do. A mention forwarded by two domains is two mentions, one per `via`.
+
+**Forwarding is one hop.** A forwarder never forwards a webmention that arrived with `via`; it answers it as a receiver, or with `400` if it accepts no forwarded mentions.
+
+### Forwarding
+
+- **When.** The forwarder forwards every webmention that its rules route to a recipient, after its own cheap checks, including repeated ones, since that is how edits and deletes reach the recipients. It need not fetch the source.
+- **Answers.** `202` means delivered to the receiver. After a network error, a `5xx` or a `429`, the forwarder may retry as in [When](#when). `403` with `sender_not_allowed` means the recipient no longer accepts it: the forwarder stops forwarding to it until a probe succeeds. Other answers are failures, not retried.
+- **Testing a recipient.** Before it adds a recipient, the forwarder should send a probe: a forwarded mention whose `target` and `via` are its domain's root URL, and whose `source` is a URL of its own that serves an empty JSON Feed. `202` shows that the recipient accepts forwarded mentions from the domain; `403 sender_not_allowed` that the owner hasn't added it yet; other answers that the receiver doesn't support forwarding. The probe never verifies, so nothing reaches the inbox.
+- **Limits.** Forwarding turns one webmention into one per recipient. A forwarder limits the webmentions it takes per source host and in total, as a receiver does.
+
 
 A sender may run in the browser, such as an app that publishes the owner's feed through PUPS. Mention endpoints should therefore answer with `Access-Control-Allow-Origin: *`. A form-encoded `POST` needs no preflight; an endpoint that accepts JSON bodies also answers the `OPTIONS` preflight.
 
@@ -330,6 +370,8 @@ A browser-based sender may also send to an endpoint that doesn't answer with COR
 **Amplification.** A post with many handles makes its sender contact many domains, and a single mention makes the receiver fetch a source. Senders limit the accounts per post, receivers verify one mention at a time per source host and limit how often they fetch from one host. Senders cache discovery, so a domain that is named often isn't flooded with requests for `host-meta.json`.
 
 **Spam.** Mentions cost nothing to send, and anyone can publish a post that names a domain. Receivers may filter, rate-limit or require that the author is someone the owner follows. That is the inbox's business; this RFC only guarantees that every mention points to a real, public post.
+
+**Forwarded mentions.** A forwarder can only make a recipient fetch a source, as any sender can; it can't vouch for the mention, which the recipient verifies itself. The list of allowed senders keeps strangers from forwarding at all, and the synchronous `403` lets a forwarder learn about a removed sender at once. A forwarder relays to the accounts its owner chose, so it should limit what it forwards, or it multiplies a flood of webmentions.
 
 **Republished items.** A reply to a republished comment is accepted on the word of the server that republished it: a feed that pretends to be an RFC-4 server could claim that an item is the owner's. The worst outcome is a reply in the inbox to an item that isn't the owner's, which the inbox shows with its real target. Receivers that want certainty accept only replies to items on the owner's domain, or to submissions they have a record of.
 
@@ -447,6 +489,13 @@ When Alice answers Bob, her client submits her comment to the group the same way
 - Keep one mention per source and target; update or remove it when a repeated webmention shows a change, a `404`, a `410` or a missing item. Accept that mentions may be stale.
 - Fetch with limits, refuse private addresses, and limit the rate per source host.
 - Show the post without its actions: leave out `_actions` and the [RFC-9](https://github.com/bigwide-net/RFCs/blob/main/RFC-9-Feed-Actions.md) fallback HTML (`class="without-extension-actions"`) from the content or excerpt. They belong to the system the post comes from.
+- Answer webmentions with `via` with `403 sender_not_allowed`, synchronously, unless `via`'s host is in the owner's list of allowed senders; verify accepted ones as `via`'s receiver would, and record `via` with the mention. Receivers that take no forwarded mentions answer `400` or `403`.
+
+**Forwarders**
+
+- Forward only webmentions that passed their own cheap checks, with the same `source` and `target` and `via` set to their domain's root URL; never forward a webmention that arrived with `via`.
+- Stop forwarding to a recipient that answers `403 sender_not_allowed`, until a probe succeeds. Retry only network errors, `5xx` and `429`, for at most a day.
+- Limit the webmentions taken per source host and in total.
 
 ## Open questions
 
@@ -454,4 +503,4 @@ When Alice answers Bob, her client submits her comment to the group the same way
 - **Fallback to Webmention discovery.** Should senders, for domains without the link, fall back to standard Webmention discovery on `https://<host>/` or on the answered item's page? That would reach many existing sites, but notify pages, not people.
 - **Permalinks as `inReplyTo`.** rss.chat and others reply to permalinks, not to feed items. Should senders find the author of an HTML page, e.g. through its `h-entry` or a `source:account` in the feed that contains it, and send reply mentions for those too?
 - **Proving the sender.** Should a sender be able to attach an identity token (RFC-10), so that a receiver can filter by the sending domain before it fetches anything?
-- **Mentions of groups.** Should a group handle, e.g. `@twowavesandadot.blog`, notify the group's moderators, or its members?
+- **Mentions of groups.** Should a group handle, e.g. `@twowavesandadot.blog`, notify the group's moderators, or its members? A group's receiver can do either with [Forwarded mentions](#forwarded-mentions), sending each mention to the accounts it chooses; whether groups should do so by default is open.
