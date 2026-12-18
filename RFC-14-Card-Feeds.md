@@ -47,11 +47,13 @@ On the feed (not on items):
 ```json
 "_cards": {
   "about": "https://github.com/bigwide-net/RFCs/blob/main/RFC-14-Card-Feeds.md",
-  "layout": "cards"
+  "layout": "cards",
+  "orientation": "portrait"
 }
 ```
 
 - `layout` is `"cards"` for a feed that is meant to be shown as cards, or `"list"` for a feed that must not be: readers show it as a regular feed, even if it looks like a card feed. Readers ignore other values, and `_cards` without `layout`.
+- `orientation` is optional: `"portrait"` or `"landscape"`, the orientation that the feed's media are made for, see [What the hint means](#what-the-hint-means). Readers ignore it without `layout: "cards"`, and ignore other values.
 - `about` should be this document's URL. **This is not its final location**: the URL will change once the spec has a permanent home. Readers must therefore **ignore the value of `about`**: they recognize the extension by the name `_cards` alone.
 - For a feed with [RFC-13](https://github.com/bigwide-net/RFCs/blob/main/RFC-13-JSON-Feed-Archives.md) archives, readers take the hint from the feed file, like the feed's other settings.
 
@@ -64,17 +66,31 @@ In the `<channel>`, with the namespace `https://bigwide.net/ns/cards`, usually w
 <channel>
   …
   <cards:layout>cards</cards:layout>
+  <cards:orientation>portrait</cards:orientation>
 </channel>
 </rss>
 ```
 
 The values are the same as in JSON Feed. Readers match the namespace by URI, not by prefix, and ignore other values.
 
+### In host-meta.json
+
+A site that lists its feeds in its `host-meta.json` ([Site Profiles, RFC-15](https://github.com/bigwide-net/RFCs/blob/main/RFC-15-Site-Profiles.md#feeds)) repeats the hint there, as the link properties `https://bigwide.net/ns/layout` and `https://bigwide.net/ns/orientation`, with the same values:
+
+```json
+{ "rel": "https://bigwide.net/ns/feed", "type": "application/feed+json", "href": "https://sam.example/feed/clips.json",
+  "titles": { "default": "Clips" },
+  "properties": { "https://bigwide.net/ns/layout": "cards", "https://bigwide.net/ns/orientation": "portrait" } }
+```
+
+This lets a reader show a profile's card feeds as cards, e.g. as a grid of the right shape, before it has loaded them. Once it has the feed, the feed's own hint counts. Readers without card views ignore the properties, as they ignore `_cards`, and show the feed as a regular feed.
+
 ### What the hint means
 
 - **`cards` is a hint.** A reader may still show the feed as a regular feed, e.g. if it has no card views. Readers may also analyze feeds without the hint and show them as cards; the hint is for the feeds such an analysis would miss or get wrong.
 - **`list` is a decision.** The publisher doesn't want the feed shown as cards. Readers show it as a regular feed. Its items still use [Multimedia](#multimedia), e.g. as galleries.
 - **Mixed feeds are regular feeds.** A feed without the hint that mixes items with media and articles, such as a blog with an occasional photo series, is shown as a regular feed, without the card views. Readers that analyze feeds choose cards only when nearly all items look like cards.
+- **Orientation.** `portrait` says that the feed's media are mostly made for a phone held upright (9:16 videos, 4:5 or 3:4 photos), `landscape` that they are mostly made for a wide screen (16:9 videos, 3:2 or 4:3 photos). Readers use it to lay out the feed before they know its media: the shape of the grid cells and of the media area in the list, and on a wide screen, whether full-screen cards are a centered column (`portrait`) or fill the width (`landscape`). It is only a default. Each medium is still chosen and fitted as in [Choosing an alternate](#choosing-an-alternate), and items may have media of the other orientation. Without `orientation`, readers decide by themselves, e.g. from the first items.
 - **No preferred mode.** The hint doesn't say whether to show the feed full-screen or as a list ([Showing card feeds](#showing-card-feeds)). That is up to the reader and its user.
 - **The user decides.** For feeds with `cards` or without the hint, readers should let the user switch between the card views and the regular view.
 
@@ -305,7 +321,7 @@ An item without media is a **text card**:
 
 Like TikTok: one card fills the screen, and the user scrolls vertically from card to card, one at a time.
 
-- **The medium** fills the screen, chosen and fitted as described in [Choosing an alternate](#choosing-an-alternate).
+- **The medium** fills the screen, chosen and fitted as described in [Choosing an alternate](#choosing-an-alternate). On a screen wider than tall, a feed whose `orientation` is `portrait` is shown as a column in the middle, about as wide as a phone screen would be at that height.
 - **At the bottom**, over the medium: the author's avatar, if there is one, and the account name; below, the first one or two lines of the title and text. A tap expands the text, which then scrolls.
 - **On the right**, a vertical row of buttons: the comment count, if the item has comments, and a "more" button that opens a sheet with the item's actions.
 
@@ -318,7 +334,7 @@ Like posts in a regular reader: the cards one below the other, each with its hea
 The grid shows many items at once, as thumbnails: for search results, a profile, or wherever the user picks an item rather than reads them. It is not for viewing the content itself.
 
 - **Layout.** Three thumbnails per row on phones, more on wider screens, by the space available.
-- **Thumbnails** are the items' thumbnails ([JSON Feed](#json-feed-1), [RSS](#rss-1)), chosen for the cell as in [Choosing an alternate](#choosing-an-alternate) and cropped to fill it. All cells have the same aspect ratio, which is up to the reader; we recommend **3:4** (portrait).
+- **Thumbnails** are the items' thumbnails ([JSON Feed](#json-feed-1), [RSS](#rss-1)), chosen for the cell as in [Choosing an alternate](#choosing-an-alternate) and cropped to fill it. All cells have the same aspect ratio, which is up to the reader; we recommend **3:4** (portrait), and **4:3** for a feed whose `orientation` is `landscape`.
 - **Icons** in a corner tell videos, audio clips and items with several media apart.
 - **Text cards** show the beginning of their text, small.
 - **A tap** opens the item in full-screen mode, from where the user can scroll on.
@@ -328,6 +344,7 @@ The grid shows many items at once, as thumbnails: for search results, a profile,
 | JSON Feed | RSS |
 | --- | --- |
 | feed `_cards.layout` | `<cards:layout>` in `<channel>` |
+| feed `_cards.orientation` | `<cards:orientation>` in `<channel>` |
 | media attachments with the same `title` | one `<media:group>`; a single attachment may also be a `<media:content>` directly in the item |
 | the first attachment of a medium | `isDefault="true"`, or the first `<media:content>` |
 | an image attachment in a medium with a video or audio | `<media:thumbnail>` in the group |
@@ -372,7 +389,7 @@ A converter from RSS to JSON Feed needs a title for each group: the group's `<me
   "feed_url": "https://example.com/feed.json",
   "icon": "https://example.com/avatar-512.jpg",
   "authors": [{ "name": "Sam", "avatar": "https://example.com/avatar-128.jpg" }],
-  "_cards": { "about": "https://github.com/bigwide-net/RFCs/blob/main/RFC-14-Card-Feeds.md", "layout": "cards" },
+  "_cards": { "about": "https://github.com/bigwide-net/RFCs/blob/main/RFC-14-Card-Feeds.md", "layout": "cards", "orientation": "portrait" },
   "items": [
     {
       "id": "https://example.com/posts/42",
@@ -427,7 +444,8 @@ What readers show:
 
 A **publisher** conforms if:
 
-- the hint, if given, is on the feed, as `_cards.layout` or `<cards:layout>`;
+- the hint, if given, is on the feed, as `_cards.layout` or `<cards:layout>`, and so is the orientation, as `_cards.orientation` or `<cards:orientation>`, only with `cards`;
+- a `host-meta.json` that lists the feed repeats the same values, if any, as described in [In host-meta.json](#in-host-metajson);
 - alternates of one medium share a title (JSON Feed) or a `<media:group>` (RSS), and nothing else does;
 - it gives width and height for its images and videos;
 - every item with media starts its body with the `multimedia` fallback, listing all media.

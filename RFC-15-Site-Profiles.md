@@ -6,7 +6,7 @@ Latest version on GitHub: [RFC-15-Site-Profiles.md](https://github.com/bigwide-n
 
 ## Summary
 
-A domain describes itself in its `/.well-known/host-meta.json`: what kind of site it is, its name, title, one-line summary, colors, images, its feeds and its pages. Feed readers, social apps and web pages that render the domain read the file to show a profile of the domain before they have read anything else. A forum can list all of its boards there, and a blog its feeds.
+A domain describes itself in its `/.well-known/host-meta.json`: what kind of site it is, its name, title, one-line summary, colors, images, its feeds, its pages and its links. Feed readers, social apps and web pages that render the domain read the file to show a profile of the domain before they have read anything else. A forum can list all of its boards there, and a blog its feeds.
 
 ```json
 {
@@ -24,7 +24,7 @@ A domain describes itself in its `/.well-known/host-meta.json`: what kind of sit
 }
 ```
 
-This RFC collects the profile fields that earlier RFCs introduced one by one, and is their owner now: the **site properties** (first in [PUPS, RFC-6](https://github.com/bigwide-net/RFCs/blob/main/RFC-6-Personal-Upload-Server.md)), the **feed links** ([RFC-7](https://github.com/bigwide-net/RFCs/blob/main/RFC-7-Feed-Publishing-with-PUPS.md)) with their link properties for access ([RFC-10](https://github.com/bigwide-net/RFCs/blob/main/RFC-10-Identity-Tokens.md)) and posting ([RFC-4](https://github.com/bigwide-net/RFCs/blob/main/RFC-4-Feed-Submissions.md)), and the **pages** (RFC-6). It adds one new property, the **profile type**: whether the domain is a person, a publication, an organization, a forum or an app.
+This RFC collects the profile fields that earlier RFCs introduced one by one, and is their owner now: the **site properties** (first in [PUPS, RFC-6](https://github.com/bigwide-net/RFCs/blob/main/RFC-6-Personal-Upload-Server.md)), the **feed links** ([RFC-7](https://github.com/bigwide-net/RFCs/blob/main/RFC-7-Feed-Publishing-with-PUPS.md)) with their link properties for access ([RFC-10](https://github.com/bigwide-net/RFCs/blob/main/RFC-10-Identity-Tokens.md)), posting ([RFC-4](https://github.com/bigwide-net/RFCs/blob/main/RFC-4-Feed-Submissions.md)) and card feeds ([RFC-14](https://github.com/bigwide-net/RFCs/blob/main/RFC-14-Card-Feeds.md)), and the **pages** (RFC-6). It adds the **profile type**, whether the domain is a person, a publication, an organization, a forum or an app, and the **links**: named links to web pages and to the profiles of other domains.
 
 Nothing here depends on PUPS. Any site can serve the file, e.g. as a static file next to its pages. How a PUPS server lets apps change the file, and which of its paths a property belongs to, stays in RFC-6.
 
@@ -106,8 +106,22 @@ Feed links may carry these properties. Their meaning is defined by the RFCs name
 | `https://bigwide.net/ns/access` | `restricted`, `personal`, `optional` | The feed needs an identity: only some domains may read it, each domain gets its own version, or a token changes it. Without the property, or with `public`, the feed is public. Readers treat an unknown value like `restricted`. See [RFC-10, Announcing a feed](https://github.com/bigwide-net/RFCs/blob/main/RFC-10-Identity-Tokens.md#announcing-a-feed). |
 | `https://bigwide.net/ns/posting` | `open`, `restricted` | The feed accepts posts from everybody, or from some domains only. See [RFC-4, Announcing in host-meta.json](https://github.com/bigwide-net/RFCs/blob/main/RFC-4-Feed-Submissions.md#announcing-in-host-metajson). |
 | `https://bigwide.net/ns/posting-via` | a space-separated list of mechanisms | How to post: `feed-submissions` is RFC-4. Readers ignore `posting` without a mechanism they know. |
+| `https://bigwide.net/ns/layout` | `cards`, `list` | The feed is a card feed, meant to be shown as cards, or must not be shown as cards. Only for readers that support card feeds, see below and [RFC-14, In host-meta.json](https://github.com/bigwide-net/RFCs/blob/main/RFC-14-Card-Feeds.md#in-host-metajson). |
+| `https://bigwide.net/ns/orientation` | `portrait`, `landscape` | The orientation that the media of a card feed are made for. Only with `layout: cards`, and only for readers that support card feeds. See [RFC-14, What the hint means](https://github.com/bigwide-net/RFCs/blob/main/RFC-14-Card-Feeds.md#what-the-hint-means). |
 
 The properties combine, e.g. a private group whose members may all post is `access: restricted` with `posting: open`. Web pages and profiles that render the domain for visitors leave out `restricted` and `personal` feeds, since a browser can't read them.
+
+**Card feeds.** `layout` and `orientation` repeat the hint that a card feed carries itself (`_cards` in JSON Feed, `<cards:layout>` and `<cards:orientation>` in RSS), so that a reader can show the feed as cards, e.g. as a grid of the right shape, before it has loaded it:
+
+```json
+{ "rel": "https://bigwide.net/ns/feed", "type": "application/feed+json", "href": "https://sam.example/feed/clips.json",
+  "titles": { "default": "Clips" },
+  "properties": { "https://bigwide.net/ns/layout": "cards", "https://bigwide.net/ns/orientation": "portrait" } }
+```
+
+- **Only with RFC-14.** A reader that doesn't support card feeds ignores both properties and shows the feed like any other feed. They change how a feed is shown, never whether it is listed or can be read.
+- **The feed counts.** Once a reader has loaded the feed, the feed's own hint replaces the properties, also where they differ. Sites keep the two in sync.
+- **Values.** Readers ignore unknown values, and `orientation` without `layout: cards`.
 
 ## Pages
 
@@ -131,6 +145,39 @@ A link with the relation `https://bigwide.net/ns/pages` makes a Markdown file a 
 - **Links between pages.** A Markdown link to the file of a page, such as `[Imprint](/pups/pages/imprint.md)`, leads to that page. A renderer may also show other Markdown files of the site that pages link to, such as `[Intro](/docs/intro.md)`, as pages of their own.
 - **Fetching.** A renderer asks for a page's file, and any other Markdown file it shows, with `Accept: text/markdown` as the preferred type (e.g. `text/markdown, text/plain;q=0.9`), so a server that serves the same URL as HTML to browsers answers with the Markdown, as Markdown browsers such as [bonBon](https://github.com/scripting/bonBon) expect. If the server answers `406`, the renderer may ask again with `Accept: */*`. An answer of type `text/html` is not the page. The server that serves a renderer that runs in the browser may link the Markdown file of a page from the HTML it serves for that page, with `<link rel="alternate" type="text/markdown" href="…">`, for Markdown browsers, which don't run scripts.
 
+## Links
+
+Links with the relations `https://bigwide.net/ns/web-link` and `https://bigwide.net/ns/profile-link` name the places a site wants its visitors to find: its other web pages, such as a shop, a CV or a donation page, and the profiles of other domains, such as the publication a person writes for or the company behind an app. Readers show them in the profile, below the summary.
+
+```json
+{ "rel": "https://bigwide.net/ns/web-link", "type": "text/html", "href": "https://shop.example.com/",
+  "titles": { "default": "My shop" } },
+{ "rel": "https://bigwide.net/ns/profile-link", "href": "https://twowaves.example/",
+  "titles": { "default": "Editor at" } },
+{ "rel": "https://bigwide.net/ns/web-link", "href": "https://tim.example.com/cv.html" }
+```
+
+There are two kinds of links:
+
+| Relation | `href` | Label |
+| --- | --- | --- |
+| `https://bigwide.net/ns/web-link` | The URL of a web page, for a browser: an absolute `https` or `http` URL. | The link's text. Without a label, the URL is the text. |
+| `https://bigwide.net/ns/profile-link` | The domain of another profile, as an origin: `https://<domain>/`, without path, query or fragment. | Shown in front of the domain, which is the link's text. Without a label, the domain stands alone. |
+
+- **Labels.** The link's `titles` ([RFC 7033](https://www.rfc-editor.org/rfc/rfc7033#section-4.4.4.4)): the site's language, else `default`, else any. A label is short, a few words.
+- **Order.** Both kinds form one list, in the order of their links in `links`.
+- **`type`** of a web link is optional, usually `text/html`. A profile link has none.
+- **Profile links lead to profiles.** The domain is normalized as in [The file](#the-file). A reader links it to its own view of that domain's profile, e.g. its profile page, else to `https://<domain>/`. A site that wants visitors on a page of another domain, not on its profile, uses a web link.
+- **No duplicates.** Each URL, and each domain, is listed once.
+- **Not the feeds, not the pages.** The site's own feeds and pages have their own links (see [Feeds](#feeds) and [Pages](#pages)); a link to one of them is no profile link. The people a site follows are in its `following.opml` ([FollowSpec](https://followspec.org)), not here.
+
+Rendered as HTML, a web link and a profile link look like this, where the profile's address is the reader's own:
+
+```html
+<a href="https://shop.example.com/">My shop</a>
+Editor at: <a href="https://reader.example/profile/twowaves.example">twowaves.example</a>
+```
+
 ## Who writes the file
 
 - **By hand, or by the site's software.** A static site generator can write the file with the other files of the site, a blog engine or a forum can serve it, e.g. a forum that lists its boards as feeds and says that it is a `forum`.
@@ -142,12 +189,13 @@ A link with the relation `https://bigwide.net/ns/pages` makes a Markdown file a 
 
 - **Show what the site says.** Use the title, the summary and the avatar of the file in the profile, and the profile type to describe the site, e.g. "Forum" or "App" instead of "Profile".
 - **Fallbacks.** Without the file, or without a property, use the SocialSpec files and the site's main feed, and describe the site as a `person`.
-- **Text is the site's.** Titles and summaries are the site's words. Show them as text, never as HTML.
+- **Links.** Show the links below the summary, as in [Links](#links), and leave out those whose URL isn't `http` or `https`. A reader may show only the first ones, e.g. 20.
+- **Text is the site's.** Titles, summaries and link labels are the site's words. Show them as text, never as HTML.
 - **Untrusted URLs.** Links and URL properties may point anywhere. Fetch them like any other URL of an unknown site, and never send credentials with them.
 
 ## Full example
 
-A forum with three boards, one of them a blog on another server, and its moderation queue:
+A forum with three boards, one of them a blog on another server, its moderation queue, a link to its rules and one to the profile of the club that runs it:
 
 ```json
 {
@@ -170,19 +218,23 @@ A forum with three boards, one of them a blog on another server, and its moderat
       "titles": { "default": "RSS Discussion: moderation queue" },
       "properties": { "https://bigwide.net/ns/access": "restricted" } },
     { "rel": "https://bigwide.net/ns/pages", "type": "text/markdown", "href": "https://discuss.example.org/index.md",
-      "properties": { "https://bigwide.net/ns/webpup-homepage": "true" } }
+      "properties": { "https://bigwide.net/ns/webpup-homepage": "true" } },
+    { "rel": "https://bigwide.net/ns/web-link", "type": "text/html", "href": "https://discuss.example.org/rules.html",
+      "titles": { "default": "Forum rules" } },
+    { "rel": "https://bigwide.net/ns/profile-link", "href": "https://club.example.org/",
+      "titles": { "default": "Run by" } }
   ]
 }
 ```
 
 ## Conformance
 
-A **site** conforms if its `host-meta.json` is served as described in [The file](#the-file), its site properties have the values of the table, its profile type, if given, is one of the five, and each feed and page is linked once, with absolute URLs.
+A **site** conforms if its `host-meta.json` is served as described in [The file](#the-file), its site properties have the values of the table, its profile type, if given, is one of the five, each feed, page and link is linked once, with absolute URLs, and each profile link is a `https://<domain>/` origin.
 
-A **reader** conforms if it reads the file as described, ignores what it doesn't know, treats a missing or unknown profile type as `person`, an unknown `access` value as `restricted`, and shows titles and summaries as text.
+A **reader** conforms if it reads the file as described, ignores what it doesn't know, treats a missing or unknown profile type as `person`, an unknown `access` value as `restricted`, ignores `layout` and `orientation` unless it supports card feeds ([RFC-14](https://github.com/bigwide-net/RFCs/blob/main/RFC-14-Card-Feeds.md)), shows titles, summaries and link labels as text, and links profile links to a profile of the domain or to the domain itself.
 
 ## Open questions
 
-- **Names and URIs.** The site properties `https://bigwide.net/ns/profile-type`, `name`, `title`, `summary`, `theme-color`, `language`, `avatar` and `banner`, the relations `https://bigwide.net/ns/feed` and `https://bigwide.net/ns/pages`, and the link properties `access`, `posting`, `posting-via`, `webpup-hidden` and `webpup-homepage` are placeholders, to be published on bigwide.net.
+- **Names and URIs.** The site properties `https://bigwide.net/ns/profile-type`, `name`, `title`, `summary`, `theme-color`, `language`, `avatar` and `banner`, the relations `https://bigwide.net/ns/feed`, `https://bigwide.net/ns/pages`, `https://bigwide.net/ns/web-link` and `https://bigwide.net/ns/profile-link`, and the link properties `access`, `posting`, `posting-via`, `layout`, `orientation`, `webpup-hidden` and `webpup-homepage` are placeholders, to be published on bigwide.net.
 - **SocialSpec discovery.** If SocialSpec defines its own discovery mechanism for these fields, this RFC may be replaced by it. Open: how the two would coexist meanwhile.
 - **More profile types.** Are five enough? Candidates are `group` (a community without boards) and `bot` (an automated account).
