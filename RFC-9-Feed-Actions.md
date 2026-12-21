@@ -19,6 +19,7 @@ Some things it makes possible:
 - **A moderation queue.** A feed lists new submissions to an [RFC-4](https://github.com/bigwide-net/RFCs/blob/main/RFC-4-Feed-Submissions.md) blog or discussion group. Every item has the buttons *Accept* and *Reject*, which asks for the reason in a dialog, *Block user* in a menu, and a drop-down to file it into a category. The moderator works through the queue in their reader.
 - **A poll.** An item asks a question, and the options are radio buttons. After the vote, the item shows the results.
 - **Simple workflows**: confirm an appointment, rename something, mark a ticket as done with a comment, RSVP to an event, all from a feed.
+- **Feedback on ordinary posts.** A blog asks its readers to rate a post or send a short comment. The controls stay collapsed behind a line like *Give feedback on this post* until the reader wants them.
 
 Who may act is decided by capability URLs in private feeds, or, on the user's own server, by their [Personal Upload Server (RFC-6)](https://github.com/bigwide-net/RFCs/blob/main/RFC-6-Personal-Upload-Server.md). Readers that don't support actions show a link to the publisher's web page instead, using [Fallback HTML (RFC-8)](https://github.com/bigwide-net/RFCs/blob/main/RFC-8-Fallback-HTML.md).
 
@@ -44,7 +45,7 @@ The extension follows JSON Feed's [extension rules](https://www.jsonfeed.org/ver
 }
 ```
 
-- It may appear on the **feed**, with `templates` and `actions`, and on an **item**, with `actions` only.
+- It may appear on the **feed**, with `templates` and `actions`, and on an **item**, with `actions` and `collapsed` (see [Collapsed controls](#collapsed-controls)).
 - `about` should be `https://github.com/bigwide-net/RFCs/blob/main/RFC-9-Feed-Actions.md`, this document. **This is not its final location.** Readers must **ignore the value of `about`** and recognize the extension by the name `_actions` alone.
 - A reader ignores fields it doesn't know, so the object can grow later.
 
@@ -316,6 +317,34 @@ Here *Reject* sends the reason, and *Accept* sends nothing, because the reason i
 
 `hidden` is different from leaving a control out: a hidden input or select still provides its value, like a hidden field in an HTML form. A disabled one doesn't, as in HTML. Feeds can use hidden inputs to pass a fixed value to a button without putting it into the URL.
 
+### Collapsed controls
+
+Many feeds with actions are ordinary feeds with posts, whose items carry controls that the user needs only now and then: a blog that asks for feedback on a post, a newsletter with a short survey, release notes with *Was this helpful?*. Below every post, such controls take more room and attention than they deserve. An item's `_actions` can therefore keep its controls collapsed behind a short text, which the user clicks to show them, like the `<summary>` of an HTML `<details>` element:
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `collapsed` | string | Plain text, at most 100 characters, such as "Give feedback on this post". If present, the reader shows only this text instead of the item's controls, until the user expands them. |
+
+```json
+"_actions": {
+  "collapsed": "Give feedback on this post",
+  "actions": [
+    { "type": "select", "name": "rating", "label": "How useful was this post?", "style": "radio",
+      "values": ["1:Not useful", "2:Somewhat", "3:Very useful"], "group": "feedback" },
+    { "type": "input", "name": "comment", "label": "Anything else?", "maxLength": 500, "group": "feedback" },
+    { "type": "button", "label": "Send", "style": "major", "group": "feedback",
+      "action": "https://blog.example.com/api/feedback/{id}" }
+  ]
+}
+```
+
+- **Collapsed.** Where the controls would be, the reader shows the text, with a sign that it expands, e.g. a ▸ before it. Clicking it, or pressing Enter or Space on it, shows the controls below it, and clicking it again collapses them. Expanding and collapsing send nothing.
+- **Staying open.** Once the user has expanded the controls, readers keep them expanded while the item is shown, also when a response replaces them, so that the user sees the result of what they did. They may remember it for longer, e.g. for the rest of the session.
+- **Errors.** If one of the controls has an `errorMessage`, readers show the controls expanded.
+- **Nothing to show.** An item whose controls are all hidden shows neither the controls nor the text.
+- **Items only.** `collapsed` applies to the controls of the item whose `_actions` has it. Readers ignore it on the feed's `_actions`, which they show in a menu or a box of their own, and it has no meaning in templates, dialogs and responses: a response replaces the controls, not the text that collapses them. An empty text, or one of only white space, counts as absent.
+- **Readers that don't know `collapsed`** show the controls as usual, so nothing is lost but room. A reader supports `actions` (see [Fallback HTML](#fallback-html)) whether or not it supports `collapsed`.
+
 ## Performing an action
 
 When the user clicks a button, picks one of a button's options, or picks a value in a select with an `action`, the reader, after asking for confirmation if the control has `confirm`, sends a `POST` request to the control's URL. Only controls that are shown and enabled can be triggered.
@@ -528,6 +557,7 @@ Readers without action support don't know `_actions`, and would show the item wi
 - Keep labels short. Readers may truncate them, and on a phone three buttons share one line.
 - Put destructive actions (*Block user*, *Delete*) into the `menu` style, and give them `confirm`.
 - Use button `options` for variants of one action (*Mark all read* / *Older than one week*), rather than a row of similar buttons.
+- In a feed of ordinary posts, collapse controls that only some users need now and then, such as feedback, with `collapsed`.
 - Keep the item's controls few. Ask for what only some actions need, like the reason for a rejection, in a dialog, and show details like an item's origin as `fine` text.
 - Use groups whenever an item has more than one button, so that each button sends only the values that belong to it.
 - Check every value on the server. Readers check `inputType` and `maxLength`, but anyone can send a request by hand. Report problems with `errorMessage` on the field.
