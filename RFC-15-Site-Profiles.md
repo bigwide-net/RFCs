@@ -60,11 +60,29 @@ The top-level properties that describe the site. All are optional and single-val
 | `https://bigwide.net/ns/theme-color` | The site's accent color, a CSS color, e.g. `#b0412e` |
 | `https://bigwide.net/ns/language` | The site's main language, a BCP 47 tag, e.g. `en` |
 | `https://bigwide.net/ns/avatar` | URL of a square image, at least 400 × 400 pixels |
+| `https://bigwide.net/ns/avatar-shape` | How readers show the avatar: `circle`, `rounded` or `square`. See [Avatar shape](#avatar-shape). |
 | `https://bigwide.net/ns/banner` | URL of a wide image, 5:1, at least 2500 × 500 pixels |
 
 - **Name and title.** A reader shows the title as the profile's name where there is one, else the name, else the domain.
 - **URLs** are absolute `https` URLs.
+- **Avatar shape.** See [below](#avatar-shape).
 - **The SocialSpec files come first.** A profile's text, contact details and the people it follows stay in the SocialSpec files; these properties only add what those files don't have.
+
+## Avatar shape
+
+The property `https://bigwide.net/ns/avatar-shape` says how readers show the avatar, so that it looks as the site meant, e.g. a round photo, or a logo that brings its own shape.
+
+| Value | Readers show the avatar | For |
+| --- | --- | --- |
+| `circle` | cut to a circle, the largest that fits into the square | Photos of people |
+| `rounded` | as a square with rounded corners, a radius of about 18 % of its width. The default. | Most images |
+| `square` | as it is: neither rounded nor cut, and without a frame, border or background of the reader's own, so that transparent parts stay transparent | Logos and icons with a shape of their own on a transparent background |
+
+- **Default.** Without the property, or with a value the reader doesn't know, the avatar is `rounded`. Values are lowercase; readers compare them without regard to case.
+- **The image stays square.** The property changes only how the avatar is shown. The image itself is the same square in all three cases, so a reader that shows avatars in one shape only can still show it, e.g. in a list of feeds.
+- **Leave room.** With `circle` and `rounded`, readers cut off the corners: what matters is within the circle that fits into the square. A square logo leaves a transparent border around it, about a fifth of its width on each side, or uses `square`.
+- **Transparency.** Readers may put their own background behind a `circle` or `rounded` avatar, e.g. the page's color, so that it stands out from a banner. Behind a `square` avatar they don't: what is behind it shows through its transparent parts, e.g. the banner.
+- **Without an avatar,** the property means nothing.
 
 ## Profile types
 
@@ -203,7 +221,8 @@ A forum with three boards, one of them a blog on another server, its moderation 
     "https://bigwide.net/ns/profile-type": "forum",
     "https://bigwide.net/ns/title": "Two Waves Forum",
     "https://bigwide.net/ns/summary": "Discussions about RSS, podcasts and open social networks",
-    "https://bigwide.net/ns/avatar": "https://discuss.example.org/icon.png"
+    "https://bigwide.net/ns/avatar": "https://discuss.example.org/icon.png",
+    "https://bigwide.net/ns/avatar-shape": "square"
   },
   "links": [
     { "rel": "https://bigwide.net/ns/feed", "type": "application/feed+json", "href": "https://discuss.example.org/groups/announcements/posts.json",
@@ -229,12 +248,12 @@ A forum with three boards, one of them a blog on another server, its moderation 
 
 ## Conformance
 
-A **site** conforms if its `host-meta.json` is served as described in [The file](#the-file), its site properties have the values of the table, its profile type, if given, is one of the five, each feed, page and link is linked once, with absolute URLs, and each profile link is a `https://<domain>/` origin.
+A **site** conforms if its `host-meta.json` is served as described in [The file](#the-file), its site properties have the values of the table, its profile type, if given, is one of the five, its avatar shape, if given, is one of the three, each feed, page and link is linked once, with absolute URLs, and each profile link is a `https://<domain>/` origin.
 
-A **reader** conforms if it reads the file as described, ignores what it doesn't know, treats a missing or unknown profile type as `person`, an unknown `access` value as `restricted`, ignores `layout` and `orientation` unless it supports card feeds ([RFC-14](https://github.com/bigwide-net/RFCs/blob/main/RFC-14-Card-Feeds.md)), shows titles, summaries and link labels as text, and links profile links to a profile of the domain or to the domain itself.
+A **reader** conforms if it reads the file as described, ignores what it doesn't know, treats a missing or unknown profile type as `person` and an unknown `access` value as `restricted`, shows the avatar in the shape that `avatar-shape` names (`rounded` if it is missing or unknown), ignores `layout` and `orientation` unless it supports card feeds ([RFC-14](https://github.com/bigwide-net/RFCs/blob/main/RFC-14-Card-Feeds.md)), shows titles, summaries and link labels as text, and links profile links to a profile of the domain or to the domain itself.
 
 ## Open questions
 
-- **Names and URIs.** The site properties `https://bigwide.net/ns/profile-type`, `name`, `title`, `summary`, `theme-color`, `language`, `avatar` and `banner`, the relations `https://bigwide.net/ns/feed`, `https://bigwide.net/ns/pages`, `https://bigwide.net/ns/web-link` and `https://bigwide.net/ns/profile-link`, and the link properties `access`, `posting`, `posting-via`, `layout`, `orientation`, `webpup-hidden` and `webpup-homepage` are placeholders, to be published on bigwide.net.
+- **Names and URIs.** The site properties `https://bigwide.net/ns/profile-type`, `name`, `title`, `summary`, `theme-color`, `language`, `avatar`, `avatar-shape` and `banner`, the relations `https://bigwide.net/ns/feed`, `https://bigwide.net/ns/pages`, `https://bigwide.net/ns/web-link` and `https://bigwide.net/ns/profile-link`, and the link properties `access`, `posting`, `posting-via`, `layout`, `orientation`, `webpup-hidden` and `webpup-homepage` are placeholders, to be published on bigwide.net.
 - **SocialSpec discovery.** If SocialSpec defines its own discovery mechanism for these fields, this RFC may be replaced by it. Open: how the two would coexist meanwhile.
 - **More profile types.** Are five enough? Candidates are `group` (a community without boards) and `bot` (an automated account).
