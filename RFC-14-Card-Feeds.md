@@ -302,7 +302,7 @@ An audio clip gets a simple player on the card:
 ### Playback
 
 - **Videos and audio play automatically**, one after the other, in the card the user is looking at: the visible card in full-screen mode, the card that is mostly in view in a list, never more than one at a time.
-- **Photos between them.** In an item with at least one video or audio clip, each photo is shown for 5 seconds, then the next medium follows. In an item with photos only, the user moves on by swiping; nothing advances by itself.
+- **Photos.** Photos don't advance by themselves, also between videos: the user moves on by swiping. When a video or audio clip ends, the next medium follows.
 - **Loop.** After the last medium, the card starts again with the first. It doesn't move on to the next item by itself.
 - **Sound.** Browsers allow autoplay only without sound, so videos start muted, with a button to switch the sound on, and captions shown while it is off. Readers should remember that choice for the session. Audio clips start automatically only once the sound is on; until then they wait with their play button. Silent videos have no sound button.
 - **Pausing.** A tap, or holding a finger on the card, pauses. Readers pause when the card leaves the screen or the app is in the background.
@@ -372,6 +372,7 @@ A converter from RSS to JSON Feed needs a title for each group: the group's `<me
 - Keep the text short; it is a caption, not an article. The card shows the first lines, with simple formatting only.
 - Add `cards` only to feeds that are meant to be cards, and `list` to feeds that must never be shown as cards. Add the fallback HTML to every item with media, in every feed: a gallery reader benefits even without cards.
 - HLS playlists, their segments and captions are fetched by browsers with CORS: serve them with `Access-Control-Allow-Origin: *`. Photos and plain video files need no CORS headers.
+- Card feeds don't share or quote posts yet ([RFC-17](https://github.com/bigwide-net/RFCs/blob/main/RFC-17-Sharing-and-Linking.md)): a share is text with a card of the shared post, which has no place among photos and videos. Apps write shares and quotes, and replies that start with a share card, only in text feeds. Posts of card feeds can still be shared, in text feeds.
 
 **Readers**
 
@@ -437,7 +438,7 @@ What readers show:
 | --- | --- |
 | Knows neither this RFC nor RFC-8 | Post 42: the video and the photo from the body, then the text; possibly the `image` above it. Post 41: an audio player, then the text. Post 40: the text. |
 | Supports `multimedia`, in a regular view | Post 42: a swipeable gallery of the video and the photo, with two dots, the alternates chosen for the column; the fallback and the `image` are not shown. |
-| Supports card feeds, full-screen, on a phone held upright | Post 42: the portrait video, muted and playing with English captions, then the portrait photo for 5 seconds, then the video again; Sam's avatar and name, and the first line of the text at the bottom. Swiping up shows post 41 as an audio player over a plain background, waiting for a tap while the sound is off, and then post 40 as a text card, its sentence set large in the middle of the screen. |
+| Supports card feeds, full-screen, on a phone held upright | Post 42: the portrait video, muted and playing with English captions, then the portrait photo, which stays until the user swipes; Sam's avatar and name, and the first line of the text at the bottom. Swiping up shows post 41 as an audio player over a plain background, waiting for a tap while the sound is off, and then post 40 as a text card, its sentence set large in the middle of the screen. |
 | Supports card feeds, as a grid in a profile | Post 42: the small portrait thumbnail, cropped to 3:4, with a video icon. Post 41: an audio icon on a plain background. Post 40: its text, small. |
 
 ## Conformance
@@ -454,4 +455,4 @@ A **reader supports `multimedia`** in a view if it shows every medium of an item
 
 ## Open questions
 
-None at the moment.
+- Sharing in card feeds: how a card feed could share or quote a post (RFC-17), e.g. as a card of the shared post's media. Until this is settled, apps share only in text feeds (see Notes for publishers and readers).

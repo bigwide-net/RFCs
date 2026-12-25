@@ -457,6 +457,7 @@ Cards are the same HTML in every format: in `content_html` in JSON Feed, in `<co
 - Notify the authors of cards and plain links, first through RFC-11 (the endpoint the shared post's feed declares, else the one in its author's `host-meta.json`), otherwise through the page's Webmention endpoint, never through an RFC-4 submission endpoint.
 - Mark up post pages as `h-entry`, so that IndieWeb receivers recognize shares and quotes.
 - A card is a snapshot. Don't update it when the original changes, except to fix your own mistakes.
+- Share and quote only in text feeds, not in card feeds ([RFC-14](https://github.com/bigwide-net/RFCs/blob/main/RFC-14-Card-Feeds.md)), which don't support shares yet. Posts of card feeds can be shared like any other.
 
 ## Notes for readers
 
