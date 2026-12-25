@@ -166,7 +166,7 @@ Some feeds take posts only from a few authors: a group's announcements, written 
 - **When to ask.** A token tells the server who the user is. A reader therefore sends one only after the user decided to identify themselves to the server: by subscribing to the feed as themselves, or by signing in to the site, e.g. on a profile page that lists the site's feeds (see [Announcing in host-meta.json](#announcing-in-host-metajson)). It never sends a token just to find out.
 - **In the client.** Until it knows, a client shows the feed as one the user can only read, and may offer to sign in. Once it knows, it offers submitting only to users who may. A client that doesn't know the rule offers submitting to everybody, which the server then rejects.
 
-The rule works for both policies. `restricted` on `comments` limits replies to some domains too, e.g. in a group whose members talk among themselves in public.
+The rule works for both policies. `restricted` on `comments` limits replies to some domains too, e.g. in a group whose members talk among themselves in public. A feed that only some domains can *read* names them in `_access` ([RFC-18](https://github.com/bigwide-net/RFCs/blob/main/RFC-18-Restricted-Feeds.md)); there, the server refuses comments from everybody else with the same code.
 
 ## Content
 

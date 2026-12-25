@@ -133,6 +133,7 @@ Some top-level fields are set by the server. All others belong to the owner, who
 | `_mentions` | The built-in receiver's mention endpoint, while it takes mentions ([RFC-6 "Built-in receiver"](https://github.com/bigwide-net/RFCs/blob/main/RFC-6-Personal-Upload-Server.md#built-in-receiver)): `{ "about": "https://github.com/bigwide-net/RFCs/blob/main/RFC-11-Mentions.md", "url": "https://tim.example.com/pups/mention" }`. See [RFC-11, In the feed](https://github.com/bigwide-net/RFCs/blob/main/RFC-11-Mentions.md#in-the-feed). | server |
 | `items` | The newest 30 items, newest first | server |
 | `_pups` | The marker, see [The `_pups` object](#the-_pups-object) | owner |
+| `_access` | The domains that may read the feed, see [RFC-18](https://github.com/bigwide-net/RFCs/blob/main/RFC-18-Restricted-Feeds.md). Without it, the feed is public. | owner |
 | `_archive` | RFC-13: the newest archive, the archive template and size. See [Archives](#archives). | server |
 | other extensions | E.g. `_podcast` ([RFC-3](https://github.com/bigwide-net/RFCs/blob/main/RFC-3-Podcasting-for-JSON-Feeds.md)), `_source` ([RFC-1](https://github.com/bigwide-net/RFCs/blob/main/RFC-1-Source-for-JSON-Feeds.md)), `_submissions` ([RFC-4](https://github.com/bigwide-net/RFCs/blob/main/RFC-4-Feed-Submissions.md)) | owner |
 
@@ -187,7 +188,7 @@ After authorization, the app `GET`s the feed file from `storage_base`.
 - the **title** (required) and the **description**;
 - optionally the icon and favicon, the authors (name, URL, avatar), and the language.
 
-It may offer advanced options, but should hide them by default: for a podcast, `_podcast.blocks` (`podcast:block`, to keep the feed out of podcast directories), `explicit`, `medium`, `locked` and the show's `guid`; for RFC-4, the owner's SocialSpec account in `_source.accounts`. The app says clearly that the feed is public.
+It may offer advanced options, but should hide them by default: for a podcast, `_podcast.blocks` (`podcast:block`, to keep the feed out of podcast directories), `explicit`, `medium`, `locked` and the show's `guid`; for RFC-4, the owner's SocialSpec account in `_source.accounts`. The app says clearly that the feed is public, or, if it is [restricted](https://github.com/bigwide-net/RFCs/blob/main/RFC-18-Restricted-Feeds.md), who can read it.
 
 It then writes the feed file with these fields, `_pups` and an empty `items` array, with `If-None-Match: *`. The server adds its fields (see [Writing the feed file](#writing-the-feed-file)). If that fails with `412`, someone else has created a feed under that name in the meantime; the app loads it and continues as below, or, for a named feed, asks the owner for another name. Finally, it [registers the feed](#registering-feeds-in-host-metajson) in `host-meta.json`.
 
@@ -229,7 +230,7 @@ PUPS has no directory listing, so there is no other way to learn which feeds a d
 }
 ```
 
-**Feeds that need an identity.** The owner may also list feeds on other servers that only some domains, or each domain in its own version, can read, e.g. the moderation queue of the site's comments. Their links carry the link property `https://bigwide.net/ns/access` ([RFC-15](https://github.com/bigwide-net/RFCs/blob/main/RFC-15-Site-Profiles.md#link-properties): `restricted`, `personal` or `optional`) of [Identity Tokens (RFC-10)](https://github.com/bigwide-net/RFCs/blob/main/RFC-10-Identity-Tokens.md#announcing-a-feed). Readers offer to subscribe to them as the user; pages that render the domain for visitors leave out `restricted` and `personal` feeds. Feeds on PUPS are public, so apps never set the property.
+**Feeds that need an identity.** The owner may also list feeds on other servers that only some domains, or each domain in its own version, can read, e.g. the moderation queue of the site's comments. Their links carry the link property `https://bigwide.net/ns/access` ([RFC-15](https://github.com/bigwide-net/RFCs/blob/main/RFC-15-Site-Profiles.md#link-properties): `restricted`, `personal` or `optional`) of [Identity Tokens (RFC-10)](https://github.com/bigwide-net/RFCs/blob/main/RFC-10-Identity-Tokens.md#announcing-a-feed). Readers offer to subscribe to them as the user; pages that render the domain for visitors leave out `restricted` and `personal` feeds. Apps never set the property: for the owner's own feeds, the server sets it when a feed is restricted ([RFC-18](https://github.com/bigwide-net/RFCs/blob/main/RFC-18-Restricted-Feeds.md)).
 
 **Feeds that accept posts.** The owner may also list groups on other servers that accept posts from everybody, or from some domains only, e.g. the site's discussion forum. Their links carry the link properties `https://bigwide.net/ns/posting` (`open` or `restricted`) and `https://bigwide.net/ns/posting-via` ([RFC-15](https://github.com/bigwide-net/RFCs/blob/main/RFC-15-Site-Profiles.md#link-properties)) of [Feed Submissions (RFC-4)](https://github.com/bigwide-net/RFCs/blob/main/RFC-4-Feed-Submissions.md#announcing-in-host-metajson). The owner's own feeds on PUPS don't need them: only the owner's apps write them.
 
@@ -300,6 +301,8 @@ Apps may also write the feed file with `PUT`, as RFC-6 allows for any file, e.g.
 
 An app that only changes the settings therefore sends the items back as it read them, and nothing happens to them. It never drops items to keep the feed file short: the server does that, and for the server, a missing item is a deleted item. A body without the marker is stored as an ordinary file, as for a feed that the owner takes back.
 
+If the feed is restricted ([RFC-18](https://github.com/bigwide-net/RFCs/blob/main/RFC-18-Restricted-Feeds.md)), the server refuses a body without `_access` or without the marker with `409`, so that an app that drops fields it doesn't know can't make the feed public. It also refuses to restrict a feed that links to archives it didn't make. A `DELETE` of a restricted feed file also deletes the feed's archives and comment feeds.
+
 ## Editing a feed
 
 Apps that set up a feed should also let the owner edit its fields later: title, description, icons, authors, language, `_submissions` and the extensions they support. An app may support only some of them; it leaves the others unchanged. Every change is a `PUT` of the feed file with `If-Match`, as in [Writing the feed file](#writing-the-feed-file).
@@ -315,7 +318,7 @@ The archives follow [JSON Feed Archives (RFC-13)](https://github.com/bigwide-net
    _archive.archive_url               next_url                 next_url
 ```
 
-RFC-13 defines the format: the `_archive` fields, the feed fields an archive copies and leaves out (among them `_submissions`, see [Receiving comments](#receiving-comments-rfc-4)), item addresses, and that items never move, archives are never rebalanced and never deleted. For kept feeds, this document fixes what RFC-13 leaves open:
+RFC-13 defines the format: the `_archive` fields, the feed fields an archive copies and leaves out (among them the domains of `_access`, and `_submissions`, see [Receiving comments](#receiving-comments-rfc-4)), item addresses, and that items never move, archives are never rebalanced and never deleted. For kept feeds, this document fixes what RFC-13 leaves open:
 
 - **Only the server writes archives.** It refuses `PUT` and `DELETE` of a kept feed's archives, and of its comment feeds, with `403`. Apps change items with `POST`, or through the feed file.
 - **Names.** Archives are called `feed.<NNNNNN>.json`, in the feed directory, with a six-digit number starting at `000000`: `/feed/feed.000000.json` for the main feed, `/feed/photos/feed.000000.json` for the feed `photos`. The feed file's `_archive.archive_template` is therefore always `https://<owner host>/feed/feed.{number}.json`, or `https://<owner host>/feed/<name>/feed.{number}.json`, and every archive's `_archive.number` is the number in its name.
@@ -364,7 +367,7 @@ Readers find the main feed at `https://<owner host>/feed.json` without any disco
 
 Readers that don't want to poll can subscribe to a kept feed at the server's [WebSub](https://www.w3.org/TR/websub/) hub. The server writes every kept feed, so it knows when one changes, and is the hub itself. It is a minimal hub:
 
-- **Topics** are the feed files of kept feeds, by their public URL (`feed_url`). Archives and comment feeds are no topics: readers subscribe to the feed file, and read archives and comment feeds when they need them.
+- **Topics** are the feed files of kept feeds, by their public URL (`feed_url`), except [restricted feeds](https://github.com/bigwide-net/RFCs/blob/main/RFC-18-Restricted-Feeds.md#websub). Archives and comment feeds are no topics: readers subscribe to the feed file, and read archives and comment feeds when they need them.
 - **Discovery.** While the hub is on, the server writes `hubs` into the feed file (`[{ "type": "WebSub", "url": "<base>/pups/websub" }]`) and serves it with `Link: <hub>; rel="hub", <feed_url>; rel="self"`. Archives inherit neither (RFC-13 leaves `hubs` out of archives). When the owner turns the hub off, the server writes the feed files again without `hubs`, and drops the header.
 - **Subscribing** follows WebSub: a form-encoded `POST` to the hub with `hub.mode` (`subscribe` or `unsubscribe`), `hub.topic`, `hub.callback`, and optionally `hub.lease_seconds` and `hub.secret`. The hub answers `202` and verifies the intent with a `GET` of the callback, which must echo `hub.challenge`; only then does the subscription count. Leases are between one hour and ten days, ten days without `hub.lease_seconds`. Callbacks must be `http` or `https` URLs on public addresses, not on the owner's host.
 - **Notifying.** After an app changed a feed (a `PUT` or `POST` that changed it), the server sends each subscriber an empty `POST` with the `Link` header, and with `X-Hub-Signature: sha256=…` (the HMAC of the empty body) if it gave a secret. It doesn't send the feed: subscribers fetch it, as they would after polling. Changes of the comment counts alone notify nobody. A subscriber that answers `410` is unsubscribed; other errors change nothing, and the next change tries again.

@@ -6,7 +6,7 @@ Latest version on GitHub: [RFC-6-Personal-Upload-Server.md](https://github.com/b
 
 ## Summary
 
-This proposal defines the **Personal Upload Server (PUPS)**: a small server, run by one person on their own domain, that lets apps upload files to that domain. An app only needs to know the domain. It discovers the server, asks the owner for permission with standard OAuth, and gets a token that can create, replace and delete files under the paths the owner approved. Everything an app uploads is public, served from the owner's domain, except in two small [private areas](#private-areas) that only the owner's apps can read: a `private/` folder in each app's own directory, and `/pups/private/` for private files that extensions define, such as an inbox.
+This proposal defines the **Personal Upload Server (PUPS)**: a small server, run by one person on their own domain, that lets apps upload files to that domain. An app only needs to know the domain. It discovers the server, asks the owner for permission with standard OAuth, and gets a token that can create, replace and delete files under the paths the owner approved. Everything an app uploads is public, served from the owner's domain, except [restricted feeds](https://github.com/bigwide-net/RFCs/blob/main/RFC-18-Restricted-Feeds.md), which only the domains named in the feed can read, and two small [private areas](#private-areas) that only the owner's apps can read: a `private/` folder in each app's own directory, and `/pups/private/` for private files that extensions define, such as an inbox.
 
 It is the write side of feed-based personal publishing:
 
@@ -39,7 +39,7 @@ The new parts are the configuration document, the scope syntax, the rules for pa
 **Non-goals**
 
 - **Website content.** Apps never write HTML, JavaScript or CSS. PUPS stores data and media, not web pages.
-- **Shared or access-controlled storage.** Files are public, or, in the [private areas](#private-areas), readable only by apps the owner approved. There is no sharing with other people, no access lists and no encryption: private files are protected from the public, not from the host.
+- **Shared or access-controlled storage.** Files are public, or, in the [private areas](#private-areas), readable only by apps the owner approved. The only files that can be shared with some people are feeds: a feed can name the domains that may read it ([RFC-18](https://github.com/bigwide-net/RFCs/blob/main/RFC-18-Restricted-Feeds.md)). There are no access lists for other files, and there is no encryption: private files are protected from the public, not from the host.
 - **Multi-user hosting.** One installation has exactly one owner, and the owner is the domain.
 - **Directory listings, search, quotas per app, synchronization.** Clients keep track of their own files.
 - **Feed formats, federation and notifications.** Those belong to other specs (RFC-4, SocialSpec, …).
@@ -177,6 +177,7 @@ The `href` points to the configuration document. Its path is chosen by the serve
 | `host_meta_endpoint` | Where apps add links to and set properties in `host-meta.json`. Missing: the server cannot write `host-meta.json`. |
 | `post_endpoint` | Present only if the server cannot accept `PUT` and `DELETE`. Clients must then send all writes there. See [POST fallback](#post-fallback). |
 | `kept_feeds` | `true` if the server keeps the owner's feeds as RFC-7 describes. See [Kept feeds](#kept-feeds). Missing: it doesn't. |
+| `restricted_feeds` | `true` if the server restricts kept feeds to the domains they name, as [RFC-18](https://github.com/bigwide-net/RFCs/blob/main/RFC-18-Restricted-Feeds.md) describes. Missing: it doesn't, and every feed is public. |
 | `mention_endpoint` | Present if the server has a built-in receiver for [mentions (RFC-11)](https://github.com/bigwide-net/RFCs/blob/main/RFC-11-Mentions.md) that writes the owner's inbox. See [Built-in receiver](#built-in-receiver). |
 | `comment_endpoint` | Present if the server accepts [comments (RFC-4)](https://github.com/bigwide-net/RFCs/blob/main/RFC-4-Feed-Submissions.md) on posts of the owner's feeds and writes them into the owner's inbox. See [Built-in receiver](#built-in-receiver). |
 | `max_upload_bytes` | **Required.** The largest file the server accepts, in bytes. |
@@ -533,7 +534,7 @@ The body of a `PUT` is the raw file. `Content-Length` should be sent; the server
 
 Caches between the app and the server can serve an old version of a file for a while after a write: a CDN in front of the whole domain, a hosting provider's caching proxy, the browser's cache. Users then don't see their own changes, and read-modify-write fails with `412` again and again, because every attempt reads the same old ETag. Therefore a `GET` or `HEAD` at `storage_base` may carry the app's bearer token, and is then a **fresh read**:
 
-- **Any valid access token of this server** is accepted for public files, whatever its scopes, `identify` included. Public files are public anyway, so the token grants nothing; it only makes the request one that caches pass on. Private files need a token whose scope covers them, see [Private areas](#private-areas). Shared caches don't store responses to requests with `Authorization` ([RFC 9111](https://www.rfc-editor.org/rfc/rfc9111#section-3.5)), and common caching proxies pass such requests through.
+- **Any valid access token of this server** is accepted for public files, whatever its scopes, `identify` included. Public files are public anyway, so the token grants nothing; it only makes the request one that caches pass on. Private files need a token whose scope covers them, see [Private areas](#private-areas), and a restricted feed needs one whose scope covers the feed file, or an identity token of a domain that may read it, see [RFC-18](https://github.com/bigwide-net/RFCs/blob/main/RFC-18-Restricted-Feeds.md). Shared caches don't store responses to requests with `Authorization` ([RFC 9111](https://www.rfc-editor.org/rfc/rfc9111#section-3.5)), and common caching proxies pass such requests through.
 - **An invalid, expired or revoked token** gets `401` with `WWW-Authenticate: Bearer error="invalid_token"`, as for writes. The server never falls back to a public read, so the app learns that it must refresh.
 - **The latest version.** The server answers from its storage, never from a cache of its own (CDN edge, page cache, object cache), and the response reflects every write that completed before the request was received. Its ETag is the one that a following `If-Match` is compared with.
 - **Headers.** The response carries `Cache-Control: private, no-store` instead of the usual caching header, and otherwise the same headers as any uploaded file (see [Serving files](#serving-files)). Conditional requests (`If-None-Match` → `304`) and ranges work as in public reads.
@@ -561,6 +562,7 @@ A server with `"kept_feeds": true` keeps the owner's feeds as [RFC-7](https://gi
 - **`POST` of an item to the feed file** adds, changes or deletes a single item. See RFC-7, [Posting items](https://github.com/bigwide-net/RFCs/blob/main/RFC-7-Feed-Publishing-with-PUPS.md#posting-items). `POST` to any other file is answered with `405` or `404`.
 - **Archives** of a kept feed, `feed.<NNNNNN>.json` in its feed directory, and its comment feeds in `comments/` there, are written only by the server. `PUT` and `DELETE` of them are refused with `403`.
 - **`_source.comments`** of the posts is set by the server while the feed's comments go to its `comment_endpoint`. See RFC-7, [Publishing comments](https://github.com/bigwide-net/RFCs/blob/main/RFC-7-Feed-Publishing-with-PUPS.md#publishing-comments).
+- **`_access`** restricts the feed to the domains it names. The server then serves the feed file, the archives and the comment feeds only to them and the owner, and marks the feed's links in `host-meta.json`. Only servers with `"restricted_feeds": true` do this. See [RFC-18](https://github.com/bigwide-net/RFCs/blob/main/RFC-18-Restricted-Feeds.md).
 
 The scope of the feed file covers all of this, including the archives the server writes. Feed files without the marker, and their directories, are ordinary files.
 
@@ -728,9 +730,10 @@ Responses: `201` added or set, `204` removed or ordered, `400` invalid request, 
 
 ### Links
 
-- **Ownership marker.** Every link PUPS adds carries `"properties": {"https://bigwide.net/ns/pups#client": "<client_id>"}`. Links without it belong to the owner and are never changed or removed by PUPS.
+- **Ownership marker.** Every link PUPS adds carries `"properties": {"https://bigwide.net/ns/pups#client": "<client_id>"}`. Links without it belong to the owner and are never changed or removed by PUPS, apart from the access of a restricted feed, see below.
 - **Own files only.** `href` must be the public URL of a file inside the app's granted scope, never a [private](#private-areas) file. An app can never point the owner's links to another domain or to another app's files.
 - **Allowed rels.** For a file under a well-known path, only the `rels` declared for that path. For a file in `/appdata/`, only URI rels on the client host, with or without `www.` (`https://app.example/rel/…`). Nobody can register the PUPS rel itself or identity rels such as WebFinger's `http://webfinger.net/rel/profile-page`, `me`, `authorization_endpoint` or `openid`. The same goes for `https://bigwide.net/ns/identity-keys`, the link to the keys that sign the owner's identity tokens ([RFC-10](https://github.com/bigwide-net/RFCs/blob/main/RFC-10-Identity-Tokens.md#announcing-the-keys)): an app that could add one could act as the owner everywhere. Apps can't change, order or remove such a link either.
+- **Restricted feeds.** The server itself sets the link property `https://bigwide.net/ns/access` on links to the owner's restricted feeds, and removes it when a feed becomes public, whoever added the link ([RFC-18](https://github.com/bigwide-net/RFCs/blob/main/RFC-18-Restricted-Feeds.md)). It is the only change PUPS makes to the owner's links. Apps can't set the property.
 - **Conflicts.** For rels that the list of well-known paths defines as single-valued, an existing link (the owner's or another app's) is not replaced; the request gets `409`.
 - **Titles and properties.** `titles` maps a BCP 47 language tag or `default` to a title, as in [RFC 7033](https://www.rfc-editor.org/rfc/rfc7033#section-4.4.4.4): at most 20 entries, each title a string of at most 255 characters without control characters. `properties` may hold only the `link_properties` declared for the well-known path of the `href`, with string values of at most 2,048 characters without control characters; links to `/appdata/` take none. Nobody can set the ownership marker this way.
 - **Changing a link.** `add` for a link that exists already (same `rel` and `href`) and belongs to the app replaces its `type`, `titles` and link properties with those of the request; omitted fields are removed. If the link belongs to the owner or another app, it stays as it is: without `titles` and `properties` the request succeeds, otherwise it gets `409`.
@@ -852,7 +855,7 @@ An approved app can publish anything it likes in its own directory, under the ow
 
 ### Privacy
 
-- Everything uploaded outside the [private areas](#private-areas) is public, including the rest of `/appdata/`. Apps must not upload private data anywhere else, and must make that clear to the user. Unlisted URLs are not secret.
+- Everything uploaded outside the [private areas](#private-areas) is public, apart from restricted feeds ([RFC-18](https://github.com/bigwide-net/RFCs/blob/main/RFC-18-Restricted-Feeds.md)), including the rest of `/appdata/`. Apps must not upload private data anywhere else, and must make that clear to the user. Unlisted URLs are not secret.
 - Private files are protected from the public, not from whoever runs the server or the hosting: they are not encrypted. Apps that need more encrypt the data themselves before uploading it.
 - Apps learn the owner's domain, which often is their name.
 - SocialSpec's `contact.vcf` typically contains an e-mail address or phone number; apps that write it should show the user what will be published.
@@ -929,6 +932,7 @@ A test runner takes a base URL and a test client with its own CIMD document, and
 - Same-domain mode sets no cookie on any response. A page session works only from the request header, expires after 15 minutes idle or 1 hour, ends when the password or passkeys change, and never allows a change without a confirmation.
 - `host-meta.json` links: owner entries untouched, foreign `href`s and reserved rels rejected, concurrent changes retried, invalid JSON refused with `409`, limits enforced, `/appdata/` links removed on revocation.
 - Link titles and properties: undeclared link properties and the ownership marker → `403`; overlong titles or values → `400`; `add` replaces the app's own link's titles and properties, and gets `409` for another's link.
+- Restricted feeds, if `restricted_feeds` is declared: see the conformance list of [RFC-18](https://github.com/bigwide-net/RFCs/blob/main/RFC-18-Restricted-Feeds.md).
 - `order`: the links of the rel are reordered in their positions and nothing else moves; a list that misses a link, has one twice or names one that doesn't exist → `409`; a rel without a granted scope → `403`.
 - `host-meta.json` properties: only properties declared for a granted well-known path can be set, others → `403`; there is no way for apps to remove a property; overlong values, control characters and URL values outside the scope are rejected; other links and properties are untouched.
 
