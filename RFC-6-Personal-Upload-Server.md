@@ -176,6 +176,7 @@ The `href` points to the configuration document. Its path is chosen by the serve
 | `well_known_paths` | The files and directories outside `/appdata/` that apps may ask for. See [Well-known paths](#well-known-paths). Missing: none. |
 | `host_meta_endpoint` | Where apps add links to and set properties in `host-meta.json`. Missing: the server cannot write `host-meta.json`. |
 | `post_endpoint` | Present only if the server cannot accept `PUT` and `DELETE`. Clients must then send all writes there. See [POST fallback](#post-fallback). |
+| `setup_required` | `true` while the server has no owner yet. The authorization endpoint then starts the setup. See [First-run setup](#first-run-setup). Missing: the server is set up. |
 | `kept_feeds` | `true` if the server keeps the owner's feeds as RFC-7 describes. See [Kept feeds](#kept-feeds). Missing: it doesn't. |
 | `restricted_feeds` | `true` if the server restricts kept feeds to the domains they name, as [RFC-18](https://github.com/bigwide-net/RFCs/blob/main/RFC-18-Restricted-Feeds.md) describes. Missing: it doesn't, and every feed is public. |
 | `mention_endpoint` | Present if the server has a built-in receiver for [mentions (RFC-11)](https://github.com/bigwide-net/RFCs/blob/main/RFC-11-Mentions.md) that writes the owner's inbox. See [Built-in receiver](#built-in-receiver). |
@@ -237,7 +238,7 @@ GET /oauth/authorize?response_type=code
   &code_challenge_method=S256
 ```
 
-The server checks:
+If the server has no owner yet, it first runs its setup and then goes on with the request; see [First-run setup](#first-run-setup). Otherwise it checks:
 
 1. `response_type=code`, a `code_challenge`, and `code_challenge_method=S256`. `plain` and requests without PKCE are rejected.
 2. The client metadata document can be fetched and is valid, and `redirect_uri` is listed in it.
@@ -760,7 +761,7 @@ An app that removes a page deletes its file and removes its link. Apps can't rem
 
 How the owner logs in is up to the server, within these rules:
 
-- **One owner per installation.** First-run setup is protected by a single-use bootstrap secret; afterwards the setup page is unreachable.
+- **One owner per installation.** [First-run setup](#first-run-setup) is protected by a single-use bootstrap secret; afterwards the setup page is unreachable.
 - **Passkeys are preferred.** A stolen password works until it is changed; an abused passkey prompt works once, at that moment.
 - **With a passkey, only passkeys.** While the owner has a passkey, the server accepts no password, so a stolen password is useless. A password the owner set is kept for the day the passkeys are lost.
 - **Recovery outside the owner pages.** An owner who lost their passkeys regains access only through control of the server itself, such as its files or the secrets of the hosting account: the passkeys are removed there, or replaced through a recovery secret that the owner sets for that purpose and that works once. The owner pages offer no way around the passkey.
@@ -768,6 +769,27 @@ How the owner logs in is up to the server, within these rules:
 - **Step-up confirmation**: every grant of a well-known scope and every revocation needs a fresh confirmation at that moment, a passkey assertion with user verification or, for an owner without passkeys, the password. A valid session alone is not enough, so a script on the owner's origin can't approve such grants silently. Grants of the app's own directory and `identify` don't need it.
 - **Sessions.** A cookie session only on an auth subdomain; in same-domain mode, at most a page session held in the page's memory. See below.
 - **Changes need a confirmation.** A session is enough for viewing the owner pages. Every change made there, such as removing an app, changing a setting or the password, needs a fresh confirmation, as step-up does.
+
+### First-run setup
+
+A new server has no owner. Whoever installed it proves that with the **bootstrap secret** (setup secret), which they set during the installation, and then chooses how to log in: a passkey, a password or both. The server has a setup page for this. The setup can also start in an app, so that a new owner only has to enter their domain there:
+
+1. While there is no owner, the configuration document contains `"setup_required": true`. The app can tell the user that the server is installed but not set up yet, and that they need the bootstrap secret.
+2. The app sends the browser to the authorization endpoint, as for any login. The server answers with the first step of its setup instead of a login or an error, and says that an app started it.
+3. After the setup, the server goes on with the same authorization request, without another start from the app. It validates the request as usual, and the owner sees the consent screen. **The setup itself never grants an app anything.**
+
+Rules for servers:
+
+- The setup runs only on the server's own pages. The bootstrap secret, the password and the passkey never pass through the app, and apps must not ask for them.
+- The server carries the authorization request through the setup, also after a wrong secret or an expired setup session. When it goes on, it redirects only to its own authorization endpoint, never to an address taken from the request.
+- `setup_required` is left out as soon as the owner exists. The configuration document is therefore served so that caches revalidate it, e.g. with `Cache-Control: no-cache`.
+- The setup page may accept the bootstrap secret in the fragment of its URL, `/pups/setup#<secret>`, so that an installer can give the owner one **setup link**. Browsers don't send the fragment to the server, so it doesn't end up in logs. The page fills in the secret, removes it from the address bar at once, and leaves submitting it to the owner.
+
+Rules for apps:
+
+- Give the owner more time than for a login, at least 30 minutes: they may have to look for the secret.
+- Read the configuration document again after the authorization. The setup may have found out more about the hosting, e.g. that the server needs `post_endpoint`.
+- An app that doesn't know `setup_required` needs no change: its login works the same way.
 
 ## Deployment modes
 
@@ -850,7 +872,9 @@ An approved app can publish anything it likes in its own directory, under the ow
 - Rate-limited login; passkeys preferred, and no password accepted while the owner has one; step-up for well-known grants and revocations.
 - No cookies in same-domain mode, at most a page session in memory; in auth subdomain mode, `__Host-` cookies with `HttpOnly; Secure; SameSite=Lax`.
 - A session is enough for viewing; every change on the owner pages needs a fresh confirmation.
-- The bootstrap secret is single-use, and setup is unreachable once the owner exists.
+- The bootstrap secret is single-use, attempts to enter it are rate-limited like logins, and setup is unreachable once the owner exists.
+- `setup_required` tells everyone that a server has no owner yet. That is no secret, as the setup page shows it too; the bootstrap secret protects the server, so it must be long and random.
+- A setup link contains the bootstrap secret. It is as confidential as the secret itself, until the setup is complete.
 - A compromised owner login allows impersonation in every app that uses sign-in with the domain, not just file tampering. Servers should tell the owner so during setup.
 
 ### Privacy
@@ -914,6 +938,7 @@ If PUPS can't write the domain root (e.g. because the website runs on another ho
 A test runner takes a base URL and a test client with its own CIMD document, and checks at least:
 
 - Discovery: `host-meta.json` links to the configuration document; required fields are present; endpoints are reachable; CORS headers on both.
+- Before the setup, if the runner can test a server without owner: `setup_required` is `true`; an authorization request starts the setup, and after it leads to the consent screen of the same request, without a grant before the owner's approval; afterwards `setup_required` is missing.
 - The full code flow with PKCE, including `iss` in the redirect and `me` in the token response.
 - Rejected: wrong `code_verifier`, `plain` PKCE, missing PKCE, reused code (and revocation of its tokens), expired code, `redirect_uri` not in the CIMD document, `client_id` mismatch, `client_uri` or `logo_uri` on another host than the client host (a parent domain, another subdomain; only a `www.` difference is allowed), a `client_id` resolving to a private address.
 - Scopes: another app's directory, `write:/`, undeclared paths → `invalid_scope`; narrowed grants are enforced.
