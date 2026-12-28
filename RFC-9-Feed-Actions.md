@@ -46,7 +46,7 @@ The extension follows JSON Feed's [extension rules](https://www.jsonfeed.org/ver
 ```
 
 - It may appear on the **feed**, with `templates` and `actions`, and on an **item**, with `actions` and `collapsed` (see [Collapsed controls](#collapsed-controls)).
-- `about` should be `https://github.com/bigwide-net/RFCs/blob/main/RFC-9-Feed-Actions.md`, this document. **This is not its final location.** Readers must **ignore the value of `about`** and recognize the extension by the name `_actions` alone.
+- `about` should be `https://github.com/bigwide-net/RFCs/blob/main/RFC-9-Feed-Actions.md`, this document, and is at most 2,048 characters long. **This is not its final location.** Readers must **ignore the value of `about`** and recognize the extension by the name `_actions` alone.
 - A reader ignores fields it doesn't know, so the object can grow later.
 
 ## Controls
@@ -71,22 +71,47 @@ These fields apply to every type but `dialog`, which has only the fields in [Dia
 | --- | --- | --- |
 | `type` | string | **Required.** `button`, `select`, `input`, `display` or `dialog`. |
 | `state` | string | `show` (the default), `disabled` (shown, but can't be used) or `hidden` (not shown). |
-| `group` | string | Controls with the same `group` belong together. See [Groups](#groups). |
+| `group` | string | At most 64 characters: lower-case ASCII letters, digits, `-` and `_`, starting with a letter. Controls with the same `group` belong together. See [Groups](#groups). |
 | `helpText` | string | Plain text, at most 1000 characters, with extra information. Readers show it on request, typically behind a **?** button next to the control. |
 
 All texts in controls are plain text. Readers never interpret them as HTML or Markdown.
+
+### Lengths and characters
+
+Every string, number and list in this RFC has a limit, so that readers and servers can check what they receive and reserve room for it. The limits of single fields are in their tables. These rules apply to all of them:
+
+- **Characters** are Unicode code points. `"👍"` is one character, although some programming languages count two.
+- **Identifiers** are never shown to the user. They consist of ASCII characters only and are compared exactly:
+
+| Identifier | Pattern |
+| --- | --- |
+| `name` of a button, option, select or input | `^[a-z][a-z0-9_]{0,63}$`, and not `id`, see [Names](#names) |
+| Template names, also in `template` and `dialog` | `^[a-z][a-z0-9_-]{0,63}$` |
+| `group` | `^[a-z][a-z0-9_-]{0,63}$` |
+
+- **Texts** that the user sees may use all of Unicode, except control characters (U+0000 to U+001F and U+007F to U+009F). Only `helpText`, `confirm`, the `text` of a display and the `message` of a response may contain line breaks (U+000A). Readers replace line breaks and tabs elsewhere with a space, and remove other control characters. They may also remove the invisible and direction characters that [RFC-2](https://github.com/bigwide-net/RFCs/blob/main/RFC-2-HTML-Subset-for-Feed-Content.md#size-and-text) lists, which can make a text look like a different one.
+- **URLs** in the feed and in responses, including URL templates, are at most 2,048 characters long and consist of printable ASCII characters without spaces (U+0021 to U+007E). Other characters are percent-encoded, and international domain names are written in Punycode.
+- **Item ids.** The `id` of an item with actions is at most 2,048 characters long and contains no control characters. For an item with another `id`, readers show no controls and keep its [fallback](#fallback-html).
+- **Lists.** An `actions` array has at most 50 controls, in the feed, an item, a dialog and a response alike, and `templates` at most 1,000 entries. Readers may ignore what comes after that.
+
+What readers do if a feed or a response breaks a limit:
+
+- **A text that is too long** is cut off, preferably with an ellipsis (…).
+- **An invalid identifier, URL, `value` or entry of `values`** makes the reader ignore the whole control, or the option if it is the option's. It must not ignore just the field: a button without its `name` or `group` could do something else than its label says.
+
+Servers check the limits of what they receive in the same way, and answer a request that breaks them with an error, see [Request](#request).
 
 ### Buttons
 
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `label` | string | **Required.** The button's text, at most 100 characters. |
-| `action` | URL template | Where the reader sends the `POST`, see [URL template](#url-template). |
-| `dialog` | string | The name of a dialog template: clicking the button opens that dialog instead of sending a request. See [Dialogs](#dialogs). |
-| `name` | string | Sent as `action` in the request body, so that one URL can serve several buttons. See [Names](#names). |
+| `action` | URL template | Where the reader sends the `POST`, at most 2,048 characters. See [URL template](#url-template). |
+| `dialog` | string | The name of a dialog template, at most 64 characters: clicking the button opens that dialog instead of sending a request. See [Dialogs](#dialogs). |
+| `name` | string | At most 64 characters: lower-case ASCII letters, digits and `_`. Sent as `action` in the request body, so that one URL can serve several buttons. See [Names](#names). |
 | `style` | string | `major`, `minor` (the default) or `menu`. |
 | `confirm` | string | Plain text, at most 200 characters. If present, the reader asks the user to confirm with this question before it sends the request: "Block this user? They can't post or comment anymore." Only used with `action`. |
-| `options` | array | Further choices in a menu attached to the button, each with its own label and action. See [Button options](#button-options). |
+| `options` | array | At most 20 further choices in a menu attached to the button, each with its own label and action. See [Button options](#button-options). |
 
 A button needs an `action` or a `dialog`, not both; a reader ignores a button with both. A button with neither is ignored too, with two exceptions: with `options`, it opens their menu (see [Button options](#button-options)), and in a dialog, a button with neither and without `options` closes the dialog (*Cancel*).
 
@@ -115,10 +140,10 @@ Each option is an object with these fields:
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `label` | string | **Required.** The option's text, at most 100 characters. |
-| `action` | URL template | Where the reader sends the `POST` when the user picks the option. |
-| `dialog` | string | The name of a dialog template that picking the option opens. |
-| `name` | string | Sent as `action` in the request body instead of the button's `name`. See [Names](#names). |
-| `confirm` | string | As for buttons, for this option. The button's `confirm` doesn't apply to its options. |
+| `action` | URL template | Where the reader sends the `POST` when the user picks the option. At most 2,048 characters. |
+| `dialog` | string | The name of a dialog template that picking the option opens. At most 64 characters. |
+| `name` | string | At most 64 characters, the same as for buttons. Sent as `action` in the request body instead of the button's `name`. See [Names](#names). |
+| `confirm` | string | As for buttons, at most 200 characters, for this option. The button's `confirm` doesn't apply to its options. |
 | `state` | string | `show` (the default), `disabled` or `hidden`, for this option alone. |
 
 - **Its own action, or the button's.** An option with an `action` or a `dialog` uses it. An option with neither uses the button's `action` or `dialog`, so that variants of one action can share a URL and differ by `name`, as above. A reader ignores an option with both, and one with neither whose button has neither.
@@ -137,12 +162,12 @@ Readers that don't know `options` show the button with its own action, and ignor
 | --- | --- | --- |
 | `label` | string | **Required.** At most 100 characters. |
 | `values` | array of strings | **Required.** The choices, in order, at most 50. Each is written `value:label`, see [Values](#values). |
-| `value` | string | The value that is currently selected. Without it, nothing is selected. |
-| `name` | string | Makes the selected value available to buttons and to the select's own request. See [Names](#names). |
-| `action` | URL template | If present, the reader sends a request as soon as the user picks a value. Picking the value that is already selected sends nothing. |
-| `dialog` | string | The name of a dialog template: picking a value opens that dialog instead of sending a request. See [Dialogs](#dialogs). |
+| `value` | string | The value that is currently selected, at most 100 characters. Without it, nothing is selected. |
+| `name` | string | At most 64 characters: lower-case ASCII letters, digits and `_`. Makes the selected value available to buttons and to the select's own request. See [Names](#names). |
+| `action` | URL template | At most 2,048 characters. If present, the reader sends a request as soon as the user picks a value. Picking the value that is already selected sends nothing. |
+| `dialog` | string | The name of a dialog template, at most 64 characters: picking a value opens that dialog instead of sending a request. See [Dialogs](#dialogs). |
 | `style` | string | `dropdown` (the default) or `radio`, for radio buttons with all choices visible. Good for polls and short lists. |
-| `confirm` | string | As for buttons. Only used with `action`. |
+| `confirm` | string | As for buttons, at most 200 characters. Only used with `action`. |
 | `errorMessage` | string | Plain text, at most 200 characters. An error shown next to the select, typically in red. |
 
 A select needs a `name`, an `action` or a `dialog`; it may have a `name` together with either of the others, but not an `action` and a `dialog`. A reader ignores a select with neither of the three, or with both an `action` and a `dialog`.
@@ -152,20 +177,20 @@ A select needs a `name`, an `action` or a `dialog`; it may have a `name` togethe
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `label` | string | **Required.** At most 100 characters. |
-| `name` | string | **Required.** See [Names](#names). |
+| `name` | string | **Required.** At most 64 characters: lower-case ASCII letters, digits and `_`. See [Names](#names). |
 | `inputType` | string | `string` (the default), `number`, `date` or `datetime`. |
-| `value` | string or number | The current value: what the field shows when it appears. Without it, the field is empty. |
-| `maxLength` | integer > 0 | For `string`: the maximum number of characters. Readers may limit every input to 10,000 characters. |
+| `value` | string or number | The current value: what the field shows when it appears. Without it, the field is empty. At most 10,000 characters for `string`, for the other types see below. |
+| `maxLength` | integer | For `string`: the maximum number of characters the user can enter, from 1 to 10,000. Without it, or with another value, it is 10,000. |
 | `errorMessage` | string | Plain text, at most 200 characters. An error shown next to the input, typically in red. |
 
-| `inputType` | The user enters | Sent as |
-| --- | --- | --- |
-| `string` | One line of text | A JSON string |
-| `number` | A decimal number | A JSON number |
-| `date` | A date, with the reader's date picker | A string with an [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339) `full-date`: `2026-11-19` |
-| `datetime` | A date and a time, in the user's time zone | A string with an RFC 3339 `date-time` including the offset: `2026-11-19T14:30:00+01:00` |
+| `inputType` | The user enters | Sent as | Limits |
+| --- | --- | --- | --- |
+| `string` | One line of text | A JSON string | `maxLength`; no control characters. Readers replace line breaks in pasted text with spaces. |
+| `number` | A decimal number | A JSON number | At most 32 characters as written in JSON, and within the range of an IEEE 754 double. More than 15 significant digits may be rounded. |
+| `date` | A date, with the reader's date picker | A string with an [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339) `full-date`: `2026-11-19` | Exactly 10 characters |
+| `datetime` | A date and a time, in the user's time zone | A string with an RFC 3339 `date-time` including the offset: `2026-11-19T14:30:00+01:00` | At most 35 characters |
 
-`value` uses the same format. Readers check what the user enters against `inputType` and `maxLength` before they send anything, and show their own error if it doesn't fit.
+`value` uses the same format. Publishers keep it within the input's `maxLength`; readers show a longer one in full and let the user shorten it. Readers check what the user enters against `inputType` and `maxLength` before they send anything, and show their own error if it doesn't fit.
 
 ### Display
 
@@ -173,7 +198,7 @@ A select needs a `name`, an `action` or a `dialog`; it may have a `name` togethe
 | --- | --- | --- |
 | `text` | string | **Required.** The text to show, at most 1000 characters. |
 | `style` | string | `header`, `regular` (the default) or `fine`. |
-| `url` | string | An absolute `http` or `https` URL. The reader shows the text as a link to it. |
+| `url` | string | An absolute `http` or `https` URL, at most 2,048 characters. The reader shows the text as a link to it. |
 
 | Style | Typical presentation |
 | --- | --- |
@@ -192,7 +217,7 @@ A dialog asks for more than fits next to the item, or asks only when it is neede
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `title` | string | **Required.** The dialog's title, at most 100 characters. |
-| `actions` | array | **Required.** The dialog's controls, in the same form as an `actions` declaration: templates, possibly with fields changed, or complete controls. |
+| `actions` | array | **Required.** The dialog's controls, at most 50, in the same form as an `actions` declaration: templates, possibly with fields changed, or complete controls. |
 
 ```json
 "templates": {
@@ -229,7 +254,8 @@ Each entry of a select's `values` is a string with the value, a colon and the la
 
 - The string is split at the **first** colon, so labels may contain colons: `"t1:Talk: How feeds work"`.
 - An entry without a colon is both value and label: `"Yes"`.
-- Values must be unique within a select, and may not be empty.
+- The value and the label are at most 100 characters each, so an entry with a colon is at most 201 characters long, and one without at most 100.
+- Values must be unique within a select, and may not be empty or contain control characters. If a value isn't also the label, it should consist only of ASCII letters, digits, `-`, `_` and `.`, which need no encoding in a URL.
 
 ### Error messages
 
@@ -237,7 +263,7 @@ Each entry of a select's `values` is a string with the value, a colon and the la
 
 ## Templates
 
-`templates` is an object on the feed's `_actions`. Each key is the **name** of a template, each value a control. Template names consist of lower-case ASCII letters, digits, `-` and `_`, and are at most 64 characters long.
+`templates` is an object on the feed's `_actions`. Each key is the **name** of a template, each value a control. There are at most 1,000. Template names consist of lower-case ASCII letters, digits, `-` and `_`, start with a letter, and are at most 64 characters long.
 
 ```json
 "_actions": {
@@ -301,7 +327,7 @@ Readers keep the order of the choices within a select, and never leave out a con
 
 Controls with the same `group` belong together, like the fields of a small form: a reader shows them next to each other, for example on one line, at the position of the group's first control. The group also decides which values a button sends, see [What is sent](#what-is-sent).
 
-A group is a string of at most 64 characters, compared exactly. It is never shown to the user; give the group a display with the style `header` if it needs a title. Controls without a `group` form one group together.
+The name of a group consists of lower-case ASCII letters, digits, `-` and `_`, starts with a letter, is at most 64 characters long, and is compared exactly. It is never shown to the user; give the group a display with the style `header` if it needs a title. Controls without a `group` form one group together.
 
 ```json
 "actions": [
@@ -351,7 +377,7 @@ When the user clicks a button, picks one of a button's options, or picks a value
 
 ### Names
 
-`name` gives an input or a select a name under which its value is sent. A button's `name` identifies the button itself, and an option's `name` the option. Names consist of lower-case ASCII letters, digits and `_`, are at most 64 characters long, and must not be `id`, which is reserved for the item's id.
+`name` gives an input or a select a name under which its value is sent. A button's `name` identifies the button itself, and an option's `name` the option. Names consist of lower-case ASCII letters, digits and `_`, start with a letter, are at most 64 characters long, and must not be `id`, which is reserved for the item's id.
 
 Names must be unique within a group. If two controls in a group share a name, readers use the first and ignore the name of the others. The same name may appear in different groups: two groups can each have an input named `comment`.
 
@@ -368,7 +394,7 @@ The `action` field is a [URI Template (RFC 6570)](https://www.rfc-editor.org/rfc
 - `{id}`: the item's `id`.
 - `{name}`, for every named input and select whose value is sent: the value as text, as entered (numbers as decimals, dates as in the table above).
 
-All variables use simple string expansion, so every character outside the unreserved set is percent-encoded, and values can safely go into a path or a query parameter. Variables without a value expand to an empty string.
+A template contains no other expressions: only `{id}` and names in braces, without the operators and modifiers of RFC 6570. All variables use simple string expansion, so every character outside the unreserved set is percent-encoded, and values can safely go into a path or a query parameter. Variables without a value expand to an empty string.
 
 ```
 Template:  https://api.example.com/api/changeName?name={newname}&id={id}
@@ -378,6 +404,8 @@ Request:   https://api.example.com/api/changeName?name=Tim%20%26%20Co&id=https%3
 
 Feed actions have no item, so their URL must not contain `{id}`. Readers ignore a feed control whose URL does.
 
+The template is at most 2,048 characters long, the expanded URL at most 8,192. If it gets longer, the reader sends nothing and tells the user that the input is too long. Publishers therefore take long texts from the body, not from the URL.
+
 The expanded URL must be an absolute `https` URL. Readers ignore controls whose URL template doesn't start with `https://`, and refuse to send a request whose URL points to `localhost`, `*.local`, `*.localhost` or a private network, as [RFC-2](https://github.com/bigwide-net/RFCs/blob/main/RFC-2-HTML-Subset-for-Feed-Content.md#schemes) does for links.
 
 ### Request
@@ -386,9 +414,9 @@ The body is a JSON object:
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `id` | string | The item's `id`. Absent for feed actions. |
-| `action` | string | The `name` of the button, option or select that was triggered. Absent if it has none. |
-| `values` | object | The values that are sent, by name, see [What is sent](#what-is-sent). Absent if there are none. |
+| `id` | string | The item's `id`, at most 2,048 characters. Absent for feed actions. |
+| `action` | string | The `name` of the button, option or select that was triggered, at most 64 characters. Absent if it has none. |
+| `values` | object | The values that are sent, at most 50, by name, see [What is sent](#what-is-sent). Absent if there are none. |
 
 ```http
 POST /api/reject/https%3A%2F%2Fexample.com%2Fposts%2F42 HTTP/1.1
@@ -405,6 +433,8 @@ Accept: application/json
 
 The values are in the body even if the URL template uses them too, so that a server can choose either.
 
+Servers don't rely on the reader's checks: they check names, lengths and types again. They answer `400` to a request that breaks the limits of this RFC, and may answer `413` to a body of more than 1 MiB.
+
 ### Response
 
 The server answers with `Content-Type: application/json` and an object whose fields are all optional:
@@ -412,10 +442,10 @@ The server answers with `Content-Type: application/json` and an object whose fie
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `message` | string | Plain text, at most 500 characters, shown to the user, e.g. as a short notification. |
-| `actions` | array | The new controls of the same item, or of the feed for a feed action. They replace the old ones completely, in the same form as an `actions` declaration. |
-| `html` | string | New content for the item, in [Feed HTML (RFC-2)](https://github.com/bigwide-net/RFCs/blob/main/RFC-2-HTML-Subset-for-Feed-Content.md). |
-| `markdown` | string | New content for the item, in Markdown. Preferred over `html`. |
-| `dialog` | string | The name of a dialog template. The reader shows that dialog, with the response's `actions` as its controls. See below. |
+| `actions` | array | The new controls of the same item, or of the feed for a feed action, at most 50. They replace the old ones completely, in the same form as an `actions` declaration. |
+| `html` | string | New content for the item, in [Feed HTML (RFC-2)](https://github.com/bigwide-net/RFCs/blob/main/RFC-2-HTML-Subset-for-Feed-Content.md), at most 128 KiB in UTF-8. |
+| `markdown` | string | New content for the item, in Markdown, at most 128 KiB in UTF-8. Preferred over `html`. |
+| `dialog` | string | The name of a dialog template, at most 64 characters. The reader shows that dialog, with the response's `actions` as its controls. See below. |
 
 ```json
 {
@@ -434,7 +464,7 @@ The server answers with `Content-Type: application/json` and an object whose fie
 
 - A response contains at most one of them. Markdown is preferred: it is simpler to write and safer to render. If a response contains both, readers use `markdown`.
 - Readers treat the new content like the item's original content: they sanitize HTML as Feed HTML, remove Fallback HTML ([RFC-8](https://github.com/bigwide-net/RFCs/blob/main/RFC-8-Fallback-HTML.md)) for the extensions they support, and resolve relative URLs against the item's `url`.
-- The new content is limited to 128 KiB, as RFC-2 limits post bodies.
+- The new content is limited to 128 KiB in UTF-8, as RFC-2 limits post bodies. Readers ignore longer content and keep the old.
 - For a feed action, `html` and `markdown` are ignored: the feed has no content to replace.
 
 **`dialog`.** With it, the reader shows the dialog of that name, instead of changing the item's controls: it keeps the dialog open if the request came from it, and otherwise opens it (closing another one). The response's `actions`, if present, are the dialog's controls this time, instead of the template's, and inputs and selects show their `value`; the `message` is shown in the dialog. `html` and `markdown` still replace the item's content. This lets a server point at a field that is wrong without losing the dialog, or ask a follow-up question:
@@ -455,7 +485,7 @@ The server answers with `Content-Type: application/json` and an object whose fie
 
 A `dialog` that names no dialog template is ignored, and the response applies to the item.
 
-An empty body, or `{}`, means success with nothing to change.
+An empty body, or `{}`, means success with nothing to change. A response is at most 1 MiB long; readers may stop reading a longer one and treat it like one that is not JSON.
 
 **Status.** A `2xx` status means the action succeeded. Any other status means it failed: the reader shows the `message` as an error, or a generic error if there is none (in the dialog, if the response keeps it open), and puts a select that triggered the request back to its previous value. It still applies `actions`, `html` and `markdown`, so that a server can say "Someone else already accepted this post", or mark a field as wrong, and update the item at the same time. A redirect is followed only to another `https` URL; a response that is not JSON is treated as an error without message.
 
@@ -491,7 +521,7 @@ A user who runs PUPS on their domain can act on feeds that their own server publ
 
 **What PUPS adds.** This RFC extends RFC-6 with two things:
 
-- **`actions_base`**, a new field in the PUPS configuration document: the base URL under which the server publishes feeds with actions and receives their requests, e.g. `https://tim.example.com/pups/actions/`. It ends with `/`, uses `https`, and must not overlap with any path that apps can write through PUPS (`storage_base`, `public_base` and the well-known paths). Without it, the server offers no actions.
+- **`actions_base`**, a new field in the PUPS configuration document: the base URL under which the server publishes feeds with actions and receives their requests, e.g. `https://tim.example.com/pups/actions/`. It ends with `/`, uses `https`, is at most 2,048 characters long, and must not overlap with any path that apps can write through PUPS (`storage_base`, `public_base` and the well-known paths). Without it, the server offers no actions.
 - **The scope `actions`**: permission to perform actions on the owner's server. The consent screen shows it as "Act on your behalf on your own server, e.g. moderate comments". Like `identify`, it grants nothing to write.
 
 **When the reader sends the token.** The reader sends `Authorization: Bearer <access token>` only if all of these are true:
@@ -560,7 +590,7 @@ Readers without action support don't know `_actions`, and would show the item wi
 - In a feed of ordinary posts, collapse controls that only some users need now and then, such as feedback, with `collapsed`.
 - Keep the item's controls few. Ask for what only some actions need, like the reason for a rejection, in a dialog, and show details like an item's origin as `fine` text.
 - Use groups whenever an item has more than one button, so that each button sends only the values that belong to it.
-- Check every value on the server. Readers check `inputType` and `maxLength`, but anyone can send a request by hand. Report problems with `errorMessage` on the field.
+- Check every value on the server. Readers check `inputType`, `maxLength` and the other [limits](#lengths-and-characters), but anyone can send a request by hand. Report problems with `errorMessage` on the field.
 - Update the feed when an action changes something, so the next fetch shows the same state as the response. The response is for the moment, the feed for later.
 - Don't put anything secret into the feed that a subscriber shouldn't see. Capability keys in action URLs are fine for a private feed; they are no protection in a public one.
 - Answer quickly. The user is waiting for the button to come back.
@@ -568,6 +598,7 @@ Readers without action support don't know `_actions`, and would show the item wi
 
 **Readers**
 
+- Check the [lengths and characters](#lengths-and-characters) of everything in the feed and in responses, after applying templates.
 - Send requests only when the user triggers an action, and only for controls that are shown and enabled.
 - Show a loading indicator while a request runs.
 - Never send cookies, and send a PUPS token only to the user's own server, as described in [PUPS on the user's own server](#pups-on-the-users-own-server). Identity tokens follow [RFC-10](https://github.com/bigwide-net/RFCs/blob/main/RFC-10-Identity-Tokens.md).
