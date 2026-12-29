@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 1210" width="1060" height="1210" role="img" aria-labelledby="title desc">
-  <title id="title">RFC-6: how an app gets access to a PUPS server</title>
+  <title id="title">How an app gets access to a PUPS server</title>
   <desc id="desc">Sequence diagram. The owner enters their domain in the app. The app fetches host-meta.json from the owner's domain and the configuration document from the PUPS server. It redirects the owner's browser to the authorization endpoint with its client_id, scopes and PKCE challenge. The server fetches the client metadata document from the app's domain and checks the request, then shows the owner a login and consent screen. After approval, the browser is redirected back to the app with a code, state and iss. The app checks state and iss, redeems the code with its code_verifier at the token endpoint, receives an access token, a refresh token, the granted scope and me, and uploads files with PUT and its bearer token.</desc>
   <style>
     svg { --bg: #ffffff; --fg: #1f2328; --muted: #59636e; --life: #c8d1da; --accent: #0969da; --box: #f6f8fa; --boxline: #d0d7de; --note: #ddf4ff; --noteline: #80ccff; --badge-fg: #ffffff; }
@@ -37,7 +37,7 @@
   </defs>
 
   <rect class="bg" x="0" y="0" width="1060" height="1210" rx="12"/>
-  <text class="title" x="30" y="32">Getting access to a PUPS server (RFC-6)</text>
+  <text class="title" x="30" y="32">Getting access to a PUPS server</text>
 
   <!-- Participants -->
   <g>

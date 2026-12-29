@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 720" width="1060" height="720" role="img" aria-labelledby="title desc">
-  <title id="title">RFC-11: sending a mention</title>
+  <title id="title">Sending a mention</title>
   <desc id="desc">Sequence diagram. The sender publishes a post that names @tim.example.com or replies to an item of Tim's. It fetches host-meta.json from Tim's domain and finds the mention endpoint, then posts a webmention with the post as source and Tim's domain or the answered item as target. The receiver answers 202 Accepted. Asynchronously, it fetches the post, verifies that it contains the handle, or that its inReplyTo is the target and the target is Tim's item, and adds the mention to Tim's inbox.</desc>
   <style>
     svg { --bg: #ffffff; --fg: #1f2328; --muted: #59636e; --life: #c8d1da; --accent: #0969da; --box: #f6f8fa; --boxline: #d0d7de; --note: #ddf4ff; --noteline: #80ccff; --badge-fg: #ffffff; }
@@ -38,13 +38,13 @@
   </defs>
 
   <rect class="bg" x="0" y="0" width="1060" height="720" rx="12"/>
-  <text class="title" x="30" y="32">Sending a mention (RFC-11)</text>
+  <text class="title" x="30" y="32">Sending a mention</text>
 
   <!-- Participants -->
   <g>
     <rect class="head" x="30" y="48" width="180" height="52" rx="8"/>
     <text class="name" x="120" y="70">Sender</text>
-    <text class="role" x="120" y="88">blog engine or RFC-4 server</text>
+    <text class="role" x="120" y="88">blog engine or comment server</text>
 
     <rect class="head" x="300" y="48" width="180" height="52" rx="8"/>
     <text class="name" x="390" y="70">Source</text>

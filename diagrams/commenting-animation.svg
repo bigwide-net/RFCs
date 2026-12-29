@@ -20,7 +20,7 @@ text{font-family:Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#1C2
 <path d="M0 170 C 240 150 480 166 720 158 C 960 150 1080 162 1200 156 L1200 230 L0 230 Z" fill="#86C24F"/>
 <path d="M0 200 C 360 186 820 210 1200 192 L1200 230 L0 230 Z" fill="#358A28"/>
 <text x="40" y="52" style="font-size:30px;font-weight:800;font-stretch:120%">Commenting on a feed</text>
-<text x="40" y="80" style="font-size:16px;fill:#2A3A2C">Tim replies to a post on Ana's blog — RFC-4 Feed Submissions, with PUPS (RFC-6, RFC-7)</text>
+<text x="40" y="80" style="font-size:16px;fill:#2A3A2C">Tim replies to a post on Ana's blog — with Feed Submissions and PUPS Feeds</text>
 
 <g><rect x="50" y="104" width="300" height="104" rx="12" fill="#FFFFFF" stroke="#1C2419" stroke-width="2"/>
 <g transform="translate(68,124)"><rect width="50" height="38" rx="5" fill="#DDEFFB" stroke="#1F5F9E" stroke-width="2"/><rect x="5" y="9" width="12" height="24" fill="#FFB81C"/><rect x="21" y="10" width="24" height="4" fill="#1F5F9E"/><rect x="21" y="18" width="20" height="3" fill="#7FA7C9"/><rect x="21" y="24" width="22" height="3" fill="#7FA7C9"/><path d="M14 44 h22" stroke="#1C2419" stroke-width="3" stroke-linecap="round"/></g>
@@ -119,7 +119,7 @@ text{font-family:Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#1C2
 </g>
 <g opacity="0"><animate attributeName="opacity" dur="50.0s" repeatCount="indefinite" values="0;0;1;1;0.32;0.32;1;1;0" keyTimes="0.0000;0.6060;0.6110;0.7000;0.7080;0.9000;0.9100;0.9920;1.0000"/><rect x="750" y="716" width="280" height="46" rx="8" fill="#E6F5D6" stroke="#2B6E2A" stroke-width="1.5"/>
 <text x="890.0" y="734" style="font-size:13px;text-anchor:middle;font-weight:700">inReplyTo = target · @tim.example</text>
-<text x="890.0" y="752" style="font-size:13px;text-anchor:middle;fill:#2A3A2C">= feed host · rules (RFC-5)</text>
+<text x="890.0" y="752" style="font-size:13px;text-anchor:middle;fill:#2A3A2C">= feed host · Comment HTML rules</text>
 </g>
 <g opacity="0"><animate attributeName="opacity" dur="50.0s" repeatCount="indefinite" values="0;0;1;1;0.32;0.32;1;1;0" keyTimes="0.0000;0.7060;0.7110;0.8000;0.8080;0.9000;0.9100;0.9920;1.0000"/><rect x="750" y="772" width="280" height="46" rx="8" fill="#E6F5D6" stroke="#2B6E2A" stroke-width="1.5"/>
 <text x="890.0" y="790" style="font-size:13px;text-anchor:middle;font-weight:700">Republished: /feed/comments/47.json</text>
@@ -169,7 +169,7 @@ text{font-family:Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#1C2
 <text x="40" y="954" class="mono" style="font-size:13px;letter-spacing:.12em;fill:#FFD66B">STEP 7 OF 9</text>
 <text x="40" y="990" style="font-size:26px;font-weight:800;font-stretch:112%;fill:#FFFFFF">Ana&#x27;s server checks the comment</text>
 <text x="40" y="1026" style="font-size:17px;fill:#D6E6F2">inReplyTo must equal the target, the socialspec account must be on the feed&#x27;s host,</text>
-<text x="40" y="1052" style="font-size:17px;fill:#D6E6F2">and the content must follow Ana&#x27;s rules and Comment HTML (RFC-5). Ana may also moderate it.</text></g>
+<text x="40" y="1052" style="font-size:17px;fill:#D6E6F2">and the content must follow Ana&#x27;s rules and Comment HTML. Ana may also moderate it.</text></g>
 <g opacity="0"><animate attributeName="opacity" dur="50.0s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.0000;0.7000;0.7060;0.7950;0.8000;1.0000"/>
 <text x="40" y="954" class="mono" style="font-size:13px;letter-spacing:.12em;fill:#FFD66B">STEP 8 OF 9</text>
 <text x="40" y="990" style="font-size:26px;font-weight:800;font-stretch:112%;fill:#FFFFFF">The comment is republished</text>

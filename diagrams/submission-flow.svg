@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 885" width="1060" height="885" role="img" aria-labelledby="title desc">
-  <title id="title">RFC-4: submitting a comment</title>
+  <title id="title">Submitting a comment</title>
   <desc id="desc">Sequence diagram. The client reads the target feed and its submissions rules, publishes the item in the author feed on the author's domain, and sends a webmention to the submission server, which answers 201 with a status page. Asynchronously, the server fetches the author feed, checks the item and republishes it under a new guid in the comment feed. The client polls the status page; readers fetch the comment feed.</desc>
   <style>
     svg { --bg: #ffffff; --fg: #1f2328; --muted: #59636e; --life: #c8d1da; --accent: #0969da; --box: #f6f8fa; --boxline: #d0d7de; --note: #ddf4ff; --noteline: #80ccff; --badge-fg: #ffffff; }
@@ -38,7 +38,7 @@
   </defs>
 
   <rect class="bg" x="0" y="0" width="1060" height="885" rx="12"/>
-  <text class="title" x="30" y="32">Submitting a comment (RFC-4)</text>
+  <text class="title" x="30" y="32">Submitting a comment</text>
 
   <!-- Participants -->
   <g>
@@ -109,7 +109,7 @@
   <text class="note-h" x="594" y="513">Check the item</text>
   <text class="note-t" x="574" y="533">inReplyTo = target</text>
   <text class="note-t" x="574" y="550">author: feed host, socialspec</text>
-  <text class="note-t" x="574" y="567">rules and content (RFC-5)</text>
+  <text class="note-t" x="574" y="567">rules and Comment HTML</text>
 
   <!-- 6: republish -->
   <rect class="note" x="560" y="588" width="202" height="54" rx="6"/>
