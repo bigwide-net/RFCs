@@ -4,6 +4,9 @@ Dec 11, 2026 · @timjansen.id
 
 Latest version on GitHub: [RFC-15-Site-Profiles.md](https://github.com/bigwide-net/RFCs/blob/main/RFC-15-Site-Profiles.md) · [Change history](https://github.com/bigwide-net/RFCs/commits/main/RFC-15-Site-Profiles.md)
 
+> [!WARNING]
+> **The site profile will change.** It will move to an upcoming [SocialSpec](https://socialspec.org) specification for metadata. At the very least, the property names (`https://bigwide.net/ns/…`) will be different; other parts of the format or the location may change too. If you implement this RFC now, expect to update your code and your `host-meta.json`. See [Relation to SocialSpec](#relation-to-socialspec).
+
 ## Summary
 
 A domain describes itself in its `/.well-known/host-meta.json`: what kind of site it is, its name, title, one-line summary, colors, images, its feeds, its pages and its links. Feed readers, social apps and web pages that render the domain read the file to show a profile of the domain before they have read anything else. A forum can list all of its boards there, and a blog its feeds.
@@ -37,7 +40,7 @@ It has two audiences:
 
 [SocialSpec](https://socialspec.org) describes a person or a site with files in `/.well-known/`, such as their profile ([AboutSpec](https://aboutspec.org), `about.md`), the people they follow ([FollowSpec](https://followspec.org)) and their contact details ([ContactSpec](https://contactspec.org)). The properties of this RFC add what those files don't have: what kind of site it is, images, colors, and the list of the domain's feeds and pages.
 
-SocialSpec may define its own discovery mechanism for these fields in the future. This RFC may then be replaced by it, and readers would read both for a while.
+An upcoming SocialSpec specification will define metadata for sites. This RFC will change to use it: at the very least, the property names will be replaced by those of SocialSpec. How long readers should accept both is [still open](#open-questions).
 
 ## The file
 
@@ -254,6 +257,6 @@ A **reader** conforms if it reads the file as described, ignores what it doesn't
 
 ## Open questions
 
-- **Names and URIs.** The site properties `https://bigwide.net/ns/profile-type`, `name`, `title`, `summary`, `theme-color`, `language`, `avatar`, `avatar-shape` and `banner`, the relations `https://bigwide.net/ns/feed`, `https://bigwide.net/ns/pages`, `https://bigwide.net/ns/web-link` and `https://bigwide.net/ns/profile-link`, and the link properties `access`, `posting`, `posting-via`, `layout`, `orientation`, `webpup-hidden` and `webpup-homepage` are placeholders, to be published on bigwide.net.
-- **SocialSpec discovery.** If SocialSpec defines its own discovery mechanism for these fields, this RFC may be replaced by it. Open: how the two would coexist meanwhile.
+- **Names and URIs.** The site properties `https://bigwide.net/ns/profile-type`, `name`, `title`, `summary`, `theme-color`, `language`, `avatar`, `avatar-shape` and `banner`, the relations `https://bigwide.net/ns/feed`, `https://bigwide.net/ns/pages`, `https://bigwide.net/ns/web-link` and `https://bigwide.net/ns/profile-link`, and the link properties `access`, `posting`, `posting-via`, `layout`, `orientation`, `webpup-hidden` and `webpup-homepage` are placeholders. The property names will be replaced by those of SocialSpec, see below; what remains is to be published on bigwide.net.
+- **SocialSpec discovery.** This RFC will change to use SocialSpec's upcoming specification for metadata. Open: what changes besides the property names, and how the two coexist during the transition.
 - **More profile types.** Are five enough? Candidates are `group` (a community without boards) and `bot` (an automated account).

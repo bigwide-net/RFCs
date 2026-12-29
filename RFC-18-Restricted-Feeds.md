@@ -62,6 +62,7 @@ The owner's app writes the list into the feed, like the feed's title. That one p
 | --- | --- | --- |
 | `level` | string | **Required.** `restricted`: only the owner and the domains in `domains` may read the feed. `public`: everybody may. |
 | `domains` | array of strings | **Required** with `restricted` in the feed file. The host names of the members' domains. May be empty: then only the owner can read the feed. |
+| `autoApprove` | boolean | Whether the members' [comments](#comments-and-reactions) are published without the owner's approval. Default: `true`. Has no effect with `public`. |
 | `about` | string | Should be the URL of this document. **This is not its final location**, so apps and servers ignore the value. |
 
 - **A domain** is a host name as in the `sub` of an identity token: lowercase, IDNs in their ASCII form (`xn--…`), at least two labels, without scheme, port, path or trailing dot, and not an IP address. Entries match exactly: `example.com` includes neither `www.example.com` nor any other subdomain.
@@ -95,7 +96,7 @@ The server checks `_access` in every `PUT` of a feed file, before it stores anyt
 
 | Request | Answer |
 | --- | --- |
-| `_access` isn't an object, `level` is neither `restricted` nor `public`, or `domains` is missing with `restricted`, too long, or has an entry that isn't a domain | `400`, `invalid_access` |
+| `_access` isn't an object, `level` is neither `restricted` nor `public`, or `domains` is missing with `restricted`, too long, or has an entry that isn't a domain, or `autoApprove` isn't a boolean | `400`, `invalid_access` |
 | `_access` with `restricted`, in a feed file without the `_pups` marker | `400`, `invalid_access`: the server restricts only the feeds it keeps |
 | `_access` with `restricted`, but the server can't protect the feed, e.g. because its public URL is on a CDN that serves the files without PUPS | `409`, `access_unsupported` |
 | `_access` with `restricted` for a feed that isn't restricted yet, while the feed links to an [archive that the server didn't make](#archives-the-server-didnt-make) | `409`, `access_unsupported`, with the archive's URL in the message |
@@ -180,9 +181,10 @@ A restricted feed isn't a topic of the server's WebSub hub: a subscriber couldn'
 A restricted feed can accept comments and reactions like any other ([RFC-4](https://github.com/bigwide-net/RFCs/blob/main/RFC-4-Feed-Submissions.md), [RFC-16](https://github.com/bigwide-net/RFCs/blob/main/RFC-16-Reactions.md)).
 
 - **Members only.** The server accepts them only from the owner and the listed domains. Everybody else's fail with RFC-4's code `restricted`, after the server has fetched and checked the source, so that an answer never tells who is a member.
+- **No approval by default.** The members of a family or a group of friends talk to each other, and the owner chose each of them. The server publishes their comments at once, if they follow the feed's policy, and doesn't have them rated by a model. The same goes for edits. An owner who wants to approve comments first sets `"autoApprove": false`; then the server treats them like those on a public feed. The server may tell the owner about published comments, and lets them remove any.
 - **Published for members.** Comment feeds are protected like the feed.
 - **No mentions.** The server doesn't notify others about comments in a restricted feed ([RFC-11](https://github.com/bigwide-net/RFCs/blob/main/RFC-11-Mentions.md)): they couldn't read them, and would learn who comments there.
-- **The author's copy.** In RFC-4, a comment is first published in the author's own feed, which usually is public. A client that sends a comment to a restricted feed therefore warns the user that the comment itself, and the URL of the post it answers, can be read by everybody, unless that feed is restricted as well. A receiver can't fetch a comment from a restricted author feed, see [Open questions](#open-questions).
+- **The author's copy.** In RFC-4, a comment is first published in the author's own feed, which usually is public. If the restricted feed's `_submissions` announce `encryption`, a client publishes the comment encrypted, so that only the receiver can read it ([RFC-19](https://github.com/bigwide-net/RFCs/blob/main/RFC-19-Encrypted-Submissions.md)). Otherwise, it refuses to send the comment, or warns the user before it publishes anything that everybody can read the comment and the URL of the post it answers.
 
 ### What is not protected
 
@@ -201,6 +203,7 @@ An app that offers restricted feeds:
 - checks `restricted_feeds` in the configuration document first. A server without it would store `_access` and serve the feed to everybody;
 - shows clearly whether a feed is public or restricted, when it is set up and wherever the owner posts;
 - tells the owner that all members see the list;
+- lets the owner choose whether comments need approval (`autoApprove`), with no approval as the default;
 - offers restricted feeds for families, friends and similar small groups, not for large ones;
 - turns what the owner enters (`@Alice.example.com`, `https://alice.example.com/`) into a domain, and may check that the domain has a link to identity keys in its `host-meta.json`. A member without one can't read the feed;
 - keeps `_access` unchanged when it changes something else.
@@ -239,6 +242,7 @@ Readers without support for RFC-10 get `401` and show that the feed can't be loa
 - **RFC-6 and RFC-7** get restricted feeds as an addition to kept feeds. The [private areas](https://github.com/bigwide-net/RFCs/blob/main/RFC-6-Personal-Upload-Server.md#private-areas) are something else: only the owner's own apps can read those.
 - **RFC-10** defines the tokens and how feeds announce that they need them. Its `restricted` level is the one this document gives a list of domains.
 - **RFC-13** archives of a restricted feed have the feed's access.
+- **[RFC-19](https://github.com/bigwide-net/RFCs/blob/main/RFC-19-Encrypted-Submissions.md)** encrypts the comments that members send to a restricted feed.
 - **RSS** has no equivalent. Kept feeds are always JSON Feeds.
 
 ## Example
@@ -294,7 +298,8 @@ Later, Tim removes `bob.example.net` from the list. From Bob's next fetch on, th
 - Links to the feed in `host-meta.json` have `https://bigwide.net/ns/access` = `restricted` after the feed was restricted or the link was added, and don't have it after the feed was opened. Apps can't set the property.
 - The feed file has no `hubs`, its responses have no WebSub `Link` header, and the hub refuses it as a topic.
 - A comment from a domain that isn't listed isn't published, and doesn't get into the inbox.
-- A list with more than 100 domains → `400`.
+- A member's comment is published without approval if `autoApprove` is missing or `true`, and waits for the owner with `false`. In a feed that was opened, comments need approval as in every public feed.
+- A list with more than 100 domains → `400`; an `autoApprove` that isn't a boolean → `400`.
 - After `DELETE` of a restricted feed file, its archives and comment feeds are gone.
 - `"level": "public"` makes the feed file, its archives and its comment feeds readable without a token.
 
@@ -311,6 +316,5 @@ Later, Tim removes `bob.example.net` from the list. From Bob's next fetch on, th
 ## Open questions
 
 - **Protected media.** Could readers fetch images with a read token, or could the server sign media URLs for a limited time?
-- **Restricted author feeds.** A comment in a restricted author feed can't be fetched by the receiver, which would have to identify itself as the owner of the feed it receives for.
 - **Several feeds with one list.** An owner with many restricted feeds maintains the same list several times. Should `_access` be able to refer to a list elsewhere, e.g. a group in the owner's contacts?
 - **Roles.** Should the list say who may post, for feeds in which the members write as well?
