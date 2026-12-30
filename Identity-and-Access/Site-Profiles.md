@@ -27,7 +27,7 @@ A domain describes itself in its `/.well-known/host-meta.json`: what kind of sit
 }
 ```
 
-This RFC collects the profile fields that earlier RFCs introduced one by one, and is their owner now: the **site properties** (first in [PUPS](https://github.com/bigwide-net/RFCs/blob/main/PUPS/PUPS.md)), the **feed links** ([PUPS Feeds](https://github.com/bigwide-net/RFCs/blob/main/PUPS/PUPS-Feeds.md)) with their link properties for access ([Restricted Feeds](https://github.com/bigwide-net/RFCs/blob/main/Identity-and-Access/Restricted-Feeds.md#announcing-a-feed)), posting ([Feed Submissions](https://github.com/bigwide-net/RFCs/blob/main/Interactions/Feed-Submissions.md)) and card feeds ([Card Feeds](https://github.com/bigwide-net/RFCs/blob/main/Feed-Extensions/Card-Feeds.md)), and the **pages** (PUPS). It adds the **profile type**, whether the domain is a person, a publication, an organization, a forum or an app, and the **links**: named links to web pages and to the profiles of other domains.
+This RFC collects the profile fields that earlier RFCs introduced one by one, and is their owner now: the **site properties** (first in [PUPS](https://github.com/bigwide-net/RFCs/blob/main/PUPS/PUPS.md)), the **feed links** ([PUPS Feeds](https://github.com/bigwide-net/RFCs/blob/main/PUPS/PUPS-Feeds.md)) with their link properties for access ([Restricted Feeds](https://github.com/bigwide-net/RFCs/blob/main/Identity-and-Access/Restricted-Feeds.md#announcing-a-feed)), posting ([Feed Submissions](https://github.com/bigwide-net/RFCs/blob/main/Interactions/Feed-Submissions.md)) and card feeds ([Card Feeds](https://github.com/bigwide-net/RFCs/blob/main/Feed-Extensions/Card-Feeds.md)), and the **pages** (PUPS). It adds the **profile type**, whether the domain is a person, a publication, an organization, a forum or an app, and the **links**: named links to web pages and to the profiles of other domains. It also says how a profile [moves to another domain](#moving-to-another-domain), even if the old one is lost.
 
 Nothing here depends on PUPS. Any site can serve the file, e.g. as a static file next to its pages. How a PUPS server lets apps change the file, and which of its paths a property belongs to, stays in PUPS.
 
@@ -65,6 +65,7 @@ The top-level properties that describe the site. All are optional and single-val
 | `https://bigwide.net/ns/avatar` | URL of a square image, at least 400 × 400 pixels |
 | `https://bigwide.net/ns/avatar-shape` | How readers show the avatar: `circle`, `rounded` or `square`. See [Avatar shape](#avatar-shape). |
 | `https://bigwide.net/ns/banner` | URL of a wide image, 5:1, at least 2500 × 500 pixels |
+| `https://bigwide.net/ns/redirect-profile` | The domain that the profile has moved to, as an origin, e.g. `https://newblog.example/`. See [Moving to another domain](#moving-to-another-domain). |
 
 - **Name and title.** A reader shows the title as the profile's name where there is one, else the name, else the domain.
 - **URLs** are absolute `https` URLs.
@@ -129,6 +130,7 @@ Feed links may carry these properties. Their meaning is defined by the RFCs name
 | `https://bigwide.net/ns/posting-via` | a space-separated list of mechanisms | How to post: `feed-submissions` is Feed Submissions. Readers ignore `posting` without a mechanism they know. |
 | `https://bigwide.net/ns/layout` | `cards`, `list` | The feed is a card feed, meant to be shown as cards, or must not be shown as cards. Only for readers that support card feeds, see below and [Card Feeds, In host-meta.json](https://github.com/bigwide-net/RFCs/blob/main/Feed-Extensions/Card-Feeds.md#in-host-metajson). |
 | `https://bigwide.net/ns/orientation` | `portrait`, `landscape` | The orientation that the media of a card feed are made for. Only with `layout: cards`, and only for readers that support card feeds. See [Card Feeds, What the hint means](https://github.com/bigwide-net/RFCs/blob/main/Feed-Extensions/Card-Feeds.md#what-the-hint-means). |
+| `https://bigwide.net/ns/replaces` | a space-separated list of URLs | The former URLs of the feed, on a domain that the profile has moved from. See [Moving the feeds](#moving-the-feeds). |
 
 The properties combine, e.g. a private group whose members may all post is `access: restricted` with `posting: open`. Web pages and profiles that render the domain for visitors leave out `restricted` and `personal` feeds, since a browser can't read them.
 
@@ -199,10 +201,122 @@ Rendered as HTML, a web link and a profile link look like this, where the profil
 Editor at: <a href="https://reader.example/profile/twowaves.example">twowaves.example</a>
 ```
 
+## Moving to another domain
+
+A domain is an identity, and people lose domains: they choose a new name, forget to renew the old one, or a service that gave them a subdomain closes. Three entries in `host-meta.json` let the readers that follow a domain follow it to a new one:
+
+| Entry | Where | Meaning |
+| --- | --- | --- |
+| `https://bigwide.net/ns/redirect-profile` | A site property of the **old** domain | The profile has moved to this domain |
+| `https://bigwide.net/ns/former-profile` | A link of the **new** domain, one for each former domain | This profile used to be at that domain |
+| `https://bigwide.net/ns/backup` | A link of **every** domain that wants to be prepared, set long before a move | A file on another host that says where the profile is, for when the domain is lost |
+
+The first two are for a move while the owner still has the old domain. The backup is for a domain that is gone or in other hands. It only helps readers that saw it before the domain was lost, so owners should set it up early.
+
+All domains are written as origins, `https://<domain>/`, and normalized as in [The file](#the-file).
+
+### Redirecting a profile
+
+The old domain names the new one:
+
+```json
+{
+  "properties": {
+    "https://bigwide.net/ns/redirect-profile": "https://newblog.example/"
+  }
+}
+```
+
+The new domain confirms it:
+
+```json
+{
+  "links": [
+    { "rel": "https://bigwide.net/ns/former-profile", "href": "https://mysuperblog.example/" },
+    { "rel": "https://bigwide.net/ns/feed", "type": "application/feed+json", "href": "https://newblog.example/feed.json",
+      "titles": { "default": "Blog" },
+      "properties": { "https://bigwide.net/ns/replaces": "https://mysuperblog.example/feed.json" } }
+  ]
+}
+```
+
+- **No move without confirmation.** Readers never move to a domain whose `host-meta.json` doesn't link the old domain as a `former-profile`, whether a redirect or a backup named it. Otherwise, any domain could send its followers to another one, or claim to have become it. A `former-profile` link alone moves nobody either.
+- **HTTP redirects.** If the old domain redirects its `host-meta.json` to the `host-meta.json` of another domain, and that file links the old domain as a `former-profile`, this counts as a `redirect-profile` to that domain. An HTTP redirect without that link is only a way to serve the file.
+- **Chains.** The new domain may have moved on. Readers follow at most 5 moves, check each one by itself, and don't move at all if the chain leads in a circle.
+- **Keep the old domain.** Readers see the redirect only while the old domain serves it. The owner should keep it for as long as possible, at least a year. A service that lets its users rename their subdomain should serve the redirect until it gives the old name to someone else.
+
+### Backup files
+
+A `https://bigwide.net/ns/backup` link names a small file on another host, such as GitHub Pages, that says where the profile is now:
+
+```json
+{ "rel": "https://bigwide.net/ns/backup", "type": "application/json", "href": "https://example.github.io/mysuperblog.json" }
+```
+
+The file is a JRD, too. As long as nothing has happened, it names the domain itself:
+
+```json
+{
+  "subject": "https://mysuperblog.example/",
+  "links": [
+    { "rel": "https://bigwide.net/ns/primary", "href": "https://mysuperblog.example/" }
+  ]
+}
+```
+
+When the domain is lost, the owner changes the `href` of the `primary` link to the new domain, and adds the `former-profile` link there.
+
+- **`subject`** is the domain that the file is about. Readers ignore a file with another subject. A new domain gets a backup file of its own; the old file stays online, for readers that haven't noticed the move yet.
+- **`primary`** is the domain where the profile is now. There is exactly one such link. A file without it, or one that can't be read, says nothing: readers treat it like a backup that is unreachable.
+- **On another host.** The file is neither on the domain itself nor on one of its subdomains; readers ignore such links. It should also depend on another account and provider than the domain, so that both aren't lost at once.
+- **Fetching.** Like `host-meta.json`: HTTPS only, at most 3 redirects, with `Access-Control-Allow-Origin: *`. Readers parse the file as JSON whatever its media type is, because many file hosts serve it as `text/plain`.
+- **Several backups.** A domain can have several backup links, with files that say the same.
+- **Changing the backup.** The owner adds the new link, keeps the old link and its file for a few months, and then removes the old one.
+
+### What readers do
+
+**Remember the backups.** A reader that follows a domain, or one of its feeds, stores the domain's backup URLs and when it first saw each of them, once it has read a valid file there. It keeps them when the link disappears, for at least a year: a new owner of the domain would remove or replace it.
+
+**Check them.** The reader fetches the remembered backups when the domain's `host-meta.json` is missing or invalid, has a redirect, or no longer links a remembered backup, and else from time to time, e.g. once a week. It is not enough to check them when the domain is unreachable: an expired domain usually still answers, e.g. with a page full of ads, and a new owner can copy the old `host-meta.json`.
+
+**The oldest backup counts.** If there are several, the reader goes by the one that it has known the longest, so that a new owner can't add one that counts. If that one is unreachable, another one can lead to an offer, but not to an automatic move.
+
+**Then decide.** The first row that matches applies. "New domain" always means one that confirms the move with a `former-profile` link; without the confirmation, the reader changes nothing.
+
+| The domain | The remembered backup names | The reader |
+| --- | --- | --- |
+| Redirects to a new domain | The same new domain | Moves, and tells the user |
+| Redirects to a new domain | The old domain, or a different one | Warns of a conflict, and doesn't move |
+| Redirects to a new domain | Nothing: none is known, or it is unreachable | Offers the move |
+| `host-meta.json` is missing or invalid | A new domain | Offers the move |
+| `host-meta.json` is missing or invalid | The old domain, or nothing | Assumes an outage, and keeps the subscription |
+| `host-meta.json` is valid, with or without the backup link | A new domain | Warns of a conflict, and lets the user choose |
+| `host-meta.json` is valid, but the backup link is gone | The old domain, or nothing | May show a small notice: the owner may have changed the backup, or the domain its owner |
+| `host-meta.json` is valid, with the backup link | The old domain, or nothing | Does nothing |
+
+- **An offer or a warning** names both domains, and says which of them claims what. The reader can't know who is right: the domain may have a new owner, or someone may have taken over the account with the backup file.
+- **Moves are final.** After a move, the reader follows the new domain and its backups, and ignores what the old domain says. If the owner moves back, the new domain redirects to the old one.
+
+### Moving the feeds
+
+A feed that moves should answer with an HTTP redirect, as always. A lost domain can't do that, so the new domain says which feed replaces which, with the link property `https://bigwide.net/ns/replaces`: the former URLs of the feed, separated by spaces.
+
+- **Only as part of a move.** A reader uses `replaces` only when it moves from the old domain to the new one, and only for feeds that were on the old domain or that the old domain's `host-meta.json` listed. Otherwise, any site could claim any feed.
+- **The subscription moves.** The reader replaces the URL in the user's subscription, and keeps its settings and what the user has read.
+- **Feeds without a replacement** stay as they are, e.g. a feed on another host that still works. If such a feed was on the old domain, the reader tells the user, and may offer the main feed of the new domain.
+- **Item ids stay.** The publisher keeps the `id` (JSON Feed, Atom) or `guid` (RSS) of every item, even if it contains the old domain, so that readers don't show old items as new.
+- **Restricted feeds.** Before the reader identifies the user at the new domain ([Restricted Feeds](https://github.com/bigwide-net/RFCs/blob/main/Identity-and-Access/Restricted-Feeds.md)), it asks them, as with a new subscription.
+
+### What doesn't move
+
+A move changes whom readers follow. It gives the new domain **no rights**: memberships in restricted feeds, roles such as moderator, accounts in apps and the authorship of older comments stay with the old domain. Servers and apps must not transfer them because of a redirect or a backup file. Otherwise, whoever takes over the account with the backup file could act as the owner everywhere.
+
+They may use a move as a hint, e.g. suggest to the owner of a restricted feed to replace the old domain with the new one, and should name both domains when they ask.
+
 ## Who writes the file
 
 - **By hand, or by the site's software.** A static site generator can write the file with the other files of the site, a blog engine or a forum can serve it, e.g. a forum that lists its boards as feeds and says that it is a `forum`.
-- **PUPS.** A PUPS server keeps the file for the owner. Apps change it through the server's host-meta endpoint, with the scope of the path a property or link belongs to, and the server's configuration may set the profile type. See [PUPS, Editing host-meta.json](https://github.com/bigwide-net/RFCs/blob/main/PUPS/PUPS.md#editing-host-metajson).
+- **PUPS.** A PUPS server keeps the file for the owner. Apps change it through the server's host-meta endpoint, with the scope of the path a property or link belongs to, and the server's configuration may set the profile type. See [PUPS, Editing host-meta.json](https://github.com/bigwide-net/RFCs/blob/main/PUPS/PUPS.md#editing-host-metajson). Only the owner sets the entries for [moving to another domain](#moving-to-another-domain), never an app.
 - **Hosted identities.** A service that gives its users a domain of their own serves the file for each of them. Downread's id-server, for example, serves `host-meta.json` on every `<name>.downread.net` id, with the user's name, summary and [mention](https://github.com/bigwide-net/RFCs/blob/main/Interactions/Mentions.md) endpoint; without a profile type, each is a `person`.
 - **Feeds of the site's apps** are registered by the app that creates them, see [PUPS Feeds](https://github.com/bigwide-net/RFCs/blob/main/PUPS/PUPS-Feeds.md#registering-feeds-in-host-metajson).
 
@@ -213,6 +327,7 @@ Editor at: <a href="https://reader.example/profile/twowaves.example">twowaves.ex
 - **Links.** Show the links below the summary, as in [Links](#links), and leave out those whose URL isn't `http` or `https`. A reader may show only the first ones, e.g. 20.
 - **Text is the site's.** Titles, summaries and link labels are the site's words. Show them as text, never as HTML.
 - **Untrusted URLs.** Links and URL properties may point anywhere. Fetch them like any other URL of an unknown site, and never send credentials with them.
+- **Moves.** Remember the backups of the domains that the user follows, and check for moves, as in [What readers do](#what-readers-do).
 
 ## Full example
 
@@ -251,12 +366,15 @@ A forum with three boards, one of them a blog on another server, its moderation 
 
 ## Conformance
 
-A **site** conforms if its `host-meta.json` is served as described in [The file](#the-file), its site properties have the values of the table, its profile type, if given, is one of the five, its avatar shape, if given, is one of the three, each feed, page and link is linked once, with absolute URLs, and each profile link is a `https://<domain>/` origin.
+A **site** conforms if its `host-meta.json` is served as described in [The file](#the-file), its site properties have the values of the table, its profile type, if given, is one of the five, its avatar shape, if given, is one of the three, each feed, page and link is linked once, with absolute URLs, and each profile link is a `https://<domain>/` origin. If it has a `redirect-profile` or `former-profile`, the value is such an origin, too, and its backup files, if any, are on other hosts and have the format of [Backup files](#backup-files).
 
 A **reader** conforms if it reads the file as described, ignores what it doesn't know, treats a missing or unknown profile type as `person` and an unknown `access` value as `restricted`, shows the avatar in the shape that `avatar-shape` names (`rounded` if it is missing or unknown), ignores `layout` and `orientation` unless it supports card feeds ([Card Feeds](https://github.com/bigwide-net/RFCs/blob/main/Feed-Extensions/Card-Feeds.md)), shows titles, summaries and link labels as text, and links profile links to a profile of the domain or to the domain itself.
 
+A reader **supports moves** if it also remembers and checks backups and follows the table in [What readers do](#what-readers-do), never moves to a domain that doesn't confirm the move, and never moves without asking when only a redirect or only a backup names the new domain. A reader without this support ignores the entries.
+
 ## Open questions
 
-- **Names and URIs.** The site properties `https://bigwide.net/ns/profile-type`, `name`, `title`, `summary`, `theme-color`, `language`, `avatar`, `avatar-shape` and `banner`, the relations `https://bigwide.net/ns/feed`, `https://bigwide.net/ns/pages`, `https://bigwide.net/ns/web-link` and `https://bigwide.net/ns/profile-link`, and the link properties `access`, `posting`, `posting-via`, `layout`, `orientation`, `webpup-hidden` and `webpup-homepage` are placeholders. The property names will be replaced by those of SocialSpec, see below; what remains is to be published on bigwide.net.
+- **Names and URIs.** The site properties `https://bigwide.net/ns/profile-type`, `name`, `title`, `summary`, `theme-color`, `language`, `avatar`, `avatar-shape`, `banner` and `redirect-profile`, the relations `https://bigwide.net/ns/feed`, `https://bigwide.net/ns/pages`, `https://bigwide.net/ns/web-link`, `https://bigwide.net/ns/profile-link`, `https://bigwide.net/ns/former-profile`, `https://bigwide.net/ns/backup` and `https://bigwide.net/ns/primary`, and the link properties `access`, `posting`, `posting-via`, `layout`, `orientation`, `replaces`, `webpup-hidden` and `webpup-homepage` are placeholders. The property names will be replaced by those of SocialSpec, see below; what remains is to be published on bigwide.net.
 - **SocialSpec discovery.** This RFC will change to use SocialSpec's upcoming specification for metadata. Open: what changes besides the property names, and how the two coexist during the transition.
 - **More profile types.** Are five enough? Candidates are `group` (a community without boards) and `bot` (an automated account).
+- **Signed moves.** If the domain and its backup contradict each other, readers can only ask the user. A key that readers remember like the backup, and that signs the move, would settle it, but owners would have to keep that key safe for years. Is it worth it?

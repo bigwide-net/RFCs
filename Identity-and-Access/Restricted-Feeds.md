@@ -334,6 +334,7 @@ Readers without support for Identity Tokens get `401` and show that the feed can
 - **Every copy counts.** The files are protected at every URL of the server. If a website, a CDN or a public bucket serves the storage without PUPS, the server can't protect the feed and must refuse to restrict it.
 - **Who can change the list.** Any app that may write the feed can also open it. The scopes of PUPS don't distinguish between them, and the main feed's scope includes all named feeds.
 - **Control of a domain is membership.** Who takes over a member's domain, or its host, can read the feed. When a domain changes hands, the owner removes it.
+- **A move is not membership.** If a member's profile moves to another domain ([Site Profiles](https://github.com/bigwide-net/RFCs/blob/main/Identity-and-Access/Site-Profiles.md#what-doesnt-move)), the new domain can't read the feed until the owner adds it. Servers and apps may suggest the change to the owner, but never make it on their own.
 - **Discovery.** A server that checks identity tokens fetches documents from hosts that strangers name. Identity Tokens' rules for the fetches, the caches and the limits apply. Someone may exhaust the limit on discoveries; members whose keys are cached aren't affected.
 - **No backdating.** Removing a domain ends its access to the server, not to what it has already read.
 

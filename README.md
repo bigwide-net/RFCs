@@ -53,7 +53,7 @@ Who somebody is, and what they may read.
 
 | RFC | What it adds |
 | --- | --- |
-| [Site Profiles](Identity-and-Access/Site-Profiles.md) | What a domain says about itself in its `host-meta.json`: what kind of site it is (a person, publication, organization, forum or app), its title, summary and images, its feeds and its pages. Owns the profile fields that Feed Submissions, PUPS, PUPS Feeds and Identity Tokens introduced. |
+| [Site Profiles](Identity-and-Access/Site-Profiles.md) | What a domain says about itself in its `host-meta.json`: what kind of site it is (a person, publication, organization, forum or app), its title, summary and images, its feeds and its pages, and how it moves to another domain. Owns the profile fields that Feed Submissions, PUPS, PUPS Feeds and Identity Tokens introduced. |
 | [Identity Tokens](Identity-and-Access/Identity-Tokens.md) | Lets an app prove to any server that it acts for the owner of a domain, with a short-lived token that their PUPS server, or another issuer that their domain names, signs for them, e.g. to vote in a poll as `@tim.example.com`. |
 | [Restricted Feeds](Identity-and-Access/Restricted-Feeds.md) | Feeds that need an identity: only some domains may read them, or each domain gets its own version. Defines the access levels, how a feed announces them, and how readers subscribe as the user with Identity Tokens. For PUPS, also the JSON Feed extension `_access` for small groups such as families or friends: a feed names the domains that may read it, so that the server knows whom to let in and the members see each other. |
 
