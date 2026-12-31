@@ -301,7 +301,7 @@ When the domain is lost, the owner changes the `href` of the `primary` link to t
 
 A feed that moves should answer with an HTTP redirect, as always. A lost domain can't do that, so the new domain says which feed replaces which, with the link property `https://bigwide.net/ns/replaces`: the former URLs of the feed, separated by spaces.
 
-- **Only as part of a move.** A reader uses `replaces` only when it moves from the old domain to the new one, and only for feeds that were on the old domain or that the old domain's `host-meta.json` listed. Otherwise, any site could claim any feed.
+- **Only as part of a move.** A reader uses `replaces` only when it moves from the old domain to the new one, and only for feeds that were on the old domain, or that the old domain's `host-meta.json` listed and that name the old domain as their profile themselves ([SocialSpec](https://socialspec.org/)). Otherwise, any site could claim any feed, by listing it first.
 - **The subscription moves.** The reader replaces the URL in the user's subscription, and keeps its settings and what the user has read.
 - **Feeds without a replacement** stay as they are, e.g. a feed on another host that still works. If such a feed was on the old domain, the reader tells the user, and may offer the main feed of the new domain.
 - **Item ids stay.** The publisher keeps the `id` (JSON Feed, Atom) or `guid` (RSS) of every item, even if it contains the old domain, so that readers don't show old items as new.
