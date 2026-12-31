@@ -378,3 +378,7 @@ The other iTunes elements already have a JSON Feed field, or a namespace field a
 - **Plural names.** Rule 2 turns repeating tags into plural arrays (`persons`, `txts`), which reads well in JSON but means a converter needs the list of repeating tags. The alternative is to keep the tag names (`person: [ … ]`). Decide before anyone ships it.
 - **Live items outside `items`.** Keeping them in `_podcast.liveItems` protects readers that don't know the extension, but readers that do now have two lists to merge. Is that the right trade-off?
 - **Where `about` points.** It names this document at a temporary location. Should it instead name the namespace (`https://podcastindex.org/namespace/1.0`)? Either way readers ignore the value, so changing it breaks nothing.
+
+## License
+
+This RFC is licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).

@@ -384,3 +384,7 @@ The reader shows Tim *To approve (1)*: Carol's comment on his post `p-12`, with 
 - **The author's view.** Restricted Feeds suggests personal feeds that show authors the state of their own submissions. Should that be a category, e.g. `submissions`, in the author's inbox?
 - **Read state.** Should readers be able to share which items were seen, e.g. through an action on the feed or a file in `/pups/private/`?
 - **Owners without PUPS.** A domain without a PUPS server has no inbox. Should a writer be able to publish the inbox elsewhere, e.g. as a personal feed (Restricted Feeds) on its own server?
+
+## License
+
+This RFC is licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).

@@ -378,3 +378,7 @@ A reader **supports moves** if it also remembers and checks backups and follows 
 - **SocialSpec discovery.** This RFC will change to use SocialSpec's upcoming specification for metadata. Open: what changes besides the property names, and how the two coexist during the transition.
 - **More profile types.** Are five enough? Candidates are `group` (a community without boards) and `bot` (an automated account).
 - **Signed moves.** If the domain and its backup contradict each other, readers can only ask the user. A key that readers remember like the backup, and that signs the move, would settle it, but owners would have to keep that key safe for years. Is it worth it?
+
+## License
+
+This RFC is licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).

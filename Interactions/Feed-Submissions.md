@@ -908,3 +908,7 @@ A group feed that takes 👍, ❤️ and 😂, with a post and its counts:
 - **Reactions to closed items.** Should items with `allowComments: false` still take reactions? This RFC says no, so that a closed thread is frozen.
 - **Skin tones.** This RFC counts 👍🏽 as 👍, so that a policy doesn't need every variant. Should the counts keep them apart instead?
 - **Restricted reactions.** Reactions follow the `restricted` rule of `comments`. Should a feed be able to restrict comments but let everybody react?
+
+## License
+
+This RFC is licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).

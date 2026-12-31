@@ -456,3 +456,7 @@ A **reader supports `multimedia`** in a view if it shows every medium of an item
 ## Open questions
 
 - Sharing in card feeds: how a card feed could share or quote a post (Sharing and Linking), e.g. as a card of the shared post's media. Until this is settled, apps share only in text feeds (see Notes for publishers and readers).
+
+## License
+
+This RFC is licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).

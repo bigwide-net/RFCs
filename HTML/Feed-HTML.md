@@ -600,3 +600,7 @@ The same host has feeds for the social extensions, such as [social.rss.xml](http
 - **Names for namespace elements.** Is the `<prefix>-<element>` rule for existing namespaces good enough, or should only names that a spec defines explicitly be valid? Not every element has an obvious "supported" behavior.
 - **Partial support of extensions.** Should names be able to express levels of support (`multiimage-4` for "up to four images"), or is "treat partial support as no support" enough?
 - **Fallback HTML in comments.** Should Comment HTML keep `without-extension-*` classes, so that comments and group posts can use extensions too?
+
+## License
+
+This RFC is licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).

@@ -540,3 +540,7 @@ If the Slow Web Journal had no feed item for the post, the card would have no `d
 
 - Verify item-address targets also by a link in the source with the target as `data-feed-href`, and deliver them with the `_inbox.type` `share`, `quote` or `link`.
 - May count verified shares, quotes and links per post, for the publisher's `_shares`.
+
+## License
+
+This RFC is licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).

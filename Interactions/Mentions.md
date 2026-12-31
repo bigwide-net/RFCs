@@ -504,3 +504,7 @@ When Alice answers Bob, her client submits her comment to the group the same way
 - **Permalinks as `inReplyTo`.** rss.chat and others reply to permalinks, not to feed items. Should senders find the author of an HTML page, e.g. through its `h-entry` or a `source:account` in the feed that contains it, and send reply mentions for those too?
 - **Proving the sender.** Should a sender be able to attach an identity token (Identity Tokens), so that a receiver can filter by the sending domain before it fetches anything?
 - **Mentions of groups.** Should a group handle, e.g. `@twowavesandadot.blog`, notify the group's moderators, or its members? A group's receiver can do either with [Forwarded mentions](#forwarded-mentions), sending each mention to the accounts it chooses; whether groups should do so by default is open.
+
+## License
+
+This RFC is licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).

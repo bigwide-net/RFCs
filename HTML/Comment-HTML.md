@@ -257,3 +257,7 @@ What the server republishes for a valid HTML comment that is not yet normalized,
 - **`mailto:` links.** In comments they invite address harvesting, but have legitimate uses.
 - **Feature names.** The names come from rssmention's configuration. A version or a single list of enabled features (`"features": ["style", "links"]`) might be simpler for other implementations.
 - **Repairing instead of rejecting.** Some clients can't control their HTML (a blog engine that writes `<p>` without closing it). Should servers be allowed to accept HTML that a standard HTML parser repairs unambiguously, as long as they republish the normalized result?
+
+## License
+
+This RFC is licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).

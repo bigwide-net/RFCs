@@ -271,3 +271,7 @@ When a feed carries both the source elements and an older form, the source eleme
 - **A `total` attribute for RSS.** The same gap exists in `<source:comments>`. Proposal: an optional `total` attribute, `<source:comments count="2" total="31" feedUrl="…"/>`, so rss.chat can show thread size. This needs the namespace's maintainers to agree.
 - **Field names.** `total` mirrors Atom's `thr:total`; `totalCount` would be more explicit. Pick one before anyone ships it.
 - **Where `about` points.** It names this document at a temporary location. Where should the permanent home be, and should it instead name the RSS namespace (`http://source.scripting.com/`)? Either way readers ignore the value, so changing it breaks nothing.
+
+## License
+
+This RFC is licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).

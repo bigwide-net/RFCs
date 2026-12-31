@@ -556,3 +556,7 @@ A named feed `photos` looks the same, with `"feed_url": "https://tim.example.com
 - **Long comment feeds.** A post with hundreds of comments may need its comment feed split into JSON Feed archives.
 - **Removing published comments.** So far a comment leaves its comment feed only when its author deletes it. The owner will need a way to take one down, e.g. an action in a feed of the published comments.
 - **Names and URIs.** The link relation `https://bigwide.net/ns/feed` is a placeholder, like the URIs of PUPS, to be published on bigwide.net.
+
+## License
+
+This RFC is licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).

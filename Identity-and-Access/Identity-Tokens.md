@@ -561,3 +561,7 @@ Domains are cheap, and subdomains are free for whoever has one domain. A poll wi
 - **RSS.** If Feed Actions are ported to RSS, `identity` goes with them.
 - **Apps at other issuers.** An app finds a PUPS server through PUPS. How does it find, and get a grant at, an OAuth issuer that is no PUPS server? The issuer in the link of `host-meta.json` and its RFC 8414 metadata would be a start.
 - **Names.** The scope `identity-tokens`, the field `identity`, the token scope `read`, the link relation `https://bigwide.net/ns/identity-keys` and its property `https://bigwide.net/ns/issuer` are proposals.
+
+## License
+
+This RFC is licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).

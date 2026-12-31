@@ -305,3 +305,7 @@ A real client uses a random key and `iv`.
 
 - **Encrypted mentions.** Should mentions take a `source_key` too, for private messages to a domain?
 - **Encrypted media.** Images could be encrypted in the same way, with their keys in the encrypted feed. The receiver would have to store and serve them, protected like the feed.
+
+## License
+
+This RFC is licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).

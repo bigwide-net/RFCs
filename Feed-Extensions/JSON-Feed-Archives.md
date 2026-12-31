@@ -327,3 +327,7 @@ A **reader** conforms if it identifies items by `id` across the feed file and th
 - **RSS.** RSS feeds can use RFC 5005 for the chain. Should this RFC define item addresses and indexes for RSS as well, e.g. with `atom:link` and a namespace element for the index?
 - **Dates.** Should the feed file or each archive name the range of dates it covers, so that readers can jump to a month without reading archives?
 - **Name.** `_archive` and the URI of `about` are placeholders until the extension has a permanent home on bigwide.net.
+
+## License
+
+This RFC is licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).

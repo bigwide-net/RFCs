@@ -850,3 +850,7 @@ The reader shows *Mark all read* with an arrow next to it. The user opens the me
 - **More inputs.** Multi-line text, multiple choice, checkboxes, `required`, and `min`/`max` for numbers and dates are obvious next steps. Each needs a rule for the request body and for readers that don't know it.
 - **Partial updates.** A response replaces all controls of an item. Should controls have an `id`, so that a response can change a single one?
 - **Values format.** `value:label` strings are compact. Objects (`{"value": "tech", "label": "Tech"}`) would be easier to extend, e.g. with a description per choice.
+
+## License
+
+This RFC is licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).

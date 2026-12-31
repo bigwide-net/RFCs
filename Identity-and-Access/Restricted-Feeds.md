@@ -439,3 +439,7 @@ Later, Tim removes `bob.example.net` from the list. From Bob's next fetch on, th
 - **Protected media.** Could readers fetch images with a read token, or could the server sign media URLs for a limited time?
 - **Several feeds with one list.** An owner with many restricted feeds maintains the same list several times. Should `_access` be able to refer to a list elsewhere, e.g. a group in the owner's contacts?
 - **Roles.** Should the list say who may post, for feeds in which the members write as well?
+
+## License
+
+This RFC is licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
