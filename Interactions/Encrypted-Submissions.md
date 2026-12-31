@@ -292,7 +292,7 @@ A real client uses a random key and `iv`.
 - An encrypted source without key → `source-key-missing`; a plain source with key → `decryption-failed`.
 - An encrypted comment is published like a plain one, with the author's verified account. The same source and key with another target → `in-reply-to-mismatch`.
 - A webmention without the key, or with a wrong one, for a published comment, a pending one, and one still in the queue: nothing changes, and the first one is processed.
-- An encrypted feed without items deletes the comment if the policy has `allowDelete`.
+- An encrypted feed without items deletes the comment if the policy's `allowDelete` allows it.
 - Neither key nor decrypted text appears in logs, status pages or feeds other than those that publish the comment.
 
 **Clients**

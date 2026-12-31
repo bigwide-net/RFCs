@@ -132,7 +132,7 @@ A reader that finds a value it doesn't know treats it like `no` and doesn't offe
 
 ## Policies
 
-The policies `posts` and `comments` are flat lists of rules. (`reactions` is a plain string, see [The allowed reactions](#the-allowed-reactions).) In RSS each rule is an attribute of `<rm:policies>`, with booleans written as `true` or `false`. In JSON it is a property with a native JSON type.
+The policies `posts` and `comments` are flat lists of rules. (`reactions` is a plain string, see [The allowed reactions](#the-allowed-reactions).) In RSS each rule is an attribute of `<rm:policies>`, with booleans written as `true` or `false`, and numbers in digits. In JSON it is a property with a native JSON type.
 
 A missing rule has the default value from the table below. Clients and servers must use these defaults; they never guess. Servers should still announce every rule they enforce.
 
@@ -144,8 +144,8 @@ A missing rule has the default value from the table below. Clients and servers m
 | `allowStyle`, `allowLinks`, `allowCode`, `allowQuote`, `allowImages`, `allowTables`, `allowLists`, `allowHeadlines`, `urlAutoLinking` | boolean | `false` | The Comment HTML and Markdown features that are enabled. See [Content](#content). Comment HTML extensions add features of their own, such as `allowCards` ([Sharing and Linking](https://github.com/bigwide-net/RFCs/blob/main/Interactions/Sharing-and-Linking.md#comments-and-group-posts)). |
 | `requireSocialSpec` | boolean | `false` | The author must declare a `socialspec` account, in the item or its feed, whose host is the author feed's host. This RFC then uses the domain as the author's identity; without it, the feed. See [Authorship](#authorship). |
 | `restricted` | boolean | `false` | Only some domains may submit: those on a list that the server keeps. Requires `requireSocialSpec`. See [Restricted submissions](#restricted-submissions). |
-| `allowEdit` | boolean | `false` | Re-sending the webmention updates the republished item. |
-| `allowDelete` | boolean | `false` | Re-sending it after the item was removed from the author feed, or the feed answers 410, deletes the republished item. A 404, or any other 4xx, deletes nothing. |
+| `allowEdit` | boolean \| integer | `false` | Re-sending the webmention updates the republished item: always (`true`), never (`false`), or for this number of minutes after its publication. See [Time limits](#time-limits). |
+| `allowDelete` | boolean \| integer | `false` | Re-sending it after the item was removed from the author feed, or the feed answers 410, deletes the republished item: always, never, or for this number of minutes after its publication, as for `allowEdit`. A 404, or any other 4xx, deletes nothing. |
 | `commentLimit` | integer | `1000` | Comments only: the maximum number of comments on one post, on all levels, replies to comments included. |
 | `maxDepth` | integer | `5` | Comments only: how deep replies can be nested. Replies to a post have depth 1. |
 
@@ -400,7 +400,7 @@ Status pages are short-lived: rssmention keeps them for at least an hour. Client
 | `empty-content`, `too-short`, `too-long`, `malformed-html`, `forbidden-element`, `bad-nesting`, `missing-attribute`, `invalid-url`, `url-too-long`, `link-text-too-long`, `weird-formatting` | Content rules, see Comment HTML. Servers may define more content codes. |
 | `comments-disabled`, `comment-limit`, `max-depth`, `target-gone` | The target no longer accepts the comment. |
 | `link-missing` | `republish` is `summary` and the item has no link to its full text. |
-| `edit-not-allowed` | The source was submitted before, `allowEdit` is not set, and more than `notifyReplies` changed. |
+| `edit-not-allowed` | The source was submitted before, `allowEdit` doesn't allow the edit, or not anymore, and more than `notifyReplies` changed. Also if the server doesn't take a deleted item again. |
 | `moderation-rejected`, `moderation-unavailable` | The server's moderation rejected the item, or could not run. |
 | `restricted` | The policy is `restricted`, and the author's domain isn't on the server's list. See [Restricted submissions](#restricted-submissions). |
 | `reaction-not-allowed` | The submission is a reaction, but not one of the feed's `reactions`. See [Reactions](#reactions). |
@@ -409,9 +409,9 @@ Status pages are short-lived: rssmention keeps them for at least an hour. Client
 
 The server remembers which source became which guid. Sending a webmention for the same `source` again:
 
-- **updates** the republished item if `allowEdit` is set. The target must stay the same; the item keeps its guid and publication date, and gets a `date_modified`.
-- **deletes** it, together with all replies, if `allowDelete` is set and the author feed answers 410, or no longer contains the item: neither the feed nor any of the pages linked from it (see [Archived items](#archived-items)). A server that gave up before the end of the chain doesn't delete.
-- is rejected if neither is set, with `400`, or with `edit-not-allowed` on the status page.
+- **updates** the republished item if `allowEdit` allows it. The target must stay the same; the item keeps its guid and publication date, and gets a `date_modified`.
+- **deletes** it if `allowDelete` allows it and the author feed answers 410, or no longer contains the item: neither the feed nor any of the pages linked from it (see [Archived items](#archived-items)). A server that gave up before the end of the chain doesn't delete. What happens to the replies is up to the server, see [Replies to a deleted comment](#replies-to-a-deleted-comment).
+- is rejected if neither is allowed, with `400`, or with `edit-not-allowed` on the status page.
 
 **Only a 410 or a readable feed deletes.** A delete needs a deliberate signal from the author: either the author feed, and every page of the chain the server follows, answers `2xx` with a valid RSS 2.0 or JSON Feed and none of them contains the item (an empty feed is fine), or the author feed answers `410 Gone`. Everything else deletes nothing and changes nothing, neither the published comment nor a submission waiting for a moderator: `404` and every other `4xx` but `410`, `5xx`, timeouts, and documents that aren't feeds. The status page reports `fetch-failed` or `invalid-feed`. There are two reasons:
 
@@ -420,7 +420,62 @@ The server remembers which source became which guid. Sending a webmention for th
 
 To delete a comment, the author removes the item from the feed, keeps the feed, and re-sends the webmention; after the server reported `deleted`, the feed may go. To delete every comment of a feed at once, the author's server answers `410` for it, and the author re-sends the webmentions.
 
-**Changing `notifyReplies`** is always allowed: a resubmission that changes nothing but `notifyReplies` updates the republished item even without `allowEdit`, and needs no moderation. This is how an author mutes the replies to a comment after it was published. Since that only shows after fetching the author feed, a server that knows the source was republished accepts the webmention with `201`, and reports `edit-not-allowed` on the status page if more than `notifyReplies` changed.
+**Changing `notifyReplies`** is always allowed: a resubmission that changes nothing but `notifyReplies` updates the republished item even if `allowEdit` doesn't allow edits, or not anymore, and needs no moderation. This is how an author mutes the replies to a comment after it was published. Since that only shows after fetching the author feed, a server that knows the source was republished accepts the webmention with `201`, and reports `edit-not-allowed` on the status page if more than `notifyReplies` changed.
+
+### Time limits
+
+If comments can be changed forever, a discussion can lose its sense years later: an answer then responds to something that nobody wrote. A server can therefore allow edits and deletes only for a while. The value of `allowEdit` or `allowDelete` is then a number of minutes instead of `true`, e.g. enough to correct a typo:
+
+```json
+"comments": { "allowEdit": 15, "allowDelete": 60 }
+```
+
+```xml
+<rm:policies type="comments" allowEdit="15" allowDelete="60"/>
+```
+
+- **The value** is an integer that is not negative. `0` is the same as `false`. Anything else that is neither a boolean nor such an integer counts as the default, `false`.
+- **The time starts** with the publication date of the republished item (`date_published`, `pubDate`) in the server's feed. An edit doesn't start it again.
+- **What counts is when the webmention arrives**, not when the server processes it, or when a moderator approves the edit.
+- **While a submission waits** for a moderator, it isn't published, and the limit doesn't apply. With `false` or `0`, the server decides whether it can still be changed.
+- **Too late.** A late edit fails with `edit-not-allowed`. A late delete fails with `item-not-found` or, if the author feed answered `410`, possibly with `fetch-failed`. The `text` should say that it is too late. The republished item stays as it is, even if the original is gone.
+- **Only for authors.** The limits don't bind the server's owner and moderators, who can remove an item at any time.
+- **Clients** offer *Edit* and *Delete* only as long as the policy allows it. They compute the end from the item in the server's feed, and may say how much time is left. A client that knows only booleans should treat a number as `false`.
+
+The server may be obliged to delete an item later than its policy says, e.g. by data protection laws. How authors ask for that is outside this proposal.
+
+### Replies to a deleted comment
+
+A deleted comment may have replies, by other authors. **What happens to them is implementation-specific**: this proposal doesn't require a behavior, and clients must not rely on one. A server may, for example:
+
+- **Keep them below a stub.** The server replaces the comment with an item that only says that a comment was deleted. The replies stay where they are, and keep their addresses. This is recommended: otherwise, one author can remove what others wrote.
+- **Delete them** together with the comment.
+
+A stub is an ordinary item to readers, which show it like a comment. Servers that keep one should:
+
+- keep the comment's guid, its publication date, `inReplyTo` and `comments`, so that the thread stays intact, and set `date_modified`;
+- remove everything else that the author wrote or that identifies them: text, title, Markdown, links, name and accounts, and also the reactions;
+- write a short text such as *This comment was deleted.* and a placeholder as the author's name, e.g. `[deleted]`;
+- take no more replies and reactions to it (`target-gone`), and say so with `"allowComments": false`. The authors of the existing replies can still edit and delete them;
+- report `deleted` on the status page, also if the author sends the webmention again;
+- remove the stub when its last reply is gone.
+
+```json
+{
+  "id": "k2m9x",
+  "content_html": "<p><em>This comment was deleted.</em></p>",
+  "authors": [{ "name": "[deleted]" }],
+  "date_published": "2026-03-02T10:00:00Z",
+  "date_modified": "2026-03-02T10:20:00Z",
+  "_source": {
+    "inReplyTo": { "value": "https://alice.example.com/feed.json#47", "feedUrl": "https://alice.example.com/feed.json" },
+    "comments": { "feedUrl": "https://comments.example.org/k2m9x.json", "count": 2 }
+  },
+  "_commenting": { "allowComments": false }
+}
+```
+
+A stub counts as a comment, in `count` and `total` as well as for `commentLimit`, since readers find it in the feed.
 
 ## Capped counts
 
@@ -642,7 +697,7 @@ This is not secrecy. A reaction is an item in the author's own feed, which is pu
 
 - Announce `reactions` only when you count them. Keep the counts in every feed in line with the reactions you store.
 - Record one reaction per account and item, and the source it came from, so that a delete of that source removes it. Never count by source or author feed: the account decides.
-- When an item is deleted, delete its reactions.
+- When an item is deleted, delete its reactions, also if a stub takes its place.
 - Don't republish reactions as comments, and don't count them in `source:comments` `count` or `total`.
 - A one-emoji comment that was published before the feed took reactions stays a comment.
 
@@ -690,9 +745,10 @@ Fields used from JSON Feed Source and the source namespace:
 
 - Show feeds that are announced with `posting: open` as feeds the user can post to, e.g. with a *New post* button. Show `restricted` ones that way only once a fetch with the user's token said that they may post. Load the feed before the author posts: its `submissions` decide, not the link.
 - Read the rules before the author starts writing. Offer only the enabled features and enforce the limits in the editor (see Comment HTML). Show the terms of service, and that the comment will be published, in full or as an abstract, if `republish` is `full` or `summary`.
-- Write `inReplyTo` with exactly the target as its value, the target feed's URL as `feedUrl` and the title described in [Target and `inReplyTo`](#target-and-inreplyto) as `feedTitle`, and keep the item in the author feed or in a page or archive linked from it (`next_url` or JSON Feed Archives `_archive.archive_url` in JSON Feed, `<atom:link rel="next">` or `rel="prev-archive"` in RSS). If it drops out of both and the server allows deletes, the next webmention for it deletes the comment. To delete a comment, remove the item but keep the feed, even if it is empty, until the status page says `deleted`: a feed that answers 404 or any other error but 410 deletes nothing.
+- Write `inReplyTo` with exactly the target as its value, the target feed's URL as `feedUrl` and the title described in [Target and `inReplyTo`](#target-and-inreplyto) as `feedTitle`, and keep the item in the author feed or in a page or archive linked from it (`next_url` or JSON Feed Archives `_archive.archive_url` in JSON Feed, `<atom:link rel="next">` or `rel="prev-archive"` in RSS). If it drops out of both and the server allows deletes at that time, the next webmention for it deletes the comment. To delete a comment, remove the item but keep the feed, even if it is empty, until the status page says `deleted`: a feed that answers 404 or any other error but 410 deletes nothing.
 - Fetch target and comment feeds directly, when the user opens or refreshes a thread, not through a server-side feed reader that refreshes them every hour. Fetching them again while the user is looking at them or posting is expected (see [Repeated requests](#repeated-requests)).
 - Poll the status page with a growing interval, and stop after a few minutes. A `waiting` status that never changes means the server restarted; resubmit.
+- Offer to edit or delete an item only while `allowEdit` or `allowDelete` allows it (see [Time limits](#time-limits)).
 - Write `notifyReplies: false` on items whose author doesn't want to hear about replies, and let the author change it later: change the item and re-send the webmention.
 
 ## Example: comments on a blog

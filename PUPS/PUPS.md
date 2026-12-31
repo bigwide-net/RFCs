@@ -175,6 +175,7 @@ The `href` points to the configuration document. Its path is chosen by the serve
 | `scopes_supported` | **Required.** `identify` and the scope prefix `write:/appdata/`. Well-known scopes follow from `well_known_paths`. |
 | `well_known_paths` | The files and directories outside `/appdata/` that apps may ask for. See [Well-known paths](#well-known-paths). Missing: none. |
 | `host_meta_endpoint` | Where apps add links to and set properties in `host-meta.json`. Missing: the server cannot write `host-meta.json`. |
+| `property_removal` | `true` if the `host_meta_endpoint` has the action `remove-property`. See [Properties](#properties). Missing: it doesn't, and apps can't remove properties there. |
 | `post_endpoint` | Present only if the server cannot accept `PUT` and `DELETE`. Clients must then send all writes there. See [POST fallback](#post-fallback). |
 | `setup_required` | `true` while the server has no owner yet. The authorization endpoint then starts the setup. See [First-run setup](#first-run-setup). Missing: the server is set up. |
 | `kept_feeds` | `true` if the server keeps the owner's feeds as PUPS Feeds describes. See [Kept feeds](#kept-feeds). Missing: it doesn't. |
@@ -711,12 +712,13 @@ Every successful authorization proves that the person controls the domain: only 
 
 ### Endpoint
 
-`host_meta_endpoint` takes `POST` only, with a bearer token and a JSON body. Four actions exist:
+`host_meta_endpoint` takes `POST` only, with a bearer token and a JSON body. Five actions exist:
 
 ```json
 { "action": "add", "rel": "https://app.example/rel/comments", "href": "https://tim.example.com/files/appdata/app.example/comments.json", "type": "application/feed+json" }
 { "action": "remove", "rel": "https://app.example/rel/comments", "href": "https://tim.example.com/files/appdata/app.example/comments.json" }
 { "action": "set-property", "property": "https://bigwide.net/ns/name", "value": "Tim" }
+{ "action": "remove-property", "property": "https://bigwide.net/ns/banner" }
 { "action": "order", "rel": "https://bigwide.net/ns/pages", "hrefs": ["https://tim.example.com/pups/pages/uses.md", "https://tim.example.com/pups/pages/now.md", "https://tim.example.com/pups/pages/imprint.md"] }
 ```
 
@@ -727,7 +729,7 @@ Every successful authorization proves that the person controls the domain: only 
   "titles": { "default": "Imprint", "de": "Impressum" }, "properties": { "https://bigwide.net/ns/webpup-hidden": "true" } }
 ```
 
-Responses: `201` added or set, `204` removed or ordered, `400` invalid request, `403` outside scope, rel or property not allowed, `409` conflict or invalid file, `413` limit reached.
+Responses: `201` added or set, `204` removed (also if there was nothing to remove) or ordered, `400` invalid request, `403` outside scope, rel or property not allowed, `409` conflict or invalid file, `413` limit reached.
 
 ### Links
 
@@ -746,17 +748,18 @@ Responses: `201` added or set, `204` removed or ordered, `400` invalid request, 
 Top-level `properties` in `host-meta.json` ([RFC 6415](https://www.rfc-editor.org/rfc/rfc6415#appendix-A)) map a URI to a string. PUPS lets apps set a few **shared, well-known properties** that describe the domain as a whole, such as the owner's profile name.
 
 - **Well-known only.** An app may set only the `properties` declared for a well-known path in `well_known_paths`, and only if it holds that path's scope. There are no app-specific properties: an app that needs more, or structured data, writes its own file and links to it. Nobody can set PUPS's own properties (`https://bigwide.net/ns/pups#…`) or properties that name the domain's identity or its OAuth server. The same goes for `https://bigwide.net/ns/redirect-profile`, which moves the profile to another domain, and for the link property `https://bigwide.net/ns/replaces` of feeds: no path may declare them, and only the owner sets them.
-- **No owner.** Properties are shared by the owner and every app that holds the scope. Any of them may set or replace the value; the last write wins. Apps can't remove properties; only the owner can. PUPS doesn't track who set a property.
+- **No owner.** Properties are shared by the owner and every app that holds the scope. Any of them may set or replace the value; the last write wins. PUPS doesn't track who set a property.
+- **Removing.** `remove-property` removes a property, whoever set it, e.g. the banner when the owner no longer wants one. An app may remove only a property that it may also set (declared for a well-known path whose scope it holds) and whose URI starts with `https://bigwide.net/ns/`. Everything else gets `403`: properties of other vocabularies, even if the server's configuration declares them, properties without a scope such as `https://bigwide.net/ns/post-url-template`, and all those that nobody can set. Only the owner removes these. Removing a property that isn't there succeeds and changes nothing. If no property is left, PUPS may remove the empty `properties` object. For a URL property, the app deletes the file itself, after it has removed the property. A server that supports the action says so with `"property_removal": true` in the [configuration document](#configuration-document); without it, apps don't send the action.
 - **Values.** A string of at most 2,048 characters, without control characters. Setting `null` or an empty string is not possible. If the list of well-known paths says that a property's value is a URL, it must be the public URL of a file inside the app's granted scope, and not a private file, as for link `href`s.
 
 ### Consent and lifecycle
 
-- **Consent.** Adding a rel or setting a property for a well-known path is covered by that path's scope and its step-up confirmation; there is no extra scope. The details of the scope's group on the consent screen list the rels and properties it allows.
+- **Consent.** Adding a rel, or setting or removing a property, for a well-known path is covered by that path's scope and its step-up confirmation; there is no extra scope. The details of the scope's group on the consent screen list the rels and properties it allows.
 - **Revocation.** When a grant is revoked, PUPS removes the app's `/appdata/` links. Its well-known links stay, because the files stay too; they lose the ownership marker and become the owner's. Properties are never removed on revocation.
 - **Owner control.** The owner can remove any link or property on the apps page.
 - **Moving to another domain.** The owner pages should let the owner set the backup links, the redirect and the former domains of [Site Profiles](https://github.com/bigwide-net/RFCs/blob/main/Identity-and-Access/Site-Profiles.md#moving-to-another-domain). Like every change there, this needs a fresh confirmation. Without such a page, the owner edits the file.
 
-An app that removes a page deletes its file and removes its link. Apps can't remove the footer property; an app that removes the footer empties its file.
+An app that removes a page deletes its file and removes its link. An app that removes the footer removes the property `https://bigwide.net/ns/webpup-footer` and deletes its file; on a server without `property_removal` it empties the file instead.
 
 ## Owner authentication
 
@@ -960,7 +963,8 @@ A test runner takes a base URL and a test client with its own CIMD document, and
 - Link titles and properties: undeclared link properties and the ownership marker → `403`; overlong titles or values → `400`; `add` replaces the app's own link's titles and properties, and gets `409` for another's link.
 - Restricted feeds, if `restricted_feeds` is declared: see the conformance list of [Restricted Feeds](https://github.com/bigwide-net/RFCs/blob/main/Identity-and-Access/Restricted-Feeds.md).
 - `order`: the links of the rel are reordered in their positions and nothing else moves; a list that misses a link, has one twice or names one that doesn't exist → `409`; a rel without a granted scope → `403`.
-- `host-meta.json` properties: only properties declared for a granted well-known path can be set, others → `403`; there is no way for apps to remove a property; overlong values, control characters and URL values outside the scope are rejected; other links and properties are untouched.
+- `host-meta.json` properties: only properties declared for a granted well-known path can be set, others → `403`; overlong values, control characters and URL values outside the scope are rejected; other links and properties are untouched.
+- `remove-property`, if `property_removal` is declared: removes a declared `https://bigwide.net/ns/` property of a granted well-known path and nothing else, whoever set it; an absent one → `204` without a change; undeclared properties, those of a scope that wasn't granted, those outside `https://bigwide.net/ns/` (also declared ones), `https://bigwide.net/ns/pups#…` and `https://bigwide.net/ns/redirect-profile` → `403`, and they stay.
 
 ## Open questions
 
