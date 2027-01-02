@@ -260,6 +260,25 @@ What a card links depends on where the user shares from:
 - **`href` stays the web page.** Readers without support open it as usual. A feed item without a web page has its item address in both attributes.
 - **Readers with support** open the item in the reader itself: they fetch the feed, find the item as Feed Submissions does (following `next_url` or archives where needed), and show it like any post, with its comments, actions and reactions. If that fails, they open `href`. A link to a feed lets them show the feed and offer to subscribe.
 
+### Writing links in Markdown
+
+Markdown links have one address, and no place for `data-feed-href`. In an editor that takes Markdown, the author therefore writes the address of the post or feed as the link's target, and the publisher finds the web page:
+
+```markdown
+As [Mara wrote last week](https://slowweb.example.org/feed.json#rss-moment) on [her blog](https://slowweb.example.org/feed.json), …
+```
+
+This is a form for writing, not for publishing: in a reader that gets this Markdown, the link would open the raw feed. When it saves or publishes the post, the publisher:
+
+- **Looks the address up.** It reads the feed, and finds the item if the address has an id. It only needs to do so for `https` addresses that look like a feed's, e.g. with a path that ends in `.json` or `.xml` or contains `/feed/`, and should limit the number of lookups per post.
+- **Writes both addresses into the HTML**: the web page of the item, or the home page of the feed, in `href`, and the address in `data-feed-href`. Without a web page, both have the address.
+- **Publishes no Markdown with the post**, neither `_source.markdown` nor `<source:markdown>`. Readers prefer Markdown to HTML, and would lose the address in the feed.
+- **Leaves the link as it is** if the address can't be read, is no feed, or the feed doesn't have the item. It should tell the author, because the link then leads to the raw feed.
+
+Where only Markdown can be published, or the target doesn't accept `data-feed-href`, as in the text of comments and group posts ([Comment HTML](https://github.com/bigwide-net/RFCs/blob/main/HTML/Comment-HTML.md)), the publisher replaces the address in the Markdown with the web page. The link then works everywhere, but no longer names the feed item.
+
+To edit a published post, an editor turns its HTML back into Markdown, with the value of `data-feed-href` as the target of each link that has one. It keeps the web pages it found in `href`, so that saving the post again doesn't lose a link whose feed can't be read anymore.
+
 ## `inReplyTo`
 
 In the author's own feed, a post with a share or quote card replies to the shared post: it has `inReplyTo`: `<source:inReplyTo>` of the [source namespace](https://source.scripting.com/) in RSS, `_source.inReplyTo` in JSON Feed ([JSON Feed Source](https://github.com/bigwide-net/RFCs/blob/main/Feed-Extensions/JSON-Feed-Source.md)), `<thr:in-reply-to>` in Atom, with the same post as the card.
@@ -437,6 +456,7 @@ A server without the feature rejects cards, because Comment HTML doesn't allow t
 Cards are the same HTML in every format: in `content_html` in JSON Feed, in `<content:encoded>` and `<description>` in RSS, and in `<content type="html">` in Atom. Only `inReplyTo` differs: `<source:inReplyTo>` in RSS, `_source.inReplyTo` in JSON Feed, `<thr:in-reply-to>` in Atom.
 
 - **Plain text** has no cards. A publisher that also writes `content_text` puts the card there as a line with the title and the URL. It doesn't write `_source.markdown` or `<source:markdown>` for posts with cards, because readers prefer Markdown (the source namespace, JSON Feed Source), and Markdown can't carry a card.
+- **Links with `data-feed-href`** are only in the HTML, too. A post that has one is published without `_source.markdown` or `<source:markdown>`, for the same reason (see [Writing links in Markdown](#writing-links-in-markdown)).
 - **`external_url`.** In JSON Feed, a pure share may set `external_url` to the web page of the shared post, the field that JSON Feed has for linkblogs. Readers then open the shared post from it, even without support for this RFC.
 
 ## Security considerations
@@ -454,6 +474,7 @@ Cards are the same HTML in every format: in `content_html` in JSON Feed, in `<co
 - Write the patterns exactly, with optional fields left out cleanly. Test them in a reader without support.
 - Set `inReplyTo` for shares and quotes in your own feed, not in comments and group posts. A reply in your own feed is a share: start it with a share card of the answered post.
 - Give the author's account in `data-socialspec` when you know it.
+- Let authors link to posts and feeds in Markdown by their address in the feed, and publish such posts as HTML, without Markdown.
 - Notify the authors of cards and plain links, first through the Mentions RFC (the endpoint the shared post's feed declares, else the one in its author's `host-meta.json`), otherwise through the page's Webmention endpoint, never through a submission endpoint.
 - Mark up post pages as `h-entry`, so that IndieWeb receivers recognize shares and quotes.
 - A card is a snapshot. Don't update it when the original changes, except to fix your own mistakes.
@@ -523,6 +544,7 @@ If the Slow Web Journal had no feed item for the post, the card would have no `d
 - Should store a resized copy of the card image on their own host, and link it in `u-photo`.
 - Mark shares with `u-repost-of`, quotes with `u-quotation-of` and an `e-content`; links with neither.
 - Should give posts in their own feed with a share or quote card `inReplyTo` for the same post, and write replies in their own feed as shares with a comment; don't use `inReplyTo` for sharing in submissions.
+- Don't publish `_source.markdown` or `<source:markdown>` for posts with cards or with links that have `data-feed-href`.
 - Notify the author of each linked post, with or without a card, once, through the Mentions RFC if the post is a feed item whose feed or author has a mention endpoint (the feed's first), else through the page's Webmention endpoint; never through a submission endpoint. Follow Mentions' rules for timing, limits and self-mentions.
 
 **Readers that support this RFC**

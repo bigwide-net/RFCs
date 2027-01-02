@@ -138,7 +138,7 @@ Replies are posts too, so an item in a comment feed carries its own `comments` f
 }
 ```
 
-- Publishers still write `content_html` or `content_text` (JSON Feed requires one), with the same text, for readers that don't know `markdown`. Fallback HTML goes into `content_html` only. A post with a sharing card, such as a reply, has no `markdown`, because Markdown can't carry the card (Sharing and Linking "In RSS and Atom").
+- Publishers still write `content_html` or `content_text` (JSON Feed requires one), with the same text, for readers that don't know `markdown`. Fallback HTML goes into `content_html` only. A post with a sharing card, such as a reply, has no `markdown`, because Markdown can't carry the card (Sharing and Linking "In RSS and Atom"). Neither has a post with links that have `data-feed-href`, because Markdown would lose the address of the linked feed or post (Sharing and Linking "Writing links in Markdown").
 - Readers showing an item prefer `markdown` over `content_html` and `content_text`, as they prefer `<source:markdown>` over `<description>` in RSS. Markdown is easier to render safely: a reader can build the item from it without trusting the publisher's HTML.
 - A reader that shows posts as full web pages may keep using `content_html` for posts, since they often use HTML that Markdown can't express.
 
