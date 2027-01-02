@@ -1,6 +1,6 @@
 # Old and New Names
 
-The Big Wide RFCs used to be numbered. Now they have names, and three texts moved into other RFCs. This page maps every old number, file and section to the new one. A small file at each old path points to the new one, so old links still work.
+The Big Wide RFCs used to be numbered. Now they have names, and three texts moved into other RFCs. This page maps every old number, file and section to the new one. The old files are gone, so links to them no longer work: use the new ones.
 
 ## RFCs
 
@@ -81,7 +81,7 @@ The old section `#on-the-server` of Personal feeds had no unique anchor. It is [
 
 ## Diagrams
 
-The files in `diagrams/` have no pointers at their old paths.
+The files in `diagrams/` have new names, too.
 
 | Old | New |
 | --- | --- |
