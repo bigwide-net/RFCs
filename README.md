@@ -2,6 +2,8 @@
 
 This repository documents and discusses extensions to RSS, JSON Feed and other standards, made for the Big Wide social network initiative.
 
+**Last change, January 2, 2027:** [Sharing and Linking](Interactions/Sharing-and-Linking.md#writing-links-in-markdown) defines how authors link to posts and feeds in Markdown, and posts with such links are published without Markdown. See the [changelog](CHANGELOG.md) for all changes.
+
 ## Goals
 
 These RFCs extend what the RSS universe can do, so that you can:
