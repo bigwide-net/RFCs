@@ -147,7 +147,7 @@ The `href` points to the configuration document. Its path is chosen by the serve
   "revocation_endpoint": "https://tim.example.com/oauth/revoke",
   "storage_base": "https://tim.example.com/files/",
   "public_base": "https://tim.example.com/files/",
-  "scopes_supported": ["identify", "write:/appdata/"],
+  "scopes_supported": ["identify", "write:/appdata/", "profile-links"],
   "well_known_paths": [
     { "path": "/.well-known/following.opml", "url": "https://tim.example.com/.well-known/following.opml" },
     { "path": "/.well-known/about.md", "url": "https://tim.example.com/.well-known/about.md",
@@ -172,7 +172,7 @@ The `href` points to the configuration document. Its path is chosen by the serve
 | `authorization_endpoint`, `token_endpoint`, `revocation_endpoint` | **Required.** The OAuth endpoints. |
 | `storage_base` | **Required.** The base URL for writes. A file with path `/p` is written at `storage_base` + `p`. Ends with `/`. |
 | `public_base` | **Required.** The base URL where the same files are read publicly. It may differ from `storage_base`, e.g. a CDN. Ends with `/`. See [Public URLs](#public-urls). |
-| `scopes_supported` | **Required.** `identify` and the scope prefix `write:/appdata/`. Well-known scopes follow from `well_known_paths`. |
+| `scopes_supported` | **Required.** `identify` and the scope prefix `write:/appdata/`, and `profile-links` if the `host_meta_endpoint` has the action `set-links` (see [Profile links](#profile-links)). Well-known scopes follow from `well_known_paths`. |
 | `well_known_paths` | The files and directories outside `/appdata/` that apps may ask for. See [Well-known paths](#well-known-paths). Missing: none. |
 | `host_meta_endpoint` | Where apps add links to and set properties in `host-meta.json`. Missing: the server cannot write `host-meta.json`. |
 | `property_removal` | `true` if the `host_meta_endpoint` has the action `remove-property`. See [Properties](#properties). Missing: it doesn't, and apps can't remove properties there. |
@@ -254,10 +254,11 @@ The owner authenticates (see [Owner authentication](#owner-authentication)) and 
 - **The app's real domain in large type**, the client host, with the logo, and the question whether the owner wants to log in with the app, named by its `client_name` and client host (or the client host alone if it has no name): "Do you want to log in with Downread (feeds.downread.com)?". The name and logo are self-declared, so the host always comes with them; the question lets the owner notice an app they didn't open, without suggesting that the app is suspicious. Unless the request is `identify` alone, a second question follows: "Give Downread (feeds.downread.com) access to your domain tim.example.com?".
 - A **"new app"** notice if this `client_id` has never been approved before.
 - A note that **the app runs on this computer** if the redirect URI is a loopback address.
-- The scopes as **at most three options**, introduced with the client host ("app.example may then"), so that the screen stays short:
+- The scopes as **at most four options**, introduced with the client host ("app.example may then"), so that the screen stays short:
   1. **Identity**: "learn that you are tim.example.com". It is always shown and can't be unchecked, because every token response carries `me`. With `identify` alone the screen has only this, as a sentence: "app.example will learn your domain, tim.example.com".
   2. **Access**: "fully access tim.example.com", one checkbox for all path scopes.
-  3. **Identity tokens**: "authenticate you as tim.example.com on other sites", for `identity-tokens` ([Identity Tokens](../Identity-and-Access/Identity-Tokens.md)).
+  3. **Profile links**: "change the links in your profile, also to other websites", for `profile-links` ([Profile links](#profile-links)).
+  4. **Identity tokens**: "authenticate you as tim.example.com on other sites", for `identity-tokens` ([Identity Tokens](../Identity-and-Access/Identity-Tokens.md)).
 
   An option appears only if the request contains one of its scopes (identity always does). Paths outside the app's own folder need step-up confirmation. The screen does not mark them with technical warnings such as "outside the app's own directory".
 - A checkbox per option, which grants or drops all of its scopes together, and Approve / Deny.
@@ -288,6 +289,7 @@ Scopes are plain OAuth scope strings, separated by spaces. [RFC 9396](https://ww
 | `identify` | Nothing to write. The token response carries `me`. | No |
 | `write:/appdata/<client-host>/` | Create, replace and delete files in the app's own directory. | No |
 | `write:<well-known path>` | Create, replace and delete the declared well-known file, or files in the declared well-known directory. In `/pups/private/`, also read them. | Yes |
+| `profile-links` | Replace the web and profile links in `host-meta.json`, which may lead to other sites. Nothing else. See [Profile links](#profile-links). | Yes |
 | `read:<private path>` | Read the declared private file in `/pups/private/`, or files in the declared private directory. | Yes |
 
 **Syntax.** `write:<path-prefix>`. The prefix starts with `/` and uses only unreserved URL characters, `/` and percent-encoding. A prefix ending in `/` covers the whole subtree; any other prefix covers exactly one file. `write` always includes create, replace and delete, and, for [private](#private-areas) files, reading. Public files need no read scope. The only read scope is `read:<path-prefix>`, for a private path in `/pups/private/`: it lets the app read the files there, without writing them.
@@ -297,7 +299,7 @@ Scopes are plain OAuth scope strings, separated by spaces. [RFC 9396](https://ww
 1. The app's own directory, `write:/appdata/<client-host>/`, where `<client-host>` is the host of the requesting `client_id`. A request for another app's directory, for `/appdata/` itself or for anything deeper than the app's directory root is rejected with `invalid_scope`.
 2. A well-known path declared in `well_known_paths`: exactly the declared `path`, or, if the declared path is a directory, a directory or file inside it. `write:/feed/2026/` is valid if `/feed/` is declared.
 
-Everything else is rejected, including `write:/`. Clients request only scopes that the configuration document allows; the server answers anything else with `invalid_scope`.
+Everything else is rejected, including `write:/`. (`profile-links` writes no files, only links.) Clients request only scopes that the configuration document allows; the server answers anything else with `invalid_scope`.
 
 **The granted scope is enforced, not the requested one.** It is returned in the token response, and may be smaller than the request when the owner dropped scopes. Apps must handle that.
 
@@ -703,7 +705,7 @@ Every successful authorization proves that the person controls the domain: only 
 
 `host-meta.json` is the domain's index. An app that publishes, say, a bigwide.net feed may want the feed to be discoverable from the domain, through a link or a top-level property. Apps can't write `/.well-known/host-meta.json` themselves (it is never a declared well-known file), so PUPS edits it for them, through `host_meta_endpoint`.
 
-**The file is the source of truth.** PUPS keeps no separate registry. The owner or their CMS may edit the file at any time, and PUPS never changes the owner's links. Properties are shared (see below).
+**The file is the source of truth.** PUPS keeps no separate registry. The owner or their CMS may edit the file at any time, and PUPS never changes the owner's links, with the exceptions named below. Properties and profile links are shared (see below).
 
 - **Read-modify-write.** PUPS reads the file, changes only the requesting app's own entries, and writes it back conditionally (e.g. with an ETag condition, or a lock, a hash check and an atomic rename). If the file changed in between, it rereads and retries.
 - **Everything else is preserved**: other links and properties, `subject` and `aliases`. If the file is not valid JSON, PUPS refuses with `409` and writes nothing. If it is missing, PUPS creates it with its own PUPS link.
@@ -712,7 +714,7 @@ Every successful authorization proves that the person controls the domain: only 
 
 ### Endpoint
 
-`host_meta_endpoint` takes `POST` only, with a bearer token and a JSON body. Five actions exist:
+`host_meta_endpoint` takes `POST` only, with a bearer token and a JSON body. Six actions exist:
 
 ```json
 { "action": "add", "rel": "https://app.example/rel/comments", "href": "https://tim.example.com/files/appdata/app.example/comments.json", "type": "application/feed+json" }
@@ -720,6 +722,7 @@ Every successful authorization proves that the person controls the domain: only 
 { "action": "set-property", "property": "https://bigwide.net/ns/name", "value": "Tim" }
 { "action": "remove-property", "property": "https://bigwide.net/ns/banner" }
 { "action": "order", "rel": "https://bigwide.net/ns/pages", "hrefs": ["https://tim.example.com/pups/pages/uses.md", "https://tim.example.com/pups/pages/now.md", "https://tim.example.com/pups/pages/imprint.md"] }
+{ "action": "set-links", "links": [{ "rel": "https://bigwide.net/ns/web-link", "href": "https://shop.example.com/", "titles": { "default": "My shop" } }], "previous": [] }
 ```
 
 `add` also takes `titles` and `properties` for the link:
@@ -729,19 +732,40 @@ Every successful authorization proves that the person controls the domain: only 
   "titles": { "default": "Imprint", "de": "Impressum" }, "properties": { "https://bigwide.net/ns/webpup-hidden": "true" } }
 ```
 
-Responses: `201` added or set, `204` removed (also if there was nothing to remove) or ordered, `400` invalid request, `403` outside scope, rel or property not allowed, `409` conflict or invalid file, `413` limit reached.
+Responses: `201` added or set, `204` removed (also if there was nothing to remove), ordered or replaced by `set-links`, `400` invalid request, `403` outside scope, rel or property not allowed, `409` conflict or invalid file, `413` limit reached.
 
 ### Links
 
-- **Ownership marker.** Every link PUPS adds carries `"properties": {"https://bigwide.net/ns/pups#client": "<client_id>"}`. Links without it belong to the owner and are never changed or removed by PUPS, apart from the access of a restricted feed, see below.
-- **Own files only.** `href` must be the public URL of a file inside the app's granted scope, never a [private](#private-areas) file. An app can never point the owner's links to another domain or to another app's files.
+- **Ownership marker.** Every link PUPS adds carries `"properties": {"https://bigwide.net/ns/pups#client": "<client_id>"}`. Links without it belong to the owner and are never changed or removed by PUPS, apart from the access of a restricted feed, see below, and the [profile links](#profile-links).
+- **Own files only.** `href` must be the public URL of a file inside the app's granted scope, never a [private](#private-areas) file. An app can never point the owner's links to another domain or to another app's files. The only exception are the web and profile links, which exist to lead to other sites and have a scope and an action of their own, see [Profile links](#profile-links). `add` refuses these relations.
 - **Allowed rels.** For a file under a well-known path, only the `rels` declared for that path. For a file in `/appdata/`, only URI rels on the client host, with or without `www.` (`https://app.example/rel/…`). Nobody can register the PUPS rel itself or identity rels such as WebFinger's `http://webfinger.net/rel/profile-page`, `me`, `authorization_endpoint` or `openid`. The same goes for `https://bigwide.net/ns/identity-keys`, the link to the keys that sign the owner's identity tokens ([Identity Tokens](https://github.com/bigwide-net/RFCs/blob/main/Identity-and-Access/Identity-Tokens.md#announcing-the-keys)): an app that could add one could act as the owner everywhere. Apps can't change, order or remove such a link either. The links that move a profile to another domain, `https://bigwide.net/ns/backup` and `https://bigwide.net/ns/former-profile` ([Site Profiles](https://github.com/bigwide-net/RFCs/blob/main/Identity-and-Access/Site-Profiles.md#moving-to-another-domain)), are refused in the same way: an app that could add one could lead the owner's followers away.
-- **Restricted feeds.** The server itself sets the link property `https://bigwide.net/ns/access` on links to the owner's restricted feeds, and removes it when a feed becomes public, whoever added the link ([Restricted Feeds](https://github.com/bigwide-net/RFCs/blob/main/Identity-and-Access/Restricted-Feeds.md)). It is the only change PUPS makes to the owner's links. Apps can't set the property.
+- **Restricted feeds.** The server itself sets the link property `https://bigwide.net/ns/access` on links to the owner's restricted feeds, and removes it when a feed becomes public, whoever added the link ([Restricted Feeds](https://github.com/bigwide-net/RFCs/blob/main/Identity-and-Access/Restricted-Feeds.md)). Apart from [profile links](#profile-links), it is the only change PUPS makes to the owner's links. Apps can't set the property.
 - **Conflicts.** For rels that the list of well-known paths defines as single-valued, an existing link (the owner's or another app's) is not replaced; the request gets `409`.
 - **Titles and properties.** `titles` maps a BCP 47 language tag or `default` to a title, as in [RFC 7033](https://www.rfc-editor.org/rfc/rfc7033#section-4.4.4.4): at most 20 entries, each title a string of at most 255 characters without control characters. `properties` may hold only the `link_properties` declared for the well-known path of the `href`, with string values of at most 2,048 characters without control characters; links to `/appdata/` take none. Nobody can set the ownership marker this way.
 - **Changing a link.** `add` for a link that exists already (same `rel` and `href`) and belongs to the app replaces its `type`, `titles` and link properties with those of the request; omitted fields are removed. The link property `https://bigwide.net/ns/replaces` ([Site Profiles](https://github.com/bigwide-net/RFCs/blob/main/Identity-and-Access/Site-Profiles.md#moving-the-feeds)) is the owner's: apps can't set it, and it stays when an app changes the link. If the link belongs to the owner or another app, it stays as it is: without `titles` and `properties` the request succeeds, otherwise it gets `409`.
 - **Order.** `order` arranges the links of one rel. `hrefs` must list every link of that rel in the file exactly once, the owner's and other apps' included; otherwise the app's view is out of date, and the request gets `409`. PUPS then puts those links into the given order, in the positions they occupy in `links`. All other links stay where they are, and the links themselves don't change: reordering the owner's links doesn't change them. The app must hold a well-known scope whose entry declares the rel; for `/appdata/` rels, it may order only rels on its own client host.
 - **Limits.** At most 1,000 links in the file and 10 `/appdata/` links per app.
+
+### Profile links
+
+The named links of a profile ([Site Profiles, Links](https://github.com/bigwide-net/RFCs/blob/main/Identity-and-Access/Site-Profiles.md#links)) lead to other websites and to the profiles of other domains. They are the only links that an app may point anywhere, with the scope **`profile-links`** and the action `set-links`, which replaces the whole list:
+
+```json
+{ "action": "set-links",
+  "links": [
+    { "rel": "https://bigwide.net/ns/web-link", "href": "https://shop.example.com/", "titles": { "default": "My shop" } },
+    { "rel": "https://bigwide.net/ns/profile-link", "href": "https://twowaves.example/", "titles": { "default": "Editor at" } }
+  ],
+  "previous": ["https://shop.example.com/"] }
+```
+
+- **Two relations only.** `https://bigwide.net/ns/web-link` and `https://bigwide.net/ns/profile-link`. Any other `rel` gets `403`, and `set-links` never adds, changes, moves or removes a link of another relation. The rules for all other links and for properties stay: an app points them only to its own files. The scope allows nothing but `set-links`, and no other scope allows `set-links`.
+- **No owner.** Like properties, these links are shared by the owner and every app that holds the scope. They carry no ownership marker, and `set-links` replaces them whoever added them. Revoking a grant leaves them as they are.
+- **Order.** Both relations form one list, in the order of `links`. PUPS writes it at the place of the first of these links, or at the end if there was none. All other links keep their order.
+- **`previous`** lists the `href`s of the current links of both relations, as the app read them, in their order. If the file has others by now, the request gets `409` and changes nothing; the app rereads the file.
+- **Fields.** A link has `rel`, `href` and, optionally, `titles`, with the limits given under [Links](#links). Other fields get `400`. A link that stays (same `rel` and `href`) keeps its other fields, such as `type`; its titles are replaced.
+- **Values.** The `href` of a web link is an `http` or `https` URL without a user name or password, the one of a profile link `https://<domain>/`. Anything else, and a link listed twice, gets `400`. At most 50 links.
+- **Consent.** The scope is an option of its own on the consent screen, needs step-up confirmation, and its consent screen is never skipped. Apps ask for it only if `scopes_supported` lists it.
 
 ### Properties
 
@@ -754,7 +778,7 @@ Top-level `properties` in `host-meta.json` ([RFC 6415](https://www.rfc-editor.or
 
 ### Consent and lifecycle
 
-- **Consent.** Adding a rel, or setting or removing a property, for a well-known path is covered by that path's scope and its step-up confirmation; there is no extra scope. The details of the scope's group on the consent screen list the rels and properties it allows.
+- **Consent.** Adding a rel, or setting or removing a property, for a well-known path is covered by that path's scope and its step-up confirmation; there is no extra scope. Only the [profile links](#profile-links) have one. The details of the scope's group on the consent screen list the rels and properties it allows.
 - **Revocation.** When a grant is revoked, PUPS removes the app's `/appdata/` links. Its well-known links stay, because the files stay too; they lose the ownership marker and become the owner's. Properties are never removed on revocation.
 - **Owner control.** The owner can remove any link or property on the apps page.
 - **Moving to another domain.** The owner pages should let the owner set the backup links, the redirect and the former domains of [Site Profiles](https://github.com/bigwide-net/RFCs/blob/main/Identity-and-Access/Site-Profiles.md#moving-to-another-domain). Like every change there, this needs a fresh confirmation. Without such a page, the owner edits the file.
@@ -963,6 +987,7 @@ A test runner takes a base URL and a test client with its own CIMD document, and
 - Link titles and properties: undeclared link properties and the ownership marker → `403`; overlong titles or values → `400`; `add` replaces the app's own link's titles and properties, and gets `409` for another's link.
 - Restricted feeds, if `restricted_feeds` is declared: see the conformance list of [Restricted Feeds](https://github.com/bigwide-net/RFCs/blob/main/Identity-and-Access/Restricted-Feeds.md).
 - `order`: the links of the rel are reordered in their positions and nothing else moves; a list that misses a link, has one twice or names one that doesn't exist → `409`; a rel without a granted scope → `403`.
+- `set-links`, if `profile-links` is supported: replaces web and profile links, whoever added them, and nothing else; any other relation, or a grant without the scope → `403`; `javascript:` URLs, URLs with a user name, and profile links with a path, a port or `http` → `400`; an outdated `previous` → `409`; `add` of these relations, and external URLs in any other link or property, stay refused, also with the scope.
 - `host-meta.json` properties: only properties declared for a granted well-known path can be set, others → `403`; overlong values, control characters and URL values outside the scope are rejected; other links and properties are untouched.
 - `remove-property`, if `property_removal` is declared: removes a declared `https://bigwide.net/ns/` property of a granted well-known path and nothing else, whoever set it; an absent one → `204` without a change; undeclared properties, those of a scope that wasn't granted, those outside `https://bigwide.net/ns/` (also declared ones), `https://bigwide.net/ns/pups#…` and `https://bigwide.net/ns/redirect-profile` → `403`, and they stay.
 

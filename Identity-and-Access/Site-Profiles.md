@@ -193,6 +193,7 @@ There are two kinds of links:
 - **Profile links lead to profiles.** The domain is normalized as in [The file](#the-file). A reader links it to its own view of that domain's profile, e.g. its profile page, else to `https://<domain>/`. A site that wants visitors on a page of another domain, not on its profile, uses a web link.
 - **No duplicates.** Each URL, and each domain, is listed once.
 - **Not the feeds, not the pages.** The site's own feeds and pages have their own links (see [Feeds](#feeds) and [Pages](#pages)); a link to one of them is no profile link. The people a site follows are in its `following.opml` ([FollowSpec](https://followspec.org)), not here.
+- **Editing.** Apps edit them on a PUPS server with the scope `profile-links` ([PUPS, Profile links](https://github.com/bigwide-net/RFCs/blob/main/PUPS/PUPS.md#profile-links)).
 
 Rendered as HTML, a web link and a profile link look like this, where the profile's address is the reader's own:
 
